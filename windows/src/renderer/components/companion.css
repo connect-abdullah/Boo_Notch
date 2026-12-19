@@ -1,0 +1,5 @@
+/* Eyes blink every 3.8 s for 0.16 s, like CompanionFace. */
+.boo-eye { transform-box: fill-box; transform-origin: center; }
+.boo-eye.blink { animation: blink 3.8s infinite; }
+@keyframes blink { 0%, 4.2%, 100% { transform: scaleY(1); } 2.1% { transform: scaleY(0.1); } }
+.reduce-motion .boo-eye.blink { animation: none; }

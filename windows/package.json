@@ -1,0 +1,83 @@
+{
+  "name": "boo-notch-windows",
+  "productName": "BOO",
+  "version": "1.0.1",
+  "description": "Boo Notch for Windows: a focus companion that lives at the top of your screen.",
+  "license": "MIT",
+  "author": "Boo Notch contributors",
+  "main": "dist/main.js",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "dev": "npm run build && electron . --dev",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "icons": "node scripts/make-icons.mjs",
+    "package": "node scripts/build.mjs --prod && electron-builder --win --x64",
+    "package:dir": "node scripts/build.mjs --prod && electron-builder --win --x64 --dir"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "^0.7.27",
+    "@astryxdesign/core": "^0.7.27",
+    "@astryxdesign/theme-neutral": "^0.7.27",
+    "@heroicons/react": "^2.2.0",
+    "@stylexjs/stylex": "^0.19.2",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.2.0",
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "app.boo.companion",
+    "productName": "BOO",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "BOO",
+      "artifactName": "BOO-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "BOO-Portable-${version}.${ext}"
+    },
+    "asarUnpack": [
+      "dist/helpers/**"
+    ]
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "electron-winstaller@5.4.0": true
+  }
+}

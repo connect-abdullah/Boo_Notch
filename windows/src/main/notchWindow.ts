@@ -1,0 +1,188 @@
+import { BrowserWindow, screen, type Rectangle } from 'electron';
+import path from 'node:path';
+import type { Preferences } from '../shared/types';
+
+const EXPANDED_W = 968; // 960 panel + 4px shadow margin each side, like the Mac panel's padding
+const EXPANDED_H = 428;
+const COLLAPSED_H = 34;
+const MIN_COLLAPSED_W = 120;
+
+/**
+ * The Windows stand-in for the notch: a frameless, transparent, always-on-top window centred on the top edge
+ * of the primary display. Collapsed it is exactly as wide as the pill (so it never blocks clicks beside it);
+ * expanded it grows into the full panel. Port of NotchWindowController.
+ */
+export class NotchWindow {
+  readonly win: BrowserWindow;
+  expanded = false;
+  private collapsedWidth = 200;
+  /** A text field has focus: leaving with the pointer does not close the panel (a click elsewhere still does). */
+  private pinned = false;
+  /** A dialog BOO opened is up: nothing closes the panel. */
+  private holdOpen = false;
+  private hoverSince: number | null = null;
+  private outsideSince: number | null = null;
+  private enteredSinceExpand = false;
+  private expandedAt = 0;
+  private poll: NodeJS.Timeout;
+
+  constructor(private prefs: () => Preferences, private onExpandedChange: (expanded: boolean) => void, devTools: boolean) {
+    this.win = new BrowserWindow({
+      width: this.collapsedWidth,
+      height: COLLAPSED_H,
+      frame: false,
+      transparent: true,
+      backgroundColor: '#00000000',
+      resizable: false,
+      movable: false,
+      minimizable: false,
+      maximizable: false,
+      fullscreenable: false,
+      skipTaskbar: true,
+      hasShadow: false,
+      show: false,
+      alwaysOnTop: true,
+      title: 'BOO',
+      webPreferences: {
+        preload: path.join(__dirname, 'preload.js'),
+        contextIsolation: true,
+        sandbox: true,
+        nodeIntegration: false,
+        devTools,
+      },
+    });
+    // Above normal and topmost windows, including the taskbar.
+    this.win.setAlwaysOnTop(true, 'screen-saver');
+    this.win.setVisibleOnAllWorkspaces(true);
+    this.applyContentProtection();
+    this.win.loadFile(path.join(__dirname, 'renderer', 'notch.html'));
+    this.win.once('ready-to-show', () => { this.layout(); if (this.prefs().showPill) this.win.showInactive(); });
+    this.win.on('blur', () => {
+      // Clicking anywhere else closes the panel, unless a dialog or text field is holding it open.
+      // Focus can bounce right after a hotkey or tray open (the launching app regains it): ignore that.
+      if (Date.now() - this.expandedAt < 600) return;
+      setTimeout(() => {
+        if (this.expanded && !this.holdOpen && !this.win.isFocused() && !this.cursorInside(16)) this.collapse();
+      }, 120);
+    });
+    screen.on('display-metrics-changed', () => this.layout());
+    screen.on('display-added', () => this.layout());
+    screen.on('display-removed', () => this.layout());
+    this.poll = setInterval(() => this.trackPointer(), 80);
+  }
+
+  applyContentProtection() {
+    // Windows 10 2004+ excludes the window from screen capture and screen sharing (WDA_EXCLUDEFROMCAPTURE).
+    this.win.setContentProtection(this.prefs().hideFromScreenCapture);
+  }
+
+  private displayID = 0;
+
+  /** The primary display, or with "Follow the active display" the one the pointer is on (the Mac's followActiveDisplay). */
+  private display() {
+    return this.prefs().followActiveDisplay ? screen.getDisplayNearestPoint(screen.getCursorScreenPoint()) : screen.getPrimaryDisplay();
+  }
+
+  private bounds(): Rectangle {
+    const d = this.display().bounds;
+    const w = this.expanded ? Math.min(EXPANDED_W, d.width) : this.collapsedWidth;
+    const h = this.expanded ? Math.min(EXPANDED_H, this.display().workArea.height) : COLLAPSED_H;
+    return { x: Math.round(d.x + (d.width - w) / 2), y: d.y, width: w, height: h };
+  }
+
+  layout() {
+    if (this.win.isDestroyed()) return;
+    this.displayID = this.display().id;
+    this.win.setBounds(this.bounds());
+  }
+
+  /** The renderer measures the pill and reports its width. */
+  setCollapsedWidth(width: number) {
+    const w = Math.max(MIN_COLLAPSED_W, Math.min(640, Math.ceil(width)));
+    if (w === this.collapsedWidth) return;
+    this.collapsedWidth = w;
+    if (!this.expanded) this.layout();
+  }
+
+  setPinned(p: boolean) { this.pinned = p; }
+
+  private hoverBlocked = false;
+  /** The pointer is on the pill's play/pause control: hovering must not open the panel. */
+  setHoverBlocked(on: boolean) { this.hoverBlocked = on; if (on) this.hoverSince = null; }
+
+  setHoldOpen(h: boolean) { this.holdOpen = h; }
+
+  expand(focus = false) {
+    if (!this.expanded) {
+      this.expanded = true;
+      this.expandedAt = Date.now();
+      this.enteredSinceExpand = this.cursorInside(0);
+      this.outsideSince = null;
+      this.layout();
+      this.onExpandedChange(true);
+    }
+    if (!this.win.isVisible()) this.win.showInactive();
+    if (focus) this.win.focus();
+  }
+
+  collapse() {
+    if (!this.expanded) return;
+    this.expanded = false;
+    this.pinned = false;
+    this.holdOpen = false;
+    this.hoverSince = null;
+    this.layout();
+    this.onExpandedChange(false);
+  }
+
+  toggle() {
+    if (this.expanded) this.collapse();
+    else this.expand(true);
+  }
+
+  /** Hides or shows the whole pill (Hide BOO). A hidden BOO opens again from the tray or the hotkey. */
+  setShown(shown: boolean) {
+    if (this.win.isDestroyed()) return;
+    if (shown) { this.layout(); this.win.showInactive(); }
+    else { this.collapse(); this.win.hide(); }
+  }
+
+  private cursorInside(margin: number): boolean {
+    if (this.win.isDestroyed()) return false;
+    const p = screen.getCursorScreenPoint();
+    const b = this.win.getBounds();
+    return p.x >= b.x - margin && p.x <= b.x + b.width + margin && p.y >= b.y - margin && p.y <= b.y + b.height + margin;
+  }
+
+  /** Hover-to-open and leave-to-close, polled because a transparent topmost window gets no reliable mouseleave. */
+  private trackPointer() {
+    if (this.win.isDestroyed() || !this.win.isVisible()) return;
+    const now = Date.now();
+    if (!this.expanded) {
+      // The pill moves to whichever display the pointer goes to, but never while it is open.
+      if (this.prefs().followActiveDisplay && this.display().id !== this.displayID) this.layout();
+      if (!this.prefs().openOnHover) { this.hoverSince = null; return; }
+      if (this.cursorInside(0) && !this.hoverBlocked) {
+        this.hoverSince ??= now;
+        if (now - this.hoverSince >= this.prefs().hoverDelayMs) this.expand(false);
+      } else {
+        this.hoverSince = null;
+      }
+      return;
+    }
+    if (this.cursorInside(12)) {
+      this.enteredSinceExpand = true;
+      this.outsideSince = null;
+      return;
+    }
+    // Opened by hotkey or tray: stay until the pointer has visited the panel once.
+    if (this.pinned || this.holdOpen || !this.enteredSinceExpand) { this.outsideSince = null; return; }
+    this.outsideSince ??= now;
+    if (now - this.outsideSince > 350) this.collapse();
+  }
+
+  destroy() {
+    clearInterval(this.poll);
+    if (!this.win.isDestroyed()) this.win.destroy();
+  }
+}

@@ -1,0 +1,85 @@
+import type { CalendarEvent, MeetingUIState } from '../shared/types';
+
+export type MeetingService = 'zoom' | 'meet' | 'teams' | 'webex' | 'other';
+
+export function meetingService(url: string): MeetingService {
+  let host = '';
+  try { host = new URL(url).hostname.toLowerCase(); } catch { return 'other'; }
+  const is = (d: string) => host === d || host.endsWith('.' + d);
+  if (is('zoom.us') || is('zoomgov.com')) return 'zoom';
+  if (is('meet.google.com')) return 'meet';
+  if (is('teams.microsoft.com') || is('teams.live.com')) return 'teams';
+  if (is('webex.com')) return 'webex';
+  return 'other';
+}
+
+export function joinLabel(url: string | null | undefined): string {
+  if (!url) return 'Join';
+  return ({ zoom: 'Join Zoom', meet: 'Join Meet', teams: 'Join Teams', webex: 'Join Webex', other: 'Join' } as const)[meetingService(url)];
+}
+
+/** The call link inside free text: a known provider wins over any other link. */
+export function bestMeetingURL(text: string): string | null {
+  const urls = (text.match(/https?:\/\/[^\s<>"]+/g) ?? []).filter((u) => {
+    try { new URL(u); return true; } catch { return false; }
+  });
+  return urls.find((u) => meetingService(u) !== 'other') ?? urls[0] ?? null;
+}
+
+/** Same title, start and end across two sources is one meeting (port of CalendarSyncService.deduplicate). */
+export function deduplicate(events: CalendarEvent[]): CalendarEvent[] {
+  const seen = new Set<string>();
+  const result: CalendarEvent[] = [];
+  for (const e of events) {
+    const fuzzy = `${e.title.toLowerCase()}|${Math.floor(e.startAt / 1000)}|${Math.floor(e.endAt / 1000)}`;
+    if (seen.has(e.dedupeKey) || seen.has(fuzzy)) continue;
+    seen.add(e.dedupeKey);
+    seen.add(fuzzy);
+    result.push(e);
+  }
+  return result.sort((a, b) => a.startAt - b.startAt);
+}
+
+/** Next timed (non all-day) event that has not ended yet. */
+export function nextEvent(events: CalendarEvent[], now: number): CalendarEvent | null {
+  return events.filter((e) => !e.isAllDay && e.endAt > now).sort((a, b) => a.startAt - b.startAt)[0] ?? null;
+}
+
+/** Port of MeetingStateCoordinator.tick, minus side effects (the caller pauses focus etc.). */
+export function computeMeetingState(
+  events: CalendarEvent[], now: number, leadMinutes: number, joinedKey: string | null,
+): { state: MeetingUIState; joinedEnded: boolean } {
+  if (joinedKey) {
+    const ev = events.find((e) => e.dedupeKey === joinedKey);
+    if (ev && ev.endAt > now) return { state: { kind: 'onCall', event: ev }, joinedEnded: false };
+    return { state: { kind: 'none' }, joinedEnded: true };
+  }
+  const next = nextEvent(events, now);
+  if (!next) return { state: { kind: 'none' }, joinedEnded: false };
+  const untilStart = next.startAt - now;
+  if (untilStart <= 0 && next.endAt > now) return { state: { kind: 'starting', event: next }, joinedEnded: false };
+  const lead = leadMinutes * 60_000;
+  const minutes = untilStart <= lead ? Math.max(1, Math.floor(untilStart / 60_000)) : Math.floor(untilStart / 60_000);
+  return { state: { kind: 'upcoming', event: next, minutes }, joinedEnded: false };
+}
+
+/** What the collapsed pill should show instead of the timer, if anything. */
+export function collapsedPriorityMeeting(state: MeetingUIState, now: number, leadMinutes: number): CalendarEvent | null {
+  switch (state.kind) {
+    case 'upcoming': {
+      const until = state.event.startAt - now;
+      return until > 0 && until <= leadMinutes * 60_000 ? state.event : null;
+    }
+    case 'starting':
+      return now - state.event.startAt < 600_000 ? state.event : null; // "NOW" only for the first 10 minutes
+    case 'onCall':
+      return state.event;
+    default:
+      return null;
+  }
+}
+
+export function meetingCountdown(e: CalendarEvent, now: number): string {
+  const secs = (e.startAt - now) / 1000;
+  return secs <= 0 ? 'NOW' : `${Math.max(1, Math.ceil(secs / 60))}m`;
+}
