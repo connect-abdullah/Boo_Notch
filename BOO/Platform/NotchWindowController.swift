@@ -178,10 +178,11 @@ final class NotchWindowController: NSObject {
     private var fullScreenTimer: Timer?
     private var steppedAside = false
 
-    /// Hides the notch while another app covers the whole screen (a movie, F11 browser); polled because no notification covers every case.
+    /// Hides the notch while another app covers the whole screen (a movie, F11 browser).
+    /// Space and app-switch events trigger a check; a slow timer catches full screen that makes no new Space.
     private func startFullScreenWatch() {
         guard fullScreenTimer == nil else { return }
-        fullScreenTimer = Timer.scheduledTimer(withTimeInterval: 0.75, repeats: true) { [weak self] _ in
+        let check: @Sendable () -> Void = { [weak self] in
             MainActor.assumeIsolated {
                 guard let self, let panel = self.panel else { return }
                 let covered = Self.otherAppCovers(panel.screen ?? NSScreen.main)
@@ -191,6 +192,11 @@ final class NotchWindowController: NSObject {
                 }
             }
         }
+        let nc = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification] {
+            nc.addObserver(forName: name, object: nil, queue: .main) { _ in check() }
+        }
+        fullScreenTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in check() }
     }
 
     private static func otherAppCovers(_ screen: NSScreen?) -> Bool {
