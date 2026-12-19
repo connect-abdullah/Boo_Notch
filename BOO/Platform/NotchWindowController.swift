@@ -172,6 +172,43 @@ final class NotchWindowController: NSObject {
         hosting = host
         installHoverTracking()
         applySharingPolicy()
+        startFullScreenWatch()
+    }
+
+    private var fullScreenTimer: Timer?
+    private var steppedAside = false
+
+    /// Hides the notch while another app covers the whole screen (a movie, F11 browser); polled because no notification covers every case.
+    private func startFullScreenWatch() {
+        guard fullScreenTimer == nil else { return }
+        fullScreenTimer = Timer.scheduledTimer(withTimeInterval: 0.75, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, let panel = self.panel else { return }
+                let covered = Self.otherAppCovers(panel.screen ?? NSScreen.main)
+                if covered != self.steppedAside {
+                    self.steppedAside = covered
+                    self.stepAsideForFullScreen(covered)
+                }
+            }
+        }
+    }
+
+    private static func otherAppCovers(_ screen: NSScreen?) -> Bool {
+        guard let screen, let primary = NSScreen.screens.first,
+              let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]]
+        else { return false }
+        // CG window space has a top-left origin on the primary display.
+        let f = screen.frame
+        let target = CGRect(x: f.minX, y: primary.frame.height - f.maxY, width: f.width, height: f.height)
+        let me = ProcessInfo.processInfo.processIdentifier
+        return list.contains { w in
+            guard (w[kCGWindowLayer as String] as? Int) == 0,
+                  (w[kCGWindowOwnerPID as String] as? Int32) != me,
+                  let b = w[kCGWindowBounds as String] as? NSDictionary,
+                  let r = CGRect(dictionaryRepresentation: b)
+            else { return false }
+            return r.insetBy(dx: -2, dy: -2).contains(target)
+        }
     }
 
     private func installHoverTracking() {
