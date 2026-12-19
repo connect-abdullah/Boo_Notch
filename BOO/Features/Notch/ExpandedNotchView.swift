@@ -9,11 +9,29 @@ struct ExpandedNotchView: View {
     @State private var showBuddyPass = false
     /// The open tab ("" = main) lives outside the view, so it survives the notch closing and reopening.
     @AppStorage("boo.notchTab") private var tab = ""
-    private var showInsights: Bool { get { tab == "insights" && preferences.isOn(.insights) } nonmutating set { tab = newValue ? "insights" : "" } }
-    private var showKeepAwake: Bool { get { tab == "keepAwake" && preferences.isOn(.keepAwake) } nonmutating set { tab = newValue ? "keepAwake" : "" } }
-    private var showMusic: Bool { get { tab == "music" } nonmutating set { tab = newValue ? "music" : "" } }
-    private var showFiles: Bool { get { tab == "files" && preferences.isOn(.files) } nonmutating set { tab = newValue ? "files" : "" } }
+    private var showInsights: Bool { get { shownTab == "insights" } nonmutating set { tab = newValue ? "insights" : "" } }
+    private var showKeepAwake: Bool { get { shownTab == "keepAwake" } nonmutating set { tab = newValue ? "keepAwake" : "" } }
+    private var showMusic: Bool { get { shownTab == "music" } nonmutating set { tab = newValue ? "music" : "" } }
+    private var showFiles: Bool { get { shownTab == "files" } nonmutating set { tab = newValue ? "files" : "" } }
     @EnvironmentObject var preferences: AppPreferences
+
+    /// The tab actually on screen. With every main card switched off (the Minimal preset) the main tab would be blank,
+    /// so the first tab that is switched on takes its place.
+    private var shownTab: String {
+        if isAvailable(tab) { return tab }
+        let hasCards = [Feature.tasks, .focus, .reminders, .notepad, .calendar].contains { preferences.isOn($0) }
+        return hasCards ? "" : ["music", "files", "insights", "keepAwake"].first(where: isAvailable) ?? ""
+    }
+
+    private func isAvailable(_ tab: String) -> Bool {
+        switch tab {
+        case "music": return preferences.musicEnabled
+        case "files": return preferences.isOn(.files)
+        case "insights": return preferences.isOn(.insights)
+        case "keepAwake": return preferences.isOn(.keepAwake)
+        default: return false
+        }
+    }
 
     var body: some View {
         ZStack {
