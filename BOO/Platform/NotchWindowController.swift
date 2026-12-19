@@ -194,7 +194,12 @@ final class NotchWindowController: NSObject {
         }
         let nc = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification] {
-            nc.addObserver(forName: name, object: nil, queue: .main) { _ in check() }
+            nc.addObserver(forName: name, object: nil, queue: .main) { _ in
+                // The full-screen animation is still running when the event fires, so re-check as it settles.
+                for delay in [0.0, 0.3, 0.7, 1.2] {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + delay) { check() }
+                }
+            }
         }
         fullScreenTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in check() }
     }
