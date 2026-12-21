@@ -211,3 +211,5 @@ Issues and pull requests are welcome. For larger changes, open an issue first so
 ## License
 
 Boo Notch is released under the [MIT License](LICENSE). Copyright (c) 2026 M Abdullah.
+
+Pixel companions are from [Pixel It Up](https://shipkaro.dev/pixels) by Wajahat Karim, [MIT License](BOO/Resources/PixelItUp-LICENSE.txt).

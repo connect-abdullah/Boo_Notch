@@ -16,11 +16,17 @@ struct SettingsWindowView: View {
 
                 Divider()
 
-                ScrollView {
-                    detail
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(narrow ? 14 : 22)
-                        .frame(minWidth: 0)
+                Group {
+                    if section == .companion {
+                        CompanionSettingsView().padding(narrow ? 14 : 22) // fills the window and scrolls its own grid
+                    } else {
+                        ScrollView {
+                            detail
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(narrow ? 14 : 22)
+                                .frame(minWidth: 0)
+                        }
+                    }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color(nsColor: .windowBackgroundColor))
@@ -82,7 +88,7 @@ struct SettingsWindowView: View {
             case .tasks: TasksSettingsView()
             case .calendar: CalendarSettingsView()
             case .reminders: RemindersSettingsView()
-            case .companion: CompanionSettingsView()
+            case .companion: EmptyView() // laid out above, outside the page's scroll view
             case .buddyPass: BuddyPassSettingsView()
             case .providers: ProviderSettingsView()
             case .keepAwake: KeepAwakeSettingsView()

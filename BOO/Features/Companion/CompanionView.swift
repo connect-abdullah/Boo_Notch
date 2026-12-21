@@ -1,8 +1,64 @@
 import SwiftUI
 import AppKit
 
-/// Companions: the original BOO body in several palettes, plus Halloween pumpkin BOOs.
-enum CompanionLook: String, CaseIterable, Identifiable {
+/// Every companion you can pick: the original BOOs, then the pixel companions.
+enum CompanionLook: Identifiable, Hashable, Sendable {
+    case original(BooColor), pixel(PixelCompanion)
+    static let boo = CompanionLook.original(.boo)
+    static let allCases = BooColor.allCases.map(CompanionLook.original) + PixelArt.companions.map(CompanionLook.pixel)
+    /// Filter chips, in order.
+    static let groups = allCases.reduce(into: [String]()) { if !$0.contains($1.group) { $0.append($1.group) } }
+
+    /// The saved `appearanceID`. Pixel ids are prefixed because both sets have a "ghost" and a "pumpkin".
+    init?(rawValue: String) {
+        if rawValue.hasPrefix("pixel:") {
+            guard let c = PixelArt.byID[String(rawValue.dropFirst(6))] else { return nil }
+            self = .pixel(c)
+        } else {
+            guard let c = BooColor(rawValue: rawValue) else { return nil }
+            self = .original(c)
+        }
+    }
+
+    var rawValue: String {
+        switch self {
+        case .original(let c): return c.rawValue
+        case .pixel(let c): return "pixel:" + c.id
+        }
+    }
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .original(let c): return c.title
+        case .pixel(let c): return c.title
+        }
+    }
+    var group: String {
+        switch self {
+        case .original: return "BOO"
+        case .pixel(let c): return c.group
+        }
+    }
+    var color: Color {
+        switch self {
+        case .original(let c): return c.color
+        case .pixel(let c): return Color(red: Double(c.color >> 16 & 255) / 255, green: Double(c.color >> 8 & 255) / 255, blue: Double(c.color & 255) / 255)
+        }
+    }
+
+    /// True when every word typed appears in the name, set or search tags.
+    func matches(_ query: String) -> Bool {
+        var text = title + " " + group
+        switch self {
+        case .original(let c): text += c.isHalloween ? " original halloween" : " original"
+        case .pixel(let c): text += " " + c.tags
+        }
+        return query.split(separator: " ").allSatisfy { text.localizedCaseInsensitiveContains($0) }
+    }
+}
+
+/// The original BOO body in several palettes, plus Halloween pumpkin BOOs.
+enum BooColor: String, CaseIterable, Identifiable {
     case boo = "default", mint, amber, rose, sky
     case pumpkin, witch, slime, ghost, crimson, midnight
     var id: String { rawValue }
@@ -67,11 +123,27 @@ private struct BlinkSchedule: TimelineSchedule {
 struct CompanionFace: View {
     var look: CompanionLook
     var size: CGFloat
-    var fill: Color? = nil
     var mouthColor: Color = Color.black.opacity(0.55)
     var outfit: HolidayOutfit = .none
     /// Off for exported images so a frame is never captured mid-blink.
     var blinks = true
+    /// Pixel companions play their hover move.
+    var excited = false
+
+    var body: some View {
+        switch look {
+        case .original(let c): BooFace(look: c, size: size, mouthColor: mouthColor, outfit: outfit, blinks: blinks)
+        case .pixel(let c): PixelFace(companion: c, size: size, outfit: outfit, animates: blinks, excited: excited)
+        }
+    }
+}
+
+private struct BooFace: View {
+    let look: BooColor
+    let size: CGFloat
+    let mouthColor: Color
+    let outfit: HolidayOutfit
+    let blinks: Bool
 
     var body: some View {
         if blinks {
@@ -90,7 +162,7 @@ struct CompanionFace: View {
     }
 
     private func face(blink: CGFloat) -> some View {
-        let base = fill ?? look.color
+        let base = look.color
         let ink = look.isHalloween ? look.faceInk : Color.black.opacity(0.75)
         return ZStack {
             if look.isHalloween && outfit == .none {
@@ -217,14 +289,16 @@ struct CompanionView: View {
     var size: CGFloat = 32
     /// Off in the closed notch: it sits on screen all day, and a blink there kept the renderer waking every few seconds.
     var blinks = true
+    @State private var hovering = false
 
     private var look: CompanionLook { CompanionLook(rawValue: companionStore.profile?.appearanceID ?? "") ?? .boo }
 
     var body: some View {
         ZStack {
-            CompanionFace(look: look, size: size, mouthColor: mouthColor, outfit: companionStore.profile?.outfit ?? .none, blinks: blinks)
+            CompanionFace(look: look, size: size, mouthColor: mouthColor, outfit: companionStore.profile?.outfit ?? .none, blinks: blinks, excited: hovering)
                 .saturation(restful ? 0.65 : 1)
         }
+        .onHover { hovering = $0 && blinks }
         .help(moodHelp)
     }
 

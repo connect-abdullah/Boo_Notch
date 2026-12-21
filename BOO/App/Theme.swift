@@ -39,8 +39,11 @@ enum BOOTheme {
 @MainActor
 enum BOOIcon {
     static func image(size: CGFloat, look: CompanionLook = .boo) -> NSImage {
-        let r = ImageRenderer(content: CompanionFace(look: look, size: size * 0.86, blinks: false).frame(width: size, height: size))
-        r.scale = 3
+        var isPixel = false
+        if case .pixel = look { isPixel = true }
+        // Pixel art keeps the full size and the screen's own 2x, so its pixels stay square.
+        let r = ImageRenderer(content: CompanionFace(look: look, size: isPixel ? size : size * 0.86, blinks: false).frame(width: size, height: size))
+        r.scale = isPixel ? 2 : 3
         guard let cg = r.cgImage else { return NSImage(size: NSSize(width: size, height: size)) }
         return NSImage(cgImage: cg, size: NSSize(width: size, height: size))
     }

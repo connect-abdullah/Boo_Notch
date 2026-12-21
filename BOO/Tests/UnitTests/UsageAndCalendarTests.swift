@@ -68,7 +68,7 @@ final class UsageAndCalendarTests: XCTestCase {
     func testAchievementCardRendersAtFullResolution() throws {
         let snap = BuddyPassService.Snapshot(buddyNumber: "N° 0042", name: "BOO", status: "FED", adopted: Date(), daysTogether: 3,
                                              tasksFed: 12, focusedSeconds: 5400, firstMealTitle: nil, snackTitle: nil, meetingsSurvived: 2)
-        let r = ImageRenderer(content: AchievementCardView(snap: snap, look: .mint, outfit: .crown))
+        let r = ImageRenderer(content: AchievementCardView(snap: snap, look: .original(.mint), outfit: .crown))
         r.scale = 3
         let cg = try XCTUnwrap(r.cgImage)
         XCTAssertEqual(cg.width, 1920)
@@ -80,10 +80,82 @@ final class UsageAndCalendarTests: XCTestCase {
                 i.scale = 1
                 if let c = i.cgImage { try NSBitmapImageRep(cgImage: c).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir + "/icon_\(px).png")) }
             }
-            let g = ImageRenderer(content: HStack(spacing: 12) { ForEach(CompanionLook.allCases) { l in CompanionFace(look: l, size: 60, outfit: .none, blinks: false) } }
+            let g = ImageRenderer(content: HStack(spacing: 12) { ForEach(BooColor.allCases) { l in CompanionFace(look: .original(l), size: 60, outfit: .none, blinks: false) } }
                 .padding(20).background(Color.gray.opacity(0.3)))
             g.scale = 2
             if let c = g.cgImage { try NSBitmapImageRep(cgImage: c).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir + "/looks.png")) }
+        }
+    }
+
+    func testOnlyMovingTowardTheNotchCountsAsADragToIt() {
+        let pill = NSRect(x: 600, y: 868, width: 240, height: 32)
+        func nears(_ a: (CGFloat, CGFloat), _ b: (CGFloat, CGFloat)) -> Bool {
+            NotchWindowController.isNearing(pill, from: NSPoint(x: a.0, y: a.1), to: NSPoint(x: b.0, y: b.1))
+        }
+        XCTAssertFalse(nears((700, 830), (702, 833)), "a click on a tab under the notch that slips a little")
+        XCTAssertFalse(nears((700, 830), (560, 830)), "dragging sideways past the notch")
+        XCTAssertFalse(nears((700, 850), (700, 600)), "dragging away")
+        XCTAssertTrue(nears((700, 300), (700, 820)), "up from the desktop")
+        XCTAssertTrue(nears((200, 850), (560, 850)), "in from the side")
+    }
+
+    func testPixelCompanionsLoadSearchAndRoundTrip() throws {
+        XCTAssertEqual(PixelArt.companions.count, 442)
+        for c in PixelArt.companions {
+            for step in (c.idle ?? []) + (c.hover ?? []) + [[c.tile, 1]] {
+                XCTAssertNotNil(PixelArt.tile(step[0]), c.id)
+                XCTAssertGreaterThan(step[1], 0, c.id)
+            }
+        }
+        for look in CompanionLook.allCases { XCTAssertEqual(CompanionLook(rawValue: look.rawValue), look) }
+        XCTAssertEqual(CompanionLook(rawValue: "ghost"), .original(.ghost), "saved choices from before the pixel set keep their look")
+        XCTAssertNil(CompanionLook(rawValue: "pixel:nope"))
+        for o in HolidayOutfit.allCases where o != .none { XCTAssertNotNil(PixelArt.outfit(o), o.rawValue) }
+
+        func found(_ q: String) -> [String] { CompanionLook.allCases.filter { $0.matches(q) }.map(\.rawValue) }
+        XCTAssertEqual(found("").count, 453)
+        XCTAssertTrue(found("KITTEN").contains("pixel:cat"), "tags are searched")
+        XCTAssertTrue(found("spooky ghost").contains("pixel:ghost"), "words match in any order")
+        XCTAssertTrue(found("boo").contains("mint"), "the originals are searchable too")
+        XCTAssertTrue(found("zzzz").isEmpty)
+
+        let steps = [[7, 100], [8, 50]], start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        let entries = StepSchedule(steps: steps).entries(from: start, mode: .normal)
+        let shown = (0..<9).compactMap { _ in entries.next() }.dropFirst().map { StepSchedule.tile(steps, at: $0) }
+        XCTAssertTrue(zip(shown, shown.dropFirst()).allSatisfy { $0 != $1 }, "every redraw shows the next drawing: \(shown)")
+    }
+
+    /// With BOO_TEST_PNG_DIR set, writes pictures of the picker for a visual check.
+    func testCompanionPickerSnapshots() throws {
+        guard let dir = ProcessInfo.processInfo.environment["BOO_TEST_PNG_DIR"] else { throw XCTSkip("no output folder") }
+        let persistence = PersistenceController(inMemory: true)
+        let store = CompanionStore(modelContext: persistence.mainContext)
+        store.ensureProfile()
+        func snap(_ name: String, _ view: some View, _ size: NSSize) throws {
+            let host = NSHostingView(rootView: view.environmentObject(store).environmentObject(AppPreferences()))
+            let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.contentView = host
+            host.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+            let rep = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds, to: rep)
+            try rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir + "/\(name).png"))
+        }
+        let back = Color(nsColor: .windowBackgroundColor)
+        for (id, outfit) in [("default", HolidayOutfit.crown), ("pixel:cat", .halloween), ("pixel:whale", .shades)] {
+            store.setAppearance(id); store.setOutfit(outfit)
+            try snap("picker_" + id.replacingOccurrences(of: ":", with: "_"), CompanionSettingsView().padding(22).background(back), NSSize(width: 680, height: 620))
+        }
+        try snap("picker_small", CompanionSettingsView().padding(14).background(back), NSSize(width: 403, height: 420))
+        let sample = ["cat", "ghost", "dog", "duck", "robot", "heart", "whale", "pizza", "rocket", "astronaut", "happy", "bell"].compactMap { CompanionLook(rawValue: "pixel:" + $0) }
+        let outfits = ImageRenderer(content: VStack(spacing: 34) {
+            ForEach(HolidayOutfit.allCases, id: \.self) { o in HStack(spacing: 16) { ForEach(sample) { CompanionFace(look: $0, size: 48, outfit: o, blinks: false) } } }
+        }.padding(40).background(.black))
+        outfits.scale = 2
+        try NSBitmapImageRep(cgImage: XCTUnwrap(outfits.cgImage)).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir + "/outfits.png"))
+        for (i, look) in sample.prefix(4).enumerated() {
+            try BOOIcon.image(size: 18, look: look).tiffRepresentation?.write(to: URL(fileURLWithPath: dir + "/menubar_\(i).tiff"))
         }
     }
 

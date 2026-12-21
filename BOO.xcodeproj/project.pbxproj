@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B00C0DE00000000000000014 /* PixelItUp-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = B00C0DE00000000000000004 /* PixelItUp-LICENSE.txt */; };
+		B00C0DE00000000000000013 /* Companions.png in Resources */ = {isa = PBXBuildFile; fileRef = B00C0DE00000000000000003 /* Companions.png */; };
+		B00C0DE00000000000000012 /* Companions.json in Resources */ = {isa = PBXBuildFile; fileRef = B00C0DE00000000000000002 /* Companions.json */; };
+		B00C0DE00000000000000011 /* PixelCompanion.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00C0DE00000000000000001 /* PixelCompanion.swift */; };
 		30123870AB692C384A7ADB02 /* Feature.swift in Sources */ = {isa = PBXBuildFile; fileRef = 512037B71EB34BC44451B1AF /* Feature.swift */; };
 		471C9BE113CA8692683D7E21 /* FileShelfService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CB6EF639B55D8A8E4832642 /* FileShelfService.swift */; };
 		C47A15B9B520FAC9469CB2A3 /* FilesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCC4363B869D18122BBBC33B /* FilesView.swift */; };
@@ -103,6 +107,10 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		B00C0DE00000000000000004 /* PixelItUp-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "PixelItUp-LICENSE.txt"; sourceTree = "<group>"; };
+		B00C0DE00000000000000003 /* Companions.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Companions.png; sourceTree = "<group>"; };
+		B00C0DE00000000000000002 /* Companions.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Companions.json; sourceTree = "<group>"; };
+		B00C0DE00000000000000001 /* PixelCompanion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixelCompanion.swift; sourceTree = "<group>"; };
 		512037B71EB34BC44451B1AF /* Feature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Feature.swift; sourceTree = "<group>"; };
 		2CB6EF639B55D8A8E4832642 /* FileShelfService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileShelfService.swift; sourceTree = "<group>"; };
 		FCC4363B869D18122BBBC33B /* FilesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesView.swift; sourceTree = "<group>"; };
@@ -279,6 +287,7 @@
 				90348556DCCA5AA028F8E9AF /* BuddyPassView.swift */,
 				38E54B910ED34911856652AB /* CompanionStore.swift */,
 				F04161E57D0314B2111F5E40 /* CompanionView.swift */,
+				B00C0DE00000000000000001 /* PixelCompanion.swift */,
 			);
 			path = Companion;
 			sourceTree = "<group>";
@@ -395,6 +404,9 @@
 			isa = PBXGroup;
 			children = (
 				834F0982F5AC0F7FCD8DC9B6 /* Assets.xcassets */,
+				B00C0DE00000000000000004 /* PixelItUp-LICENSE.txt */,
+				B00C0DE00000000000000003 /* Companions.png */,
+				B00C0DE00000000000000002 /* Companions.json */,
 				0710FCE860B7140FE2E45206 /* BOO.entitlements */,
 				1D52E2B99FDA34F302BC8546 /* Info.plist */,
 			);
@@ -562,6 +574,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				9F2E9A3AD159F31CC6EA99E7 /* Assets.xcassets in Resources */,
+				B00C0DE00000000000000014 /* PixelItUp-LICENSE.txt in Resources */,
+				B00C0DE00000000000000013 /* Companions.png in Resources */,
+				B00C0DE00000000000000012 /* Companions.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -592,6 +607,7 @@
 				902E639311393ADAC2D030C2 /* CompanionSettingsView.swift in Sources */,
 				106A9596DA80F6A9F63D1E50 /* CompanionStore.swift in Sources */,
 				C359C858F3BF8C27D57E8111 /* CompanionView.swift in Sources */,
+				B00C0DE00000000000000011 /* PixelCompanion.swift in Sources */,
 				C9C7A5B49B00808325BC32C0 /* CursorUsageProvider.swift in Sources */,
 				2B096B2B2D9C67307B375475 /* MusicPlayerView.swift in Sources */,
 				D137790D6C88C8BCFBA81C79 /* NowPlayingService.swift in Sources */,
@@ -781,12 +797,12 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = BOO/Resources/BOO.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				ENABLE_TESTABILITY = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BOO/Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
-				MARKETING_VERSION = 1.0.2;
+				MARKETING_VERSION = 1.0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = app.boo.companion;
 				PRODUCT_NAME = BOO;
 				SDKROOT = macosx;
@@ -859,12 +875,12 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = BOO/Resources/BOO.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				ENABLE_TESTABILITY = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BOO/Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
-				MARKETING_VERSION = 1.0.2;
+				MARKETING_VERSION = 1.0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = app.boo.companion;
 				PRODUCT_NAME = BOO;
 				SDKROOT = macosx;
