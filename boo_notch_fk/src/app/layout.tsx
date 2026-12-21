@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: "Boo Notch: a free, open source focus companion for your Mac's notch", template: "%s · Boo Notch" },
   description: "A pixel companion in your Mac's notch. Focus timer, tasks, daily notepad, meetings and AI usage meters. Free and open source.",
-  openGraph: { title: "Boo Notch", description: "Focus, tasks and meetings that live in your notch. Free and open source.", type: "website", images: ["/images/hero-poster.jpg"] },
+  openGraph: { title: "Boo Notch", description: "Focus, tasks and meetings that live in your notch. Free and open source.", type: "website" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

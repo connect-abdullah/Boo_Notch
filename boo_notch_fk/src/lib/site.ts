@@ -1,6 +1,6 @@
 export const SITE = {
   name: "Boo Notch",
-  url: "https://boonotch.app", // placeholder domain: set to the real one before deploying
+  url: "https://boo-notch.vercel.app", // link previews, canonical links and the sitemap all use this: it must be the live address
   repo: "https://github.com/connect-abdullah/Boo_Notch",
   // Always the newest release page, with every file (DMG, checksums) listed. Falls back to /releases until the first release exists.
   download: "https://github.com/connect-abdullah/Boo_Notch/releases/latest",
