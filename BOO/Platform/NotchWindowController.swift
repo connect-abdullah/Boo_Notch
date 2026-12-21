@@ -60,6 +60,8 @@ final class NotchWindowController: NSObject {
     private var collapsedFrameCache: NSRect?
     private var widthObserver: AnyCancellable?
     private var dragMonitor: Any?
+    /// Where the mouse button last went down, and the drag pasteboard's version at that moment.
+    private var press = (point: NSPoint.zero, dragVersion: 0)
 
     /// The closed notch's frame: the pill centred on the notch, extended to the right by the capsule when there is one.
     private func collapsedRect() -> NSRect {
@@ -86,9 +88,22 @@ final class NotchWindowController: NSObject {
         let c = collapsedFrameCache ?? collapsedRect()
         guard abs(p.x - c.midX) < c.width / 2 + 70,
               let screen = NSScreen.screens.first(where: { $0.frame.contains(p) }), p.y > screen.frame.maxY - 90,
-              NSPasteboard(name: .drag).canReadObject(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) else { return }
+              Self.isNearing(c, from: press.point, to: p),
+              case let drag = NSPasteboard(name: .drag),
+              // macOS never empties this pasteboard: without a new version it still holds the last file ever dragged,
+              // and a click that slipped by a pixel looked like a file drag.
+              drag.changeCount != press.dragVersion,
+              drag.canReadObject(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) else { return }
         UserDefaults.standard.set("files", forKey: "boo.notchTab")
         showExpanded(fromHover: true)
+    }
+
+    /// True once the pointer has come clearly closer to the pill than where the button went down.
+    static func isNearing(_ pill: NSRect, from start: NSPoint, to now: NSPoint) -> Bool {
+        func distance(_ p: NSPoint) -> CGFloat {
+            hypot(max(pill.minX - p.x, 0, p.x - pill.maxX), max(pill.minY - p.y, 0, p.y - pill.maxY))
+        }
+        return distance(start) - distance(now) >= 24
     }
 
     /// Re-fits the closed notch when what it shows changes (music starts, a timer runs, a meeting appears).
@@ -130,8 +145,11 @@ final class NotchWindowController: NSObject {
         }
         // macOS opens Mission Control when a drag touches the top screen edge, which is where the pill sits. Open the
         // Files tab while the drag is still a little below the edge, so the drop lands in the card instead.
-        dragMonitor = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDragged) { [weak self] _ in
-            MainActor.assumeIsolated { self?.openForFileDrag() } // global monitors call back on the main thread
+        dragMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .leftMouseDragged]) { [weak self] event in
+            let pressed = event.type == .leftMouseDown
+            MainActor.assumeIsolated { // global monitors call back on the main thread
+                if pressed { self?.press = (NSEvent.mouseLocation, NSPasteboard(name: .drag).changeCount) } else { self?.openForFileDrag() }
+            }
         }
         // Width sliders in Settings take effect live.
         widthObserver = preferences.objectWillChange
