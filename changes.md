@@ -102,6 +102,16 @@ Reference: `Screen Recording 2026-12-18 at 3.11.51 AM.mov` (shape grows first, t
 - Checked on this (non-notch) Mac by setting the stored value and measuring the window: 160 pt → 160 wide, 320 → 320. Not tested on a Mac with a notch.
 - If you moved the earlier music-pill-width slider, that value is kept; use its reset button to return to 240.
 
+## 16. 442 pixel companions and a searchable picker
+- Settings → Companion: preview, name and outfits stay on the left; search, category chips and the gallery are on the right (`CompanionSettingsView.swift`). The 11 original BOOs come first and are searchable too.
+- 442 animated companions from [Pixel It Up](https://shipkaro.dev/pixels) (MIT), drawn natively in `PixelCompanion.swift` from `Companions.png` and `Companions.json` (about 150 KB). `scripts/build_companions.mjs` rebuilds both from the `@pixelitup/react` package.
+- Outfits are redrawn as pixel art for them and placed from each drawing's head and eyes.
+- Not included: the 85 brand logos, whose terms allow them only for referring to that brand.
+
+## 17. Files tab opened by itself (1.0.3)
+- Cause: macOS keeps the last dragged file on the drag pasteboard forever, so after any file drag, a click that slipped by a pixel near the notch looked like another one.
+- `NotchWindowController.swift`: the tab now opens only when the drag pasteboard changed since the button went down and the pointer came at least 24 pt closer to the notch. Test: `testOnlyMovingTowardTheNotchCountsAsADragToIt`.
+
 ## Tests
 - New: `testFeatureTogglesAndPresets` in `UsageAndCalendarTests.swift`. All 21 unit tests pass.
 

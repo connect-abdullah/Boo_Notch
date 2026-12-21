@@ -4,20 +4,14 @@ struct WhatsNewView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("What's New").font(.largeTitle.bold())
-            Text("BOO 1.0.2").font(.title2.bold())
+            Text("BOO 1.0.3").font(.title2.bold())
             Text("December 2026").foregroundStyle(.secondary)
 
-            change("new", "Set your own global shortcut in General; it now works from any app")
-            change("new", "Files tab with a drop shelf and AirDrop")
-            change("new", "Features page: switch any part of Boo on or off")
-            change("new", "Pill colors, width settings, and an option to hide the pill beside the notch")
-            change("better", "Far lighter on battery: about 11% → 0.5% CPU with music playing")
-            change("better", "Smoother notch open and close, up to 120 Hz on ProMotion")
-            change("better", "Instant play, pause and seek; calendar links refresh every minute")
-            change("better", "Smaller text in the Reminders card, so more reminders fit")
-            change("better", "Lyrics stay in time with the song and open on the current line")
-            change("fixed", "The Claude meter no longer shows Unavailable while connected")
-            change("fixed", "The global shortcut works when another app is in front")
+            change("new", "442 animated pixel companions, from Pixel It Up by Wajahat Karim")
+            change("new", "Search and browse companions by category")
+            change("new", "Pixel-art outfits that fit each companion")
+            change("better", "The Companion page keeps your preview, name and outfits in view while you browse")
+            change("fixed", "Clicking near the notch no longer opens the Files tab; drag a file toward it to open")
         }
     }
 

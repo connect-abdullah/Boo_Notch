@@ -4,6 +4,18 @@ export type Release = { version: string; date: string; summary: string; changes:
 // Newest first. Add a release here and the changelog page, and nothing else, picks it up.
 export const RELEASES: Release[] = [
   {
+    version: "1.0.3",
+    date: "December 2026",
+    summary: "442 animated pixel companions to choose from, a searchable picker, and a notch that only opens for files when you mean it.",
+    changes: [
+      ["New", "442 animated pixel companions: characters, animals, food, emoji, vehicles and more. They come from Pixel It Up (shipkaro.dev/pixels), hand-drawn by Wajahat Karim. The original Boos are still there."],
+      ["New", "Search companions by name or by related words (\"kitten\" finds the cat), or browse them by category. Hover one to see it move."],
+      ["New", "Outfits redrawn as pixel art and fitted to each pixel companion: witch hat, beanie, party hat, Eid moon, crown, shades and bow."],
+      ["Better", "The Companion page in Settings keeps your preview, name and outfits in view while you browse."],
+      ["Fixed", "Clicking near the notch could open the Files tab by itself. It now opens only when you drag a file toward the notch."],
+    ],
+  },
+  {
     version: "1.0.2",
     date: "December 2026",
     summary: "A smoother notch that barely touches your battery, a shortcut you can set, a Files tab, and a Claude meter that stays connected.",
