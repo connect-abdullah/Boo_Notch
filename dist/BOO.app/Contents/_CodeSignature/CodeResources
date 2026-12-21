@@ -12,6 +12,18 @@
 		<data>
 		J7p4TP/8zeFtlkx9IbxaxU6gyos=
 		</data>
+		<key>Resources/Companions.json</key>
+		<data>
+		7YrFnVpMNLEGBjE5bc7nCw7RRu4=
+		</data>
+		<key>Resources/Companions.png</key>
+		<data>
+		cbj+y2mhwQDOcbt1ANQG18W3gC8=
+		</data>
+		<key>Resources/PixelItUp-LICENSE.txt</key>
+		<data>
+		CjeS2ZmLYVpTGT6H7HgbFcbz5Tg=
+		</data>
 	</dict>
 	<key>files2</key>
 	<dict>
@@ -27,6 +39,27 @@
 			<key>hash2</key>
 			<data>
 			fW/D8F3ou4naFu9FBvOAXLMKNOmO0lHf1XO3wuTFN+8=
+			</data>
+		</dict>
+		<key>Resources/Companions.json</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			sXO8+zcTTnZ1MsVjDgRPdd+tegzdDuZAbJLFYn4UCQ0=
+			</data>
+		</dict>
+		<key>Resources/Companions.png</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			uzIn+PxbeRK0yPCAHZukorNVxhAWgBD902APsM/Ns9Q=
+			</data>
+		</dict>
+		<key>Resources/PixelItUp-LICENSE.txt</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			dpZdv4rmMUDY1qz+h9xMtYwIhl+XhaI7AOxWobTKR4E=
 			</data>
 		</dict>
 	</dict>
