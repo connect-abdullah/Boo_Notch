@@ -11,15 +11,16 @@ import { SITE } from "@/lib/site";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const FAQS: FaqItem[] = [
-  { q: "What is Boo Notch?", a: "A small pixel companion that lives in your Mac's notch. Click it, hover it or press ⌃⌥B and a panel opens with a focus timer, tasks, a daily notepad, your next meeting and your AI usage limits." },
-  { q: "Is it really free?", a: "Yes. Boo Notch is MIT licensed. Download the DMG, or build it from source. There is no paid tier." },
-  { q: "Do I need a Mac with a notch?", a: "No. On a Mac without a notch, Boo sits in a small pill at the top edge of the screen." },
-  { q: "Which Macs does it support?", a: "Apple silicon (M-series) Macs running macOS 14 Sonoma or later. Intel Macs are not supported by the packaged build yet." },
-  { q: "Why does macOS warn me on first launch?", a: <>The build is ad-hoc signed and not yet notarized by Apple. Right-click BOO in Applications, choose Open, and confirm. If that is not enough, use <b>Open Anyway</b> in System Settings → Privacy &amp; Security. Notarization is on the roadmap.</> },
-  { q: "Does it send my data anywhere?", a: "No. Tasks, notes, focus history and cached calendar details stay on your Mac. Calendar links and API keys live in the macOS Keychain. You can export your data as JSON or delete it." },
-  { q: "How does calendar access work?", a: "Boo reads events from Apple Calendar, including Google and Outlook accounts added in System Settings, and from any calendar that publishes an iCal link. It is read-only: Boo never creates or edits events." },
-  { q: "Does it sync with my iPhone and Apple Watch?", a: "Through iCloud, not through a Boo app. Boo Notch is Mac only, with no iPhone or Watch app. Your calendars and Apple Reminders sync with those devices as usual, and Boo shows what is in them on your Mac. Tasks you add inside Boo itself stay on your Mac." },
-  { q: "Does Keep Awake work with the lid closed?", a: "Not by itself. Closing the lid still puts an Apple silicon Mac to sleep unless it is in clamshell mode, with power and an external display. Boo cannot override that." },
+  { q: "What is Boo Notch?", a: "A small pixel companion that lives in your Mac's notch, or in a pill at the top of your Windows screen. Click it, hover it or press the shortcut (⌃⌥B on Mac, Ctrl + Alt + B on Windows) and a panel opens with a focus timer, tasks, a daily notepad, your next meeting and your AI usage limits." },
+  { q: "Is it really free?", a: "Yes. Boo Notch is MIT licensed. Download it for Mac or Windows, or build it from source. There is no paid tier." },
+  { q: "Do I need a Mac with a notch?", a: "No. On a Mac without a notch, and on Windows, Boo sits in a small pill at the top edge of the screen." },
+  { q: "Which computers does it support?", a: "Apple silicon (M-series) Macs on macOS 14 Sonoma or later, and 64-bit PCs on Windows 10 (version 2004 or later) or Windows 11. Intel Macs are not supported by the packaged build yet." },
+  { q: "Is the Windows version the same?", a: <>Nearly. It has the same companions, focus timer, tasks, notepad, calendar, music, files, Keep Awake and AI usage meters. Reminders are Boo&apos;s own list instead of Apple Reminders, and Windows Share replaces AirDrop. Turning on Do Not Disturb with a focus session is Mac only for now. <Link href={`${SITE.repo}/blob/main/windows/README.md`} className="text-ink underline underline-offset-4">See every difference</Link>.</> },
+  { q: "Why does my computer warn me on first launch?", a: <>The builds are not signed with a paid developer certificate yet. On Windows, click <b>More info</b>, then <b>Run anyway</b>. On a Mac, right-click BOO in Applications, choose Open, and confirm. If that is not enough, use <b>Open Anyway</b> in System Settings → Privacy &amp; Security. Notarization is on the roadmap.</> },
+  { q: "Does it send my data anywhere?", a: "No. Tasks, notes, focus history and cached calendar details stay on your computer. Calendar links and sign-ins are kept in the macOS Keychain, or encrypted with your Windows account. You can export your data as JSON or delete it." },
+  { q: "How does calendar access work?", a: "On a Mac, Boo reads events from Apple Calendar, including Google and Outlook accounts added in System Settings. On Windows it takes calendar links. Any calendar that publishes an iCal link works on both. It is read-only: Boo never creates or edits events." },
+  { q: "Does it sync with my iPhone and Apple Watch?", a: "On a Mac, through iCloud, not through a Boo app: there is no iPhone or Watch app. Your calendars and Apple Reminders sync with those devices as usual, and Boo shows what is in them on your Mac. Tasks you add inside Boo itself stay on your Mac." },
+  { q: "Does Keep Awake work with the lid closed?", a: "On a Windows laptop, yes: turn on Stay awake with the lid closed. On a Mac, not by itself. Closing the lid still puts an Apple silicon Mac to sleep unless it is in clamshell mode, with power and an external display." },
   { q: "How is it different from NotchOwl or NotchNook?", a: <>Those are paid apps. Boo Notch is free and open source, and it adds Claude, Codex and Cursor usage meters. <Link href={SITE.compare} className="text-ink underline underline-offset-4">Read the full comparison</Link>.</> },
 ];
 
@@ -28,12 +29,13 @@ export default function Home() {
     <>
       <section className="mx-auto max-w-6xl px-5 pb-20 pt-16 text-center md:pt-24">
         <Heading as="h1" line1="Focus, tasks and meetings" line2="that live in your notch." className="text-5xl leading-[1.05] md:text-7xl" />
-        <p className="mx-auto mt-6 max-w-xl text-balance text-lg text-muted">A pixel companion in your Mac&apos;s notch. Run a focus timer, keep your tasks, join meetings in a click and watch your AI usage limits.</p>
+        <p className="mx-auto mt-6 max-w-xl text-balance text-lg text-muted">A pixel companion in your Mac&apos;s notch, and now at the top of your Windows screen. Run a focus timer, keep your tasks, join meetings in a click and watch your AI usage limits.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <ButtonLink href={SITE.download}><Download className="size-4" aria-hidden />Download for Mac</ButtonLink>
+          <ButtonLink href={SITE.download}><Download className="size-4" aria-hidden />Download for Windows</ButtonLink>
           <ButtonLink href="/#features" variant="soft">See how it works</ButtonLink>
         </div>
-        <p className="mt-5 text-[13px] text-muted">Free and open source · Apple silicon · macOS 14 or later</p>
+        <p className="mt-5 text-[13px] text-muted">Free and open source · macOS 14 or later on Apple silicon · Windows 10 or 11</p>
         <div className="mx-auto mt-14 max-w-5xl rounded-[28px] border border-black/10 bg-surface p-2 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.35)] md:p-3">
           <Demo src="/videos/hero.mp4" poster="/images/hero-poster.jpg" alt="Boo Notch demo: checking off a task, starting a focus timer, joining a meeting and keeping the Mac awake" priority className="aspect-video rounded-[20px]" />
         </div>
@@ -43,8 +45,8 @@ export default function Home() {
 
       <section className="mx-auto max-w-6xl px-5 pb-24">
         <div className="rounded-3xl bg-surface p-8 md:p-10">
-          <Heading line1="Personal stays personal." line2="Your data stays on your Mac." className="text-3xl md:text-4xl" />
-          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted">Tasks, notes and focus history are stored locally. Keys and calendar links go in the Keychain. Nothing about your work is sent anywhere, and the code is public so you can check.</p>
+          <Heading line1="Personal stays personal." line2="Your data stays on your computer." className="text-3xl md:text-4xl" />
+          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted">Tasks, notes and focus history are stored locally. Keys and calendar links are kept in the Keychain, or encrypted on Windows. Nothing about your work is sent anywhere, and the code is public so you can check.</p>
         </div>
       </section>
 
@@ -54,7 +56,7 @@ export default function Home() {
         <Heading line1="A little app." line2="Built in the open." className="text-center text-4xl md:text-6xl" />
         <ul className="mt-12 grid gap-5 md:grid-cols-3">
           {[
-            ["Read the code", "Swift and SwiftUI, with unit tests. Every feature on this page is in the repository.", SITE.repo, "Open on GitHub"],
+            ["Read the code", "SwiftUI on Mac, TypeScript on Windows, both with unit tests. Every feature on this page is in the repository.", SITE.repo, "Open on GitHub"],
             ["Report a bug", "Something off in the notch? Open an issue and say what happened.", `${SITE.repo}/issues`, "Open an issue"],
             ["Send a change", "Pull requests are welcome. For bigger changes, open an issue first.", `${SITE.repo}/pulls`, "See pull requests"],
           ].map(([t, b, href, cta]) => (

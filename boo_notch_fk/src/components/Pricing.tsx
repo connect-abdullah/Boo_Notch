@@ -8,7 +8,7 @@ const INCLUDED = [
   "Calendar and one-click meeting join",
   "Claude, Codex and Cursor usage meters",
   "Keep Awake, Buddy Pass, holiday outfits",
-  "Up to every Mac you own",
+  "Every Mac and Windows PC you own",
   "Every future update",
   "No account, no subscription, no tracking of your tasks",
   "Full source code, MIT licensed",
@@ -27,10 +27,10 @@ export function Pricing() {
             {INCLUDED.map((t) => (<li key={t} className="flex gap-3"><Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />{t}</li>))}
           </ul>
           <div className="mt-8 grid gap-3">
-            <ButtonLink href={SITE.download}>Download for Mac</ButtonLink>
+            <ButtonLink href={SITE.download}>Download for Mac or Windows</ButtonLink>
             <ButtonLink href={SITE.repo} variant="soft">View source on GitHub</ButtonLink>
           </div>
-          <p className="mt-5 text-center text-[13px] text-muted">macOS 14 or later · Apple silicon</p>
+          <p className="mt-5 text-center text-[13px] text-muted">macOS 14 or later on Apple silicon · Windows 10 or 11</p>
         </div>
         <p className="mt-8 text-center text-[14px] text-muted">Paid alternatives start around $12. <Link href={SITE.compare} className="text-ink underline underline-offset-4">See how they compare</Link></p>
       </div>

@@ -77,9 +77,9 @@ export default function Compare() {
 
       <div className="mt-16 rounded-3xl bg-ink p-10 text-center text-white">
         <p className="text-3xl font-semibold tracking-tight">Try the free one.</p>
-        <p className="mx-auto mt-2 max-w-md text-white/70">Boo Notch is open source, for Apple silicon Macs on macOS 14 or later.</p>
+        <p className="mx-auto mt-2 max-w-md text-white/70">Boo Notch is open source, for Apple silicon Macs on macOS 14 or later, and for Windows 10 and 11.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <ButtonLink href={SITE.download} className="bg-white !text-ink hover:bg-white/85">Download for Mac</ButtonLink>
+          <ButtonLink href={SITE.download} className="bg-white !text-ink hover:bg-white/85">Download for Mac or Windows</ButtonLink>
           <ButtonLink href="/" variant="soft" className="!bg-white/10 !text-white hover:!bg-white/20">Back to home</ButtonLink>
         </div>
       </div>

@@ -6,8 +6,9 @@ export const RELEASES: Release[] = [
   {
     version: "1.0.3",
     date: "December 2026",
-    summary: "442 animated pixel companions to choose from, a searchable picker, updates from inside the app, and a notch that only opens for files when you mean it.",
+    summary: "Boo Notch comes to Windows. Plus 442 animated pixel companions to choose from, a searchable picker, updates from inside the app, and a notch that only opens for files when you mean it.",
     changes: [
+      ["New", "Boo Notch for Windows 10 and 11: the same companion, focus timer, tasks, notepad, calendar, music, files, Keep Awake and AI usage meters, in a pill at the top of your screen. Open it by hovering, clicking or pressing Ctrl + Alt + B."],
       ["New", "442 animated pixel companions: characters, animals, food, emoji, vehicles and more. They come from Pixel It Up (shipkaro.dev/pixels), hand-drawn by Wajahat Karim. The original Boos are still there."],
       ["New", "Search companions by name or by related words (\"kitten\" finds the cat), or browse them by category. Hover one to see it move."],
       ["New", "Outfits redrawn as pixel art and fitted to each pixel companion: witch hat, beanie, party hat, Eid moon, crown, shades and bow."],

@@ -6,8 +6,8 @@ type Card = { l1: string; l2: string; body: string; video?: string; poster?: str
 const CARDS: Card[] = [
   { l1: "One task.", l2: "Your full attention.", body: "Start a focus session straight from a task. Pause by hand, or let Boo pause on lock and sleep.", video: "/videos/focus.mp4", poster: "/images/open.png", alt: "Checking off a task, then starting a 25 minute focus timer from the notch" },
   { l1: "Never miss a meeting.", l2: "Join in one click.", body: "Boo reads Apple Calendar and iCal links. A meeting shows up minutes before it starts, with a Join button.", video: "/videos/meeting.mp4", poster: "/images/meet.png", alt: "A meeting reminder expanding from the notch, then joining the call" },
-  { l1: "Look back.", l2: "See your progress.", body: "Tasks finished, focus time and streaks for the week, kept on your Mac.", video: "/videos/insights.mp4", poster: "/images/insights.png", alt: "The weekly insights view with a bar chart of tasks per day" },
-  { l1: "Keep Mac awake.", l2: "For as long as you need.", body: "Pick a duration, or keep it awake only while a focus session runs.", video: "/videos/awake.mp4", poster: "/images/awake.png", alt: "Choosing four hours and starting Keep Awake" },
+  { l1: "Look back.", l2: "See your progress.", body: "Tasks finished, focus time and streaks for the week, kept on your computer.", video: "/videos/insights.mp4", poster: "/images/insights.png", alt: "The weekly insights view with a bar chart of tasks per day" },
+  { l1: "Keep it awake.", l2: "For as long as you need.", body: "Pick a duration, or keep it awake only while a focus session runs.", video: "/videos/awake.mp4", poster: "/images/awake.png", alt: "Choosing four hours and starting Keep Awake" },
   { l1: "Your music.", l2: "Right in the notch.", body: "Works with Spotify and Apple Music. Waves in the closed notch, pause with a hover, and a player with lyrics when it opens. Click or drag the progress bar to jump anywhere in the song.", video: "/videos/music.mp4", poster: "/images/music.png", alt: "Hovering the music waves to pause, then opening the player and dragging the progress bar while the lyrics follow along", wide: true },
 ];
 
@@ -112,8 +112,8 @@ export function Features() {
       <ul className="mt-5 grid gap-5 text-[15px] md:grid-cols-3">
         {[
           ["A buddy, not a badge", "A pixel companion reacts to what you are doing, wears holiday outfits, and makes a shareable Buddy Pass card."],
-          ["Works without a notch", "No notch on your Mac? Boo sits in a small pill at the top edge."],
-          ["Reminders and a daily note", "Tick off Apple Reminders from the panel, and keep one note per day."],
+          ["Mac and Windows", "No notch? On other Macs and on Windows PCs, Boo sits in a small pill at the top edge."],
+          ["Reminders and a daily note", "Tick off Apple Reminders, or Boo's own reminders on Windows, and keep one note per day."],
         ].map(([t, b]) => (
           <li key={t} className="rounded-3xl border border-black/10 p-6"><h3 className="font-medium">{t}</h3><p className="mt-2 leading-relaxed text-muted">{b}</p></li>
         ))}
