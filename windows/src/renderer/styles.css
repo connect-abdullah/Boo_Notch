@@ -50,6 +50,7 @@ body {
   -webkit-font-smoothing: antialiased;
   font-variant-numeric: tabular-nums;
 }
+b { font-weight: 600; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 button:disabled { cursor: default; opacity: 0.4; }
 button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -141,7 +142,7 @@ input, textarea { font: inherit; color: inherit; }
 .card.tasks { background: var(--tasks); }
 .task-list { list-style: none; margin: 0; padding: 0; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; scrollbar-width: none; }
 .task-list .empty { color: var(--ink2); text-align: center; margin-top: 48px; font-size: var(--t-small); display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.task { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.28); transition: background-color var(--fast) var(--ease), opacity var(--fast) var(--ease); }
+.task { flex: none; display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.28); transition: background-color var(--fast) var(--ease), opacity var(--fast) var(--ease); }
 .task:hover { background: rgba(255, 255, 255, 0.4); }
 .task.active { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .task.dragging { opacity: 0.4; }
@@ -170,7 +171,7 @@ input, textarea { font: inherit; color: inherit; }
 /* the signature progress line, as on the pill */
 .clock-line { width: 96px; height: 2px; border-radius: 1px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
 .clock-line i { display: block; height: 100%; background: rgba(255, 255, 255, 0.92); transform-origin: left; transition: transform 500ms linear; }
-.focus-task { text-align: center; font-size: var(--t-small); color: rgba(255, 255, 255, 0.75); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex: none; }
+.focus-task { margin-left: auto; min-width: 0; font-size: var(--t-meta); color: rgba(255, 255, 255, 0.75); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .focus-controls { display: flex; justify-content: center; align-items: center; gap: 12px; flex: none; }
 /* capsule buttons, as in the Mac app's Pomodoro card */
 .pill-btn { height: 28px; padding: 0 16px; border-radius: 14px; display: inline-flex; align-items: center; gap: 8px; font-weight: 500; font-size: var(--t-small); }
@@ -276,7 +277,7 @@ input, textarea { font: inherit; color: inherit; }
 .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
 
 /* keep awake: the mug */
-.card.keep-awake { background: var(--today); height: 100%; }
+.card.keep-awake { background: var(--today); height: 100%; color-scheme: light; accent-color: var(--ink); }
 .ka-body { display: flex; gap: 24px; align-items: center; flex: 1; padding: 0 16px; min-height: 0; }
 .mug-wrap { position: relative; height: 100%; max-height: 280px; aspect-ratio: 5 / 4; flex: none; cursor: pointer;
   --hairline-plate: #ede8e0; --hairline-hi: #171a1c; --hairline-edge: #6d6a66; --hairline-mid: #a9a49d; --hairline-lo: #cfc9c0; --hairline-stroke: 1.1; }

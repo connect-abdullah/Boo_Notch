@@ -5,7 +5,10 @@ import { act, useAppState, useNow } from '../api';
 import { playSound } from '../sound';
 import { CompanionFace } from '../components/Companion';
 import { BuddyPass } from '../components/BuddyCard';
-import * as I from '../components/Icons';
+import {
+  CalendarDays, ChartColumn, Check, ChevronLeft, ChevronRight, Clock, Coffee, Flame, IdCard, Inbox, Link2, Music, Pause, Play, Plus, RotateCcw,
+  Settings, Share2, SkipBack, SkipForward, Sun, Trash2, Volume2, VolumeX, X,
+} from 'lucide-react';
 import { formatClock, timerIsVisible } from '../../core/focus';
 import { buddyNumberLabel } from '../../core/companion';
 import { domainLabel, isValidHTTPURL, listedTasks } from '../../core/tasks';
@@ -143,13 +146,13 @@ function MusicPill({ state, art }: { state: AppState; art: string | null }) {
   const m = state.music;
   return (
     <>
-      {art ? <img className="pill-art" src={art} alt="" /> : <I.IconMusic size={16} />}
+      {art ? <img className="pill-art" src={art} alt="" /> : <Music size={16} />}
       <span className="pill-label">{m.title}</span>
       <button className="pill-wave-btn" aria-label={m.playing ? 'Pause' : 'Play'} title={`${m.playing ? 'Pause' : 'Play'} · ${m.source ?? ''}`}
         onMouseEnter={() => { setHover(true); window.boo.setHoverBlocked(true); }}
         onMouseLeave={() => { setHover(false); window.boo.setHoverBlocked(false); }}
         onClick={(e) => { e.stopPropagation(); void act.musicToggle(); }}>
-        {hover ? (m.playing ? <I.IconPause size={12} /> : <I.IconPlay size={12} />) : <Waves playing={m.playing} />}
+        {hover ? (m.playing ? <Pause fill="currentColor" size={12} /> : <Play fill="currentColor" size={12} />) : <Waves playing={m.playing} />}
       </button>
     </>
   );
@@ -203,20 +206,20 @@ function Expanded({ state, view, setView, art, closing }: { state: AppState; vie
             <span className="mono dim">{buddyNumberLabel(c)}</span>
           </div>
           <span className="spacer" />
+          {isOn(p, 'insights') && <HeaderButton title="Insights" active={view === 'insights'} onClick={() => toggle('insights')}><ChartColumn /></HeaderButton>}
+          {isOn(p, 'files') && <HeaderButton title="Files" active={view === 'files'} onClick={() => toggle('files')}><Inbox /></HeaderButton>}
           {state.preferences.musicEnabled && (
-            <HeaderButton title="Music" active={view === 'music' || (state.music.active && state.music.playing)} onClick={() => toggle('music')}><I.IconMusic /></HeaderButton>
+            <HeaderButton title="Music" active={view === 'music' || (state.music.active && state.music.playing)} onClick={() => toggle('music')}><Music /></HeaderButton>
           )}
-          {isOn(p, 'files') && <HeaderButton title="Files" active={view === 'files'} onClick={() => toggle('files')}><I.IconTray /></HeaderButton>}
-          {isOn(p, 'insights') && <HeaderButton title="Insights" active={view === 'insights'} onClick={() => toggle('insights')}><I.IconChart /></HeaderButton>}
           {isOn(p, 'keepAwake') && <HeaderButton title="Keep Awake" active={view === 'keepAwake' || state.keepAwake.isActive} onClick={() => toggle('keepAwake')}>
-            <I.IconCup filled={state.keepAwake.isActive} />
+            <Coffee fill={state.keepAwake.isActive ? 'currentColor' : 'none'} />
           </HeaderButton>}
-          {isOn(p, 'buddyPass') && <HeaderButton title="Buddy Pass" accent onClick={() => setBuddy(true)}><I.IconCard /></HeaderButton>}
+          {isOn(p, 'buddyPass') && <HeaderButton title="Buddy Pass" accent onClick={() => setBuddy(true)}><IdCard /></HeaderButton>}
           <HeaderButton title="Sound effects" onClick={() => void act.setPreference('soundEffects', !state.preferences.soundEffects)}>
-            <I.IconSpeaker off={!state.preferences.soundEffects} />
+            {state.preferences.soundEffects ? <Volume2 /> : <VolumeX />}
           </HeaderButton>
-          <HeaderButton title="Settings" onClick={() => void act.openSettings()}><I.IconGear /></HeaderButton>
-          <HeaderButton title="Collapse (Esc)" onClick={() => void act.collapse()}><I.IconX /></HeaderButton>
+          <HeaderButton title="Settings" onClick={() => void act.openSettings()}><Settings /></HeaderButton>
+          <HeaderButton title="Collapse (Esc)" onClick={() => void act.collapse()}><X /></HeaderButton>
         </header>
         <main className="panel-body">
           {view === 'music' ? <MusicCard state={state} art={art} /> : view === 'insights' ? <Insights state={state} /> : view === 'keepAwake' ? <KeepAwakeCard state={state} /> : view === 'files' ? <FilesView state={state} /> : (
@@ -335,8 +338,8 @@ function TasksCard({ state }: { state: AppState }) {
       <div className="task-add">
         <input className="task-input" placeholder="Add another task…" value={draft} maxLength={200}
           onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
-        <button className={`mini ${showLink ? 'on' : ''}`} title="Attach a link" onClick={() => setShowLink((v) => !v)}><I.IconLink size={12} /></button>
-        <button className="round-add" title="Add task" onClick={add}><I.IconPlus size={12} /></button>
+        <button className={`mini ${showLink ? 'on' : ''}`} title="Attach a link" onClick={() => setShowLink((v) => !v)}><Link2 size={14} /></button>
+        <button className="round-add" title="Add task" onClick={add}><Plus size={14} /></button>
       </div>
     </section>
   );
@@ -367,7 +370,7 @@ function TaskRow({ task, active, dragging, onComplete, onDragStart, onDragEnd, o
       onDrop={(e) => { e.preventDefault(); setOver(false); onDrop(); }}>
       <button className="check" aria-label={task.isCompleted ? 'Mark not done' : 'Complete task'}
         onClick={(e) => { if (!task.isCompleted) { burst(e.currentTarget, '#171a1c'); onComplete(); } void (task.isCompleted ? act.reopenTask(task.id) : act.completeTask(task.id)); }}>
-        {task.isCompleted && <I.IconCheck size={10} />}
+        {task.isCompleted && <Check size={10} />}
       </button>
       {editing ? (
         <input className="task-edit" autoFocus value={text} onChange={(e) => setText(e.target.value)} onBlur={commit}
@@ -380,11 +383,11 @@ function TaskRow({ task, active, dragging, onComplete, onDragStart, onDragEnd, o
       )}
       {!task.isCompleted && !editing && (
         <span className="task-tools">
-          <button className="mini" title="Focus on this task" onClick={() => void act.startFocus(task.id)}><I.IconPlay size={12} /></button>
-          <button className="mini" title="Delete task" onClick={() => void act.deleteTask(task.id)}><I.IconTrash size={12} /></button>
+          <button className="mini" title="Focus on this task" onClick={() => void act.startFocus(task.id)}><Play fill="currentColor" size={12} /></button>
+          <button className="mini" title="Delete task" onClick={() => void act.deleteTask(task.id)}><Trash2 size={14} /></button>
         </span>
       )}
-      {task.isCompleted && <button className="mini task-tools" title="Delete task" onClick={() => void act.deleteTask(task.id)}><I.IconTrash size={12} /></button>}
+      {task.isCompleted && <button className="mini task-tools" title="Delete task" onClick={() => void act.deleteTask(task.id)}><Trash2 size={12} /></button>}
     </li>
   );
 }
@@ -396,20 +399,19 @@ function FocusCard({ state }: { state: AppState }) {
   const status = k === 'runningFocus' ? 'Focus' : k === 'pausedManual' ? 'Paused' : k === 'timedBreak'
     ? (state.timer.state.kind === 'timedBreak' && state.timer.state.isLong ? 'Long break' : 'Short break') : k === 'completed' ? 'Session done' : 'Ready';
   const running = k === 'runningFocus' || k === 'timedBreak';
-  const activeTask = state.tasks.find((t) => t.id === state.timer.activeTaskID);
+  const activeTask = k === 'runningFocus' ? state.tasks.find((t) => t.id === state.timer.activeTaskID) : undefined;
   return (
     <section className="card focus">
       <div className="card-head">
         <b>Pomodoro</b>
-        <span className="mono">{status}</span>
+        {activeTask ? <span className="focus-task" title={activeTask.title}>{activeTask.title}</span> : <span className="mono">{status}</span>}
       </div>
       <FocusRing state={state} />
-      {activeTask && k !== 'idle' && <div className="focus-task" title={activeTask.title}>{activeTask.title}</div>}
       <div className="focus-controls">
         <button className="pill-btn primary" onClick={() => void (running ? act.pauseFocus() : k === 'pausedManual' ? act.resumeFocus() : act.startFocus(null))}>
-          {running ? <I.IconPause size={12} /> : <I.IconPlay size={12} />} {running ? 'Pause' : 'Start'}
+          {running ? <Pause fill="currentColor" size={12} /> : <Play fill="currentColor" size={12} />} {running ? 'Pause' : 'Start'}
         </button>
-        <button className="round" title="Reset timer" disabled={k === 'idle'} onClick={() => void act.resetFocus()}><I.IconReset size={12} /></button>
+        <button className="round" title="Reset timer" disabled={k === 'idle'} onClick={() => void act.resetFocus()}><RotateCcw size={14} /></button>
         <button className="pill-btn ghost mono" title="Start a break" onClick={() => void act.startBreak(false)}>Break</button>
       </div>
     </section>
@@ -455,13 +457,13 @@ function RemindersCard({ state }: { state: AppState }) {
         {rows.map((r) => (
           <li key={r.id} className={`rem ${r.isCompleted ? 'done' : ''} ${r.dueAt != null && r.dueAt < now && !r.isCompleted ? 'late' : ''}`}>
             <button className="check" aria-label={r.isCompleted ? 'Mark not done' : 'Complete reminder'} onClick={(e) => toggle(r.id, !r.isCompleted, e)}>
-              {r.isCompleted && <I.IconCheck size={10} />}
+              {r.isCompleted && <Check size={10} />}
             </button>
             <span className="rem-text">
               <span className="rem-title" title={r.title}>{r.title}</span>
               {r.dueAt != null && <span className="rem-due">{dueLabel(r.dueAt, now)}</span>}
             </span>
-            {r.source === 'local' && <button className="mini rem-del" title="Delete reminder" onClick={() => void act.deleteReminder(r.id)}><I.IconTrash size={12} /></button>}
+            {r.source === 'local' && <button className="mini rem-del" title="Delete reminder" onClick={() => void act.deleteReminder(r.id)}><Trash2 size={12} /></button>}
           </li>
         ))}
       </ul>
@@ -539,9 +541,9 @@ function CalendarCard({ state }: { state: AppState }) {
       <div className="card-head">
         <b>{m.toLocaleDateString([], { month: 'long', year: 'numeric' })}</b>
         <span className="spacer" />
-        <button className="nav" aria-label="Previous month" onClick={() => shift(-1)}><I.IconChevronLeft size={12} /></button>
+        <button className="nav" aria-label="Previous month" onClick={() => shift(-1)}><ChevronLeft size={14} /></button>
         <button className="today-btn" onClick={() => { const d = new Date(); setMonth(new Date(d.getFullYear(), d.getMonth(), 1).getTime()); setSelected(startOfDay(Date.now())); }}>Today</button>
-        <button className="nav" aria-label="Next month" onClick={() => shift(1)}><I.IconChevronRight size={12} /></button>
+        <button className="nav" aria-label="Next month" onClick={() => shift(1)}><ChevronRight size={14} /></button>
       </div>
       <div className="cal-grid">
         {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i} className="cal-wd">{d}</span>)}
@@ -631,7 +633,7 @@ function MusicCard({ state, art }: { state: AppState; art: string | null }) {
   if (!m.active) {
     return (
       <div className="card music empty-music">
-        <I.IconMusic size={16} />
+        <Music size={16} />
         <b>Nothing playing</b>
         <span className="ink2 small">Play something in Spotify or Apple Music</span>
       </div>
@@ -648,7 +650,7 @@ function MusicCard({ state, art }: { state: AppState; art: string | null }) {
     <div className={`music-wrap ${showLyrics ? '' : 'solo'}`}>
       <div className="card music">
         <div className="music-top">
-          {art ? <img className="music-art" src={art} alt="" /> : <div className="music-art blank"><I.IconMusic size={16} /></div>}
+          {art ? <img className="music-art" src={art} alt="" /> : <div className="music-art blank"><Music size={16} /></div>}
           <div className="music-meta">
             <span className="mono ink2 tiny">{m.source}</span>
             <b className="music-title" title={m.title}>{m.title}</b>
@@ -664,9 +666,9 @@ function MusicCard({ state, art }: { state: AppState; art: string | null }) {
         </div>
         <div className="music-times mono tiny ink2"><span>{clock(scrub !== null ? scrub * m.duration : pos)}</span><span>{m.duration ? clock(m.duration) : ''}</span></div>
         <div className="music-controls">
-          <button className="round dark" aria-label="Previous" onClick={() => void act.musicPrevious()}><I.IconSkipBack size={12} /></button>
-          <button className="round dark big" aria-label={m.playing ? 'Pause' : 'Play'} onClick={() => void act.musicToggle()}>{m.playing ? <I.IconPause size={16} /> : <I.IconPlay size={16} />}</button>
-          <button className="round dark" aria-label="Next" onClick={() => void act.musicNext()}><I.IconSkipForward size={12} /></button>
+          <button className="round dark" aria-label="Previous" onClick={() => void act.musicPrevious()}><SkipBack fill="currentColor" size={12} /></button>
+          <button className="round dark big" aria-label={m.playing ? 'Pause' : 'Play'} onClick={() => void act.musicToggle()}>{m.playing ? <Pause fill="currentColor" size={16} /> : <Play fill="currentColor" size={16} />}</button>
+          <button className="round dark" aria-label="Next" onClick={() => void act.musicNext()}><SkipForward fill="currentColor" size={12} /></button>
         </div>
       </div>
       {showLyrics && <Lyrics lyrics={state.lyrics} music={m} />}
@@ -728,14 +730,14 @@ function FilesView({ state }: { state: AppState }) {
   return (
     <div className="files">
       <DropZone className="files-share" onFiles={(paths) => void act.shareFiles(paths)}>
-        <I.IconShare size={24} />
+        <Share2 size={24} />
         <b>Share</b>
         <span className="small dim">Nearby devices and apps</span>
         {files.length > 0 && <button className="pill-btn ghost" onClick={() => void act.shareFiles()}>Share shelf ({files.length})</button>}
       </DropZone>
       <DropZone className={files.length ? 'files-shelf full' : 'files-shelf'} onFiles={(paths) => void act.addFiles(paths)}>
         {files.length === 0 ? (
-          <><I.IconTray size={24} /><b>Drop files here</b><span className="small dim">They stay where they are; BOO keeps them at hand</span></>
+          <><Inbox size={24} /><b>Drop files here</b><span className="small dim">They stay where they are; BOO keeps them at hand</span></>
         ) : (
           <>
             <div className="files-head">
@@ -747,7 +749,7 @@ function FilesView({ state }: { state: AppState }) {
                 <li key={f.path} className="file" title={f.path} draggable onDragStart={(e) => { e.preventDefault(); window.boo.startFileDrag(f.path); }}>
                   {f.icon ? <img src={f.icon} alt="" draggable={false} /> : <span className="file-blank" />}
                   <span className="file-name">{f.name}</span>
-                  <button className="file-x" aria-label={`Remove ${f.name}`} title="Remove from the shelf" onClick={() => void act.removeFile(f.path)}><I.IconX size={10} /></button>
+                  <button className="file-x" aria-label={`Remove ${f.name}`} title="Remove from the shelf" onClick={() => void act.removeFile(f.path)}><X size={10} /></button>
                 </li>
               ))}
             </ul>
@@ -795,10 +797,10 @@ function Insights({ state }: { state: AppState }) {
         <progress value={i.completedWeek} max={Math.max(i.plannedWeek, 1)} />
         <span className="ink2 tiny">of {i.plannedWeek} planned</span>
         <hr />
-        <Stat icon={<I.IconClock size={12} />} label="Focus time" value={dur(i.focusWeekMinutes)} />
-        <Stat icon={<I.IconCalendar size={12} />} label="Active days" value={`${i.activeDays} of 7`} />
-        <Stat icon={<I.IconFlame size={12} />} label="Streak" value={i.streak === 1 ? '1 day' : `${i.streak} days`} />
-        <Stat icon={<I.IconSun size={12} />} label="Best hours" value={i.bestHour == null ? '–' : `${hourLabel(i.bestHour)} – ${hourLabel((i.bestHour + 1) % 24)}`} />
+        <Stat icon={<Clock size={14} />} label="Focus time" value={dur(i.focusWeekMinutes)} />
+        <Stat icon={<CalendarDays size={14} />} label="Active days" value={`${i.activeDays} of 7`} />
+        <Stat icon={<Flame size={14} />} label="Streak" value={i.streak === 1 ? '1 day' : `${i.streak} days`} />
+        <Stat icon={<Sun size={14} />} label="Best hours" value={i.bestHour == null ? '–' : `${hourLabel(i.bestHour)} – ${hourLabel((i.bestHour + 1) % 24)}`} />
       </div>
       <div className="card ins-chart">
         <div className="card-head">
@@ -865,7 +867,7 @@ function KeepAwakeCard({ state }: { state: AppState }) {
             </label>
             <label className="check-label">
               <input type="checkbox" checked={state.preferences.keepAwakeDuringFocus} onChange={(e) => void act.setPreference('keepAwakeDuringFocus', e.target.checked)} />
-              Only during focus sessions
+              Keep awake during focus sessions
             </label>
           </div>
           {k.hasLid ? (
