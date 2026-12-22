@@ -32,6 +32,7 @@ final class DependencyContainer: ObservableObject {
     let focusSystemSync: FocusSystemSync
     let nowPlaying: NowPlayingService
     let fileShelf = FileShelfService()
+    let updateService = UpdateService()
     private(set) var meetingBlob: MeetingBlobController!
     let analytics: AnonymousAnalyticsManager
     private(set) var menuBarStatus: MenuBarStatusController!
@@ -184,6 +185,7 @@ final class DependencyContainer: ObservableObject {
                 .environmentObject(usageAggregator)
                 .environmentObject(keepAwakeManager)
                 .environmentObject(loginItemManager)
+                .environmentObject(updateService)
                 .environmentObject(analytics)
                 .modelContainer(persistence.container)
         )

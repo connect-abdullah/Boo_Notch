@@ -36,6 +36,7 @@
 		8D66F3EF80C8AB61284F06F4 /* KeepAwakeCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ACFBD0CE25D2D2865DCFA24 /* KeepAwakeCardView.swift */; };
 		5A31333B9879EC3AED3B4FEB /* ClaudeUsageProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAD65086EFC090545A9C5318 /* ClaudeUsageProvider.swift */; };
 		5A4824C0B7604F56322CBE9E /* UsageAndCalendarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F77AA20FC75048F9FC5F5C1 /* UsageAndCalendarTests.swift */; };
+		B00C0DE00000000000000112 /* UpdateServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00C0DE00000000000000102 /* UpdateServiceTests.swift */; };
 		5AA50ABC2B09CAE676852219 /* PrivacySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A272FB2B4D1137D54212FD52 /* PrivacySettingsView.swift */; };
 		5C8D0F8FBEA5A50955B51B97 /* FocusSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEFE4F9B8BC1FA9160DAD43D /* FocusSettingsView.swift */; };
 		63B114B107BC0FC2455CB04F /* KeychainStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB971779F2506EFC7118F563 /* KeychainStoreTests.swift */; };
@@ -92,6 +93,7 @@
 		E57C1D85C5C5D2AB6BEF702C /* CodexUsageProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED21A2E63BB4D49BC7CC7711 /* CodexUsageProvider.swift */; };
 		EB5699F0C986FB0159B2B0BF /* DailyNote.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CC0051503A8520454BB316E /* DailyNote.swift */; };
 		ED562FDF2014F994C2A34175 /* WhatsNewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8392CEB3C643D01788AC01BD /* WhatsNewView.swift */; };
+		B00C0DE00000000000000111 /* UpdateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00C0DE00000000000000101 /* UpdateService.swift */; };
 		F61B9D703A6F24BD572C3726 /* NotchWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C78025B6B5224BD40ABFC42D /* NotchWindowController.swift */; };
 		F8FDE51A2A14C3F3FEBAFEE7 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94FCC7CFB28DEB17775E29A1 /* Theme.swift */; };
 /* End PBXBuildFile section */
@@ -141,6 +143,7 @@
 		4055EC40FB279D8B8F953950 /* BOO.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BOO.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		40D585DC6487060A641747E0 /* NotchRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchRootView.swift; sourceTree = "<group>"; };
 		4F77AA20FC75048F9FC5F5C1 /* UsageAndCalendarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageAndCalendarTests.swift; sourceTree = "<group>"; };
+		B00C0DE00000000000000102 /* UpdateServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateServiceTests.swift; sourceTree = "<group>"; };
 		58AFEDDF670A71F72769072C /* KeepAwakeSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepAwakeSettingsView.swift; sourceTree = "<group>"; };
 		5CAE927185E508D8815E5B8F /* BuddyPassSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuddyPassSettingsView.swift; sourceTree = "<group>"; };
 		6166673CB5E216A167773329 /* BOOApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BOOApp.swift; sourceTree = "<group>"; };
@@ -151,6 +154,7 @@
 		783005AEF0E7555729174DC0 /* KeepAwakeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeepAwakeManager.swift; sourceTree = "<group>"; };
 		834F0982F5AC0F7FCD8DC9B6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = BOO/Resources/Assets.xcassets; sourceTree = SOURCE_ROOT; };
 		8392CEB3C643D01788AC01BD /* WhatsNewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewView.swift; sourceTree = "<group>"; };
+		B00C0DE00000000000000101 /* UpdateService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateService.swift; sourceTree = "<group>"; };
 		877EA1DEF5AD608A982F01BA /* NotchState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchState.swift; sourceTree = "<group>"; };
 		89AC8AFC4D81E87F56CDA7EE /* FocusTimerEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusTimerEngineTests.swift; sourceTree = "<group>"; };
 		8AE4FAFDDA0F8E4AC5D73347 /* CalendarProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarProvider.swift; sourceTree = "<group>"; };
@@ -254,6 +258,7 @@
 			isa = PBXGroup;
 			children = (
 				8392CEB3C643D01788AC01BD /* WhatsNewView.swift */,
+				B00C0DE00000000000000101 /* UpdateService.swift */,
 			);
 			path = ReleaseNotes;
 			sourceTree = "<group>";
@@ -457,6 +462,7 @@
 				89AC8AFC4D81E87F56CDA7EE /* FocusTimerEngineTests.swift */,
 				24BF3491E8E343C54450DFD9 /* TaskServiceTests.swift */,
 				4F77AA20FC75048F9FC5F5C1 /* UsageAndCalendarTests.swift */,
+				B00C0DE00000000000000102 /* UpdateServiceTests.swift */,
 			);
 			path = UnitTests;
 			sourceTree = "<group>";
@@ -665,6 +671,7 @@
 				6A849A96E3FDACCC9519D9CE /* UsageMeterView.swift in Sources */,
 				A88035CC0E839E660A33010F /* UsageSnapshot.swift in Sources */,
 				ED562FDF2014F994C2A34175 /* WhatsNewView.swift in Sources */,
+				B00C0DE00000000000000111 /* UpdateService.swift in Sources */,
 				8F006940D07FB70E3B8C79BF /* WritingToolsSupport.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -677,6 +684,7 @@
 				63B114B107BC0FC2455CB04F /* KeychainStoreTests.swift in Sources */,
 				4A27D37CE1E99E2FD653C422 /* TaskServiceTests.swift in Sources */,
 				5A4824C0B7604F56322CBE9E /* UsageAndCalendarTests.swift in Sources */,
+				B00C0DE00000000000000112 /* UpdateServiceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -797,7 +805,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = BOO/Resources/BOO.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				ENABLE_TESTABILITY = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BOO/Resources/Info.plist;
@@ -875,7 +883,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = BOO/Resources/BOO.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				ENABLE_TESTABILITY = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BOO/Resources/Info.plist;
