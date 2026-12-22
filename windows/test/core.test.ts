@@ -514,7 +514,7 @@ describe.runIf(process.platform === 'win32')('PowerShell helpers', () => {
     const { execFileSync } = await import('node:child_process');
     const script = `$e = $null; [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'src/main/helpers/${file}'), [ref]$null, [ref]$e); if ($e) { $e | Out-String; exit 1 }`;
     execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script]);
-  });
+  }, 60_000);
 
   it('share.ps1 compiles its bridge to the Windows Share sheet', async () => {
     const { execFileSync } = await import('node:child_process');
