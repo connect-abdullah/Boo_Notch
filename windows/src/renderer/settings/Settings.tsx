@@ -7,19 +7,18 @@ import { VStack, HStack, StackItem, Layout, LayoutContent, LayoutPanel } from '@
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Text, Heading } from '@astryxdesign/core/Text';
 import { Button } from '@astryxdesign/core/Button';
+import { IconButton } from '@astryxdesign/core/IconButton';
 import { Selector } from '@astryxdesign/core/Selector';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Slider } from '@astryxdesign/core/Slider';
 import { Switch } from '@astryxdesign/core/Switch';
 import { Divider } from '@astryxdesign/core/Divider';
-import { Badge } from '@astryxdesign/core/Badge';
 import { Card } from '@astryxdesign/core/Card';
 import { Icon } from '@astryxdesign/core/Icon';
 import {
-  Cog6ToothIcon, ClockIcon, ListBulletIcon, BellIcon, CalendarDaysIcon, FaceSmileIcon, IdentificationIcon,
-  ChartBarIcon, SunIcon, ShieldCheckIcon, SparklesIcon, InformationCircleIcon, Squares2X2Icon,
-} from '@heroicons/react/24/outline';
+  Bell, CalendarDays, ChartColumn, Coffee, Hand, IdCard, Info, ListChecks, Play, RotateCcw, Settings, Smile, Sparkles, Timer, ToggleRight,
+} from 'lucide-react';
 import { themes, defaultThemeSlug } from '../../astryx-themes';
 import type { AppState, FeatureID, FeaturePreset, ICSSlot, PillThemeID, Preferences, UsageProviderID } from '../../shared/types';
 import { SOUND_NAMES } from '../../shared/types';
@@ -28,6 +27,7 @@ import { playSound } from '../sound';
 import { CompanionFace } from '../components/Companion';
 import { BuddyPass } from '../components/BuddyCard';
 import { FEATURES, isOn } from '../../core/features';
+import { DEFAULT_PREFERENCES } from '../../core/store';
 import { PILL_THEMES, PILL_WIDTH } from '../../core/pill';
 import { CompanionPage } from './CompanionPage';
 import { PROVIDER_NAMES, resetLabel } from '../../core/usage';
@@ -38,27 +38,32 @@ import { PROVIDER_NAMES, resetLabel } from '../../core/usage';
  */
 type Section = 'general' | 'features' | 'focus' | 'tasks' | 'reminders' | 'calendar' | 'companion' | 'buddyPass' | 'providers' | 'keepAwake' | 'privacy' | 'whatsNew' | 'about';
 
-const SECTIONS: { id: Section; title: string; icon: typeof Cog6ToothIcon }[] = [
-  { id: 'general', title: 'General', icon: Cog6ToothIcon },
-  { id: 'features', title: 'Features', icon: Squares2X2Icon },
-  { id: 'focus', title: 'Focus', icon: ClockIcon },
-  { id: 'tasks', title: 'Tasks', icon: ListBulletIcon },
-  { id: 'reminders', title: 'Reminders', icon: BellIcon },
-  { id: 'calendar', title: 'Calendar', icon: CalendarDaysIcon },
-  { id: 'companion', title: 'Companion', icon: FaceSmileIcon },
-  { id: 'buddyPass', title: 'Buddy Pass', icon: IdentificationIcon },
-  { id: 'providers', title: 'Provider Accounts', icon: ChartBarIcon },
-  { id: 'keepAwake', title: 'Keep Awake', icon: SunIcon },
-  { id: 'privacy', title: 'Privacy', icon: ShieldCheckIcon },
-  { id: 'whatsNew', title: "What's New", icon: SparklesIcon },
-  { id: 'about', title: 'Support / About', icon: InformationCircleIcon },
+const SECTIONS: { id: Section; title: string; icon: typeof Settings }[] = [
+  { id: 'general', title: 'General', icon: Settings },
+  { id: 'features', title: 'Features', icon: ToggleRight },
+  { id: 'focus', title: 'Focus', icon: Timer },
+  { id: 'tasks', title: 'Tasks', icon: ListChecks },
+  { id: 'reminders', title: 'Reminders', icon: Bell },
+  { id: 'calendar', title: 'Calendar', icon: CalendarDays },
+  { id: 'companion', title: 'Companion', icon: Smile },
+  { id: 'buddyPass', title: 'Buddy Pass', icon: IdCard },
+  { id: 'providers', title: 'Provider Accounts', icon: ChartColumn },
+  { id: 'keepAwake', title: 'Keep Awake', icon: Coffee },
+  { id: 'privacy', title: 'Privacy', icon: Hand },
+  { id: 'whatsNew', title: "What's New", icon: Sparkles },
+  { id: 'about', title: 'Support / About', icon: Info },
 ];
 
-// From the template: the page fills the window, rows and the nav keep its padding.
-const fillViewport: CSSProperties = { minHeight: '100dvh' };
-const rowPadding: CSSProperties = { paddingBlock: 'var(--spacing-3)' };
-const sideNavPadding: CSSProperties = { paddingBlock: 'var(--spacing-4)', paddingInline: 'var(--spacing-3)' };
-const sideNavHeading: CSSProperties = { marginInline: 'var(--spacing-4)' };
+// Every section shares one frame, one row height and two control widths, so nothing moves when you switch section.
+const fillViewport: CSSProperties = { height: '100dvh' };
+const pageScroll: CSSProperties = { scrollbarGutter: 'stable', scrollbarWidth: 'thin' };
+const pageWidth: CSSProperties = { maxWidth: 720 };
+const rowStyle: CSSProperties = { minHeight: 52, paddingBlock: 'var(--spacing-2)' };
+const cardInset: CSSProperties = { paddingInline: 'var(--spacing-4)' };
+const FIELD_W = 140;
+const SLIDER_W = 200;
+const sideNavPadding: CSSProperties = { paddingBlock: 'var(--spacing-4)', paddingInline: 'var(--spacing-2)' };
+const sideNavHeading: CSSProperties = { marginInline: 'var(--spacing-3)' };
 const codeStyle: CSSProperties = { fontFamily: 'var(--font-family-mono, monospace)', letterSpacing: '0.2em' };
 
 function initialSection(): Section {
@@ -77,11 +82,11 @@ function App() {
     <VStack gap={4} style={sideNavPadding}>
       <HStack gap={2} vAlign="center" style={sideNavHeading}>
         <CompanionFace lookID={state.companion.appearanceID} size={20} outfit={state.companion.outfit} mood={state.companion.mood} />
-        <Heading level={2} accessibilityLevel={1}>{state.companion.name}</Heading>
+        <Text type="body" weight="semibold">{state.companion.name}</Text>
       </HStack>
       <List density="compact">
         {SECTIONS.map((s) => (
-          <ListItem key={s.id} label={s.title} startContent={<Icon icon={s.icon} />} isSelected={s.id === section}
+          <ListItem key={s.id} label={s.title} startContent={<Icon icon={s.icon} size="sm" />} isSelected={s.id === section}
             aria-current={s.id === section ? 'page' : undefined} onClick={() => setSection(s.id)} />
         ))}
       </List>
@@ -89,12 +94,12 @@ function App() {
   );
 
   return (
-    <Layout height="fill" contentWidth={760} style={fillViewport}
-      start={<LayoutPanel hasDivider padding={0}>{navList}</LayoutPanel>}
+    <Layout height="fill" style={fillViewport}
+      start={<LayoutPanel hasDivider padding={0} width={200} role="navigation" label="Settings sections">{navList}</LayoutPanel>}
       content={
-        <LayoutContent role="main" padding={5}>
-          <VStack gap={6}>
-            <Heading level={2}>{title}</Heading>
+        <LayoutContent role="main" padding={5} style={pageScroll}>
+          <VStack gap={5} style={pageWidth}>
+            <Heading level={2} accessibilityLevel={1}>{title}</Heading>
             {section === 'general' && <General s={state} />}
             {section === 'features' && <Features s={state} />}
             {section === 'focus' && <Focus s={state} />}
@@ -106,7 +111,7 @@ function App() {
             {section === 'providers' && <Providers s={state} />}
             {section === 'keepAwake' && <KeepAwake s={state} />}
             {section === 'privacy' && <Privacy s={state} />}
-            {section === 'whatsNew' && <WhatsNew />}
+            {section === 'whatsNew' && <WhatsNew s={state} />}
             {section === 'about' && <About s={state} />}
           </VStack>
         </LayoutContent>
@@ -119,9 +124,9 @@ function App() {
 
 function Group({ title, footer, children }: { title?: string; footer?: string; children: ReactNode }) {
   return (
-    <VStack gap={1}>
-      {title && <Text type="body" weight="semibold" display="block">{title}</Text>}
-      <Card padding={3}><VStack gap={0}>{children}</VStack></Card>
+    <VStack gap={2}>
+      {title && <Text type="label" color="secondary" display="block">{title}</Text>}
+      <Card padding={0} style={cardInset}><VStack gap={0}>{children}</VStack></Card>
       {footer && <Text type="supporting" color="secondary" display="block">{footer}</Text>}
     </VStack>
   );
@@ -130,7 +135,7 @@ function Group({ title, footer, children }: { title?: string; footer?: string; c
 function Row({ label, description, children, last }: { label: string; description?: ReactNode; children?: ReactNode; last?: boolean }) {
   return (
     <>
-      <HStack hAlign="between" vAlign="center" gap={4} style={rowPadding}>
+      <HStack hAlign="between" vAlign="center" gap={4} style={rowStyle}>
         <StackItem size="fill">
           <VStack gap={0}>
             <Text type="body" display="block">{label}</Text>
@@ -147,7 +152,7 @@ function Row({ label, description, children, last }: { label: string; descriptio
 function Toggle<K extends keyof Preferences>({ s, k, label, description, last }: { s: AppState; k: K; label: string; description?: string; last?: boolean }) {
   return (
     <Row label={label} description={description} last={last}>
-      <Switch label={label} isLabelHidden value={s.preferences[k] as unknown as boolean}
+      <Switch size="sm" label={label} isLabelHidden value={s.preferences[k] as unknown as boolean}
         onChange={(v: boolean) => void act.setPreference(k, v as Preferences[K])} />
     </Row>
   );
@@ -156,7 +161,7 @@ function Toggle<K extends keyof Preferences>({ s, k, label, description, last }:
 function Num<K extends keyof Preferences>({ s, k, label, min, max, units, last }: { s: AppState; k: K; label: string; min: number; max: number; units?: string; last?: boolean }) {
   return (
     <Row label={label} last={last}>
-      <NumberInput label={label} isLabelHidden width={130} min={min} max={max} step={1} isIntegerOnly hasNumberSteppers units={units ?? null}
+      <NumberInput size="sm" label={label} isLabelHidden width={FIELD_W} min={min} max={max} step={1} isIntegerOnly hasNumberSteppers units={units ?? null}
         value={s.preferences[k] as unknown as number}
         onChange={(v: number) => { if (Number.isFinite(v)) void act.setPreference(k, Math.max(min, Math.min(max, v)) as Preferences[K]); }} />
     </Row>
@@ -168,15 +173,15 @@ function Num<K extends keyof Preferences>({ s, k, label, min, max, units, last }
 function General({ s }: { s: AppState }) {
   return (
     <>
-      <Group title="Startup">
+      <Group title="Startup" footer="BOO always keeps the pill or the tray icon on, so you can reach it.">
         <Toggle s={s} k="launchAtLogin" label="Open BOO when I sign in to Windows" />
         <Toggle s={s} k="showTrayIcon" label="Show BOO in the system tray" description="Click it to open the panel, right-click for quick actions." />
-        <Toggle s={s} k="showPill" label="Show the BOO pill at the top of the screen" description="Off hides BOO. Bring it back from the tray or with the shortcut. BOO keeps either the pill or the tray icon on, so it never disappears for good." last />
+        <Toggle s={s} k="showPill" label="Show the BOO pill at the top of the screen" description="Off hides BOO. Bring it back from the tray or with the shortcut." last />
       </Group>
       <Group title="The pill">
         <Toggle s={s} k="openOnHover" label="Open on hover" />
         <Row label="Hover delay">
-          <Slider label="Hover delay" isLabelHidden width={200} min={0} max={800} step={50} valueDisplay="text" isDisabled={!s.preferences.openOnHover}
+          <Slider label="Hover delay" isLabelHidden width={SLIDER_W} min={0} max={800} step={50} valueDisplay="text" isDisabled={!s.preferences.openOnHover}
             formatValue={(v: number) => `${v} ms`} value={s.preferences.hoverDelayMs} onChange={(v: number) => void act.setPreference('hoverDelayMs', v)} />
         </Row>
         <Toggle s={s} k="followActiveDisplay" label="Follow the display I’m using" description="Off keeps the pill on the main display." />
@@ -184,7 +189,7 @@ function General({ s }: { s: AppState }) {
         <Row label="Pill color">
           <HStack gap={2} vAlign="center">
             <span className="swatch" style={{ background: PILL_THEMES.find((t) => t.id === s.preferences.pillTheme)?.color }} />
-            <Selector label="Pill color" isLabelHidden width={150} options={PILL_THEMES.map((t) => ({ label: t.title, value: t.id }))} value={s.preferences.pillTheme}
+            <Selector size="sm" label="Pill color" isLabelHidden width={FIELD_W} options={PILL_THEMES.map((t) => ({ label: t.title, value: t.id }))} value={s.preferences.pillTheme}
               onChange={(v: string | null) => { if (v) void act.setPreference('pillTheme', v as PillThemeID); }} />
           </HStack>
         </Row>
@@ -196,7 +201,7 @@ function General({ s }: { s: AppState }) {
       </Group>
       <Group title="Music" footer="Shows what Spotify or Apple Music is playing, from Windows’ own media controls. Lyrics come from lrclib.net, which only receives the song, artist and album.">
         <Toggle s={s} k="musicEnabled" label="Music player" description="A Music tab in the panel, and waves in the pill while a song plays." />
-        <Toggle s={s} k="musicAllPlayers" label="Also show browsers and other players" description="Off: Spotify, Apple Music and Media Player only, so a video in your browser is left alone." last />
+        <Toggle s={s} k="musicAllPlayers" label="Also show browsers and other players" description="Off shows only Spotify, Apple Music and Media Player." last />
       </Group>
       <Group title="Sounds">
         <Toggle s={s} k="soundEffects" label="Sound effects" />
@@ -212,13 +217,17 @@ function SoundRow({ s, k, label, last }: { s: AppState; k: 'taskDoneSound' | 'ti
   return (
     <Row label={label} last={last}>
       <HStack gap={2} vAlign="center">
-        <Selector label={label} isLabelHidden width={140} isDisabled={!s.preferences.soundEffects}
+        <IconButton label={`Play ${label}`} tooltip="Play" icon={<Icon icon={Play} size="xsm" />} variant="ghost" size="sm" isDisabled={!s.preferences.soundEffects} onClick={() => playSound(s.preferences[k])} />
+        <Selector size="sm" label={label} isLabelHidden width={FIELD_W} isDisabled={!s.preferences.soundEffects}
           options={SOUND_NAMES.map((n) => ({ label: n, value: n }))} value={s.preferences[k]}
           onChange={(v: string | null) => { if (!v) return; void act.setPreference(k, v as Preferences[typeof k]); playSound(v as Preferences[typeof k]); }} />
-        <Button label="Play" variant="ghost" size="sm" isDisabled={!s.preferences.soundEffects} onClick={() => playSound(s.preferences[k])} />
       </HStack>
     </Row>
   );
+}
+
+function ResetButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return <IconButton label={label} tooltip="Reset to default" icon={<Icon icon={RotateCcw} size="xsm" />} variant="ghost" size="sm" onClick={onClick} />;
 }
 
 function WidthRow({ s, k, label }: { s: AppState; k: 'pillWidth' | 'musicPillWidth'; label: string }) {
@@ -226,9 +235,9 @@ function WidthRow({ s, k, label }: { s: AppState; k: 'pillWidth' | 'musicPillWid
   return (
     <Row label={label}>
       <HStack gap={2} vAlign="center">
-        <Slider label={label} isLabelHidden width={200} min={PILL_WIDTH.min} max={PILL_WIDTH.max} step={10} valueDisplay="text" formatValue={(v: number) => `${v} px`}
+        {value !== PILL_WIDTH.default && <ResetButton label={`Reset ${label}`} onClick={() => void act.setPreference(k, PILL_WIDTH.default)} />}
+        <Slider label={label} isLabelHidden width={SLIDER_W} min={PILL_WIDTH.min} max={PILL_WIDTH.max} step={10} valueDisplay="text" formatValue={(v: number) => `${v} px`}
           value={value} onChange={(v: number) => void act.setPreference(k, v)} />
-        <Button label="Reset" variant="ghost" size="sm" isDisabled={value === PILL_WIDTH.default} onClick={() => void act.setPreference(k, PILL_WIDTH.default)} />
       </HStack>
     </Row>
   );
@@ -244,15 +253,17 @@ function Features({ s }: { s: AppState }) {
   const set = (id: FeatureID, on: boolean) => void act.setPreference('disabledFeatures', on ? p.disabledFeatures.filter((f) => f !== id) : [...p.disabledFeatures, id]);
   return (
     <>
-      <Group title="Presets" footer="Minimal keeps only the pill and music. Turn anything back on below.">
-        <HStack gap={2} style={rowPadding}>
-          {PRESET_BUTTONS.map((b) => <Button key={b.id} label={b.label} variant="secondary" onClick={() => void act.applyPreset(b.id)} />)}
-        </HStack>
+      <Group>
+        <Row label="Start from a preset" description="Minimal keeps only the pill and music." last>
+          <HStack gap={2}>
+            {PRESET_BUTTONS.map((b) => <Button key={b.id} label={b.label} variant="secondary" size="sm" onClick={() => void act.applyPreset(b.id)} />)}
+          </HStack>
+        </Row>
       </Group>
-      <Group title="Features">
+      <Group>
         {FEATURES.map((f) => (
           <Row key={f.id} label={f.title} description={f.detail}>
-            <Switch label={f.title} isLabelHidden value={isOn(p, f.id)} onChange={(on: boolean) => set(f.id, on)} />
+            <Switch size="sm" label={f.title} isLabelHidden value={isOn(p, f.id)} onChange={(on: boolean) => set(f.id, on)} />
           </Row>
         ))}
         <Toggle s={s} k="musicEnabled" label="Music player" description="Music tab, and waves in the pill while a song plays." />
@@ -286,8 +297,8 @@ function HotkeyRow({ s }: { s: AppState }) {
   return (
     <Row label="Open / close shortcut" description={recording ? 'Press the new keys, or Esc to cancel.' : !isOn(s.preferences, 'hotkey') ? 'Switched off in Features.' : s.hotkeyTaken ? 'Another app already uses these keys. Pick different ones.' : 'Works from any app.'}>
       <HStack gap={2} vAlign="center">
-        <Button label={recording ? 'Press keys…' : pretty} variant="secondary" size="sm" onClick={() => setRecording(true)} />
-        <Button label="Reset" variant="ghost" size="sm" onClick={() => void act.setPreference('hotkey', 'Control+Alt+B')} />
+        {s.preferences.hotkey !== DEFAULT_PREFERENCES.hotkey && <ResetButton label="Reset the shortcut" onClick={() => void act.setPreference('hotkey', DEFAULT_PREFERENCES.hotkey)} />}
+        <Button label={recording ? 'Press keys…' : pretty} variant="secondary" size="sm" width={FIELD_W} onClick={() => setRecording(true)} />
       </HStack>
     </Row>
   );
@@ -296,7 +307,7 @@ function HotkeyRow({ s }: { s: AppState }) {
 function Focus({ s }: { s: AppState }) {
   return (
     <>
-      <Group title="Focus">
+      <Group title="Timer">
         <Num s={s} k="focusMinutes" label="Focus" min={1} max={180} units="min" />
         <Num s={s} k="shortBreakMinutes" label="Short break" min={1} max={60} units="min" />
         <Num s={s} k="longBreakMinutes" label="Long break" min={1} max={90} units="min" />
@@ -321,7 +332,7 @@ function Focus({ s }: { s: AppState }) {
 function Tasks({ s }: { s: AppState }) {
   const done = s.tasks.filter((t) => t.isCompleted).length;
   return (
-    <Group title="Task list" footer="Tasks stay on this PC. Double-click a task to rename it, drag to reorder, ▶ to focus on it.">
+    <Group footer="Tasks stay on this PC. Double-click a task to rename it, drag to reorder, or press play to focus on it.">
       <Toggle s={s} k="showCompletedTasks" label="Keep completed tasks in the list" description="Struck through, in their place." />
       <Row label={`${done} completed task${done === 1 ? '' : 's'}`} last>
         <Button label="Clear completed" variant="secondary" size="sm" isDisabled={!done} onClick={() => void act.clearCompletedTasks()} />
@@ -346,12 +357,12 @@ function Reminders({ s }: { s: AppState }) {
             <Row label="Connected" description={ms.account ?? undefined}>
               <HStack gap={2}>
                 <Button label={ms.syncing ? 'Syncing…' : 'Sync now'} variant="secondary" size="sm" isDisabled={ms.syncing} onClick={() => void act.refreshMicrosoft()} />
-                <Button label="Sign out" variant="ghost" size="sm" onClick={() => void act.microsoftSignOut()} />
+                <Button label="Sign out" variant="secondary" size="sm" onClick={() => void act.microsoftSignOut()} />
               </HStack>
             </Row>
             {ms.lists.map((l, i) => (
               <Row key={l.id} label={l.title} description={l.isDefault ? 'Your default list' : undefined} last={i === ms.lists.length - 1}>
-                <Switch label={`Show ${l.title}`} isLabelHidden value={enabled.length ? enabled.includes(l.id) : l.isDefault}
+                <Switch size="sm" label={`Show ${l.title}`} isLabelHidden value={enabled.length ? enabled.includes(l.id) : l.isDefault}
                   onChange={(on: boolean) => {
                     const base = enabled.length ? enabled : ms.lists.filter((x) => x.isDefault).map((x) => x.id);
                     void act.setPreference('enabledReminderListIDs', on ? [...new Set([...base, l.id])] : base.filter((x) => x !== l.id));
@@ -363,7 +374,7 @@ function Reminders({ s }: { s: AppState }) {
           <Row label="Enter this code on microsoft.com" description={`The page opened in your browser: ${ms.pending.url}`} last>
             <HStack gap={2} vAlign="center">
               <Text type="body" weight="semibold" style={codeStyle}>{ms.pending.code}</Text>
-              <Button label="Cancel" variant="ghost" size="sm" onClick={() => void act.microsoftCancelSignIn()} />
+              <Button label="Cancel" variant="secondary" size="sm" onClick={() => void act.microsoftCancelSignIn()} />
             </HStack>
           </Row>
         ) : (
@@ -373,13 +384,13 @@ function Reminders({ s }: { s: AppState }) {
         )}
         {ms.error && <Text type="supporting" color="secondary" display="block">{ms.error}</Text>}
       </Group>
-      <Group title="Card">
+      <Group title="Reminders card">
         <Toggle s={s} k="remindersTodayOnly" label="Only show reminders due today or overdue" last />
       </Group>
       <Group title="Advanced" footer="A Microsoft Entra app registration (public client, personal and work accounts, permissions Tasks.ReadWrite and Calendars.Read). Builds made with BOO_MS_CLIENT_ID already have one. See windows/README.md.">
         <Row label="Microsoft client ID" last>
           <HStack gap={2}>
-            <TextInput label="Microsoft client ID" isLabelHidden width={300} placeholder="00000000-0000-0000-0000-000000000000" value={clientID} onChange={(v: string) => setClientID(v)} />
+            <TextInput size="sm" label="Microsoft client ID" isLabelHidden width={300} placeholder="00000000-0000-0000-0000-000000000000" value={clientID} onChange={(v: string) => setClientID(v)} />
             <Button label="Save" variant="secondary" size="sm" isDisabled={clientID.trim() === s.preferences.microsoftClientID} onClick={() => void act.setPreference('microsoftClientID', clientID.trim())} />
           </HStack>
         </Row>
@@ -437,21 +448,21 @@ function FeedRow({ slot, configured, hint, error }: { slot: ICSSlot; configured:
     <Group title={info.title} footer={info.steps}>
       {configured ? (
         <Row label="Connected" description={error ?? hint ?? undefined} last>
-          <Button label="Remove" variant="ghost" size="sm" onClick={() => void act.removeCalendarFeed(slot)} />
+          <Button label="Remove" variant="secondary" size="sm" onClick={() => void act.removeCalendarFeed(slot)} />
         </Row>
       ) : (
-        <HStack gap={2} vAlign="end" style={rowPadding}>
+        <HStack gap={2} vAlign="center" style={rowStyle}>
           <StackItem size="fill">
-            <TextInput label={`${info.title} link`} isLabelHidden placeholder={info.placeholder} value={value} onChange={(v: string) => setValue(v)}
+            <TextInput size="sm" label={`${info.title} link`} isLabelHidden placeholder={info.placeholder} value={value} onChange={(v: string) => setValue(v)}
               status={msg ? { type: 'error', message: msg } : undefined} />
           </StackItem>
-          <Button label={busy ? 'Checking…' : 'Connect'} variant="primary" isDisabled={!value.trim() || busy} onClick={async () => {
+          <Button label={busy ? 'Checking…' : 'Connect'} variant="primary" size="sm" isDisabled={!value.trim() || busy} onClick={async () => {
             setBusy(true); setMsg(null);
             const r = await act.setCalendarFeed(slot, value);
             setBusy(false);
             if (r.ok) setValue(''); else setMsg(r.error ?? 'Could not add the calendar.');
           }} />
-          {info.help && <Button label="Where is it?" variant="ghost" onClick={() => void act.openURL(info.help!)} />}
+          {info.help && <Button label="Where is it?" variant="ghost" size="sm" onClick={() => void act.openURL(info.help!)} />}
         </HStack>
       )}
     </Group>
@@ -483,7 +494,7 @@ function Providers({ s }: { s: AppState }) {
             <Row label={status} description={p.detail || (p.state === 'failed' ? 'Press Connect to try again.' : undefined)} last={!(enabled && snap)}>
               <HStack gap={2}>
                 {p.state === 'waiting' ? (
-                  <Button label="Cancel" variant="ghost" size="sm" onClick={() => void act.cancelConnect(id)} />
+                  <Button label="Cancel" variant="secondary" size="sm" onClick={() => void act.cancelConnect(id)} />
                 ) : enabled ? (
                   <>
                     <Button label="Usage page" variant="ghost" size="sm" onClick={() => void act.openUsagePage(id)} />
@@ -496,14 +507,14 @@ function Providers({ s }: { s: AppState }) {
             </Row>
             {enabled && snap && (snap.windows.length ? snap.windows.map((w, i) => (
               <Row key={w.name} label={w.name} description={resetLabel(w, Date.now()) ?? undefined} last={i === snap.windows.length - 1 && !snap.statusMessage}>
-                <Badge label={w.usedPercent == null ? 'unknown' : `${Math.round(w.usedPercent)}% used`} />
+                <Text type="body" color="secondary">{w.usedPercent == null ? 'Unknown' : `${Math.round(w.usedPercent)}% used`}</Text>
               </Row>
             )) : null)}
             {enabled && snap?.statusMessage && <Row label={snap.statusMessage} last />}
           </Group>
         );
       })}
-      <HStack><Button label="Refresh now" variant="secondary" onClick={() => void act.refreshUsage()} /></HStack>
+      <HStack><Button label="Refresh now" variant="secondary" size="sm" onClick={() => void act.refreshUsage()} /></HStack>
     </>
   );
 }
@@ -511,12 +522,12 @@ function Providers({ s }: { s: AppState }) {
 function KeepAwake({ s }: { s: AppState }) {
   const k = s.keepAwake;
   return (
-    <Group title="Keep Awake" footer={k.hasLid ? 'With the lid option on, BOO sets “When I close the lid” to “Do nothing” while Keep Awake runs and puts your setting back when it ends, even after a crash.' : 'This PC has no lid setting, so only the timer and screen options apply.'}>
+    <Group footer={k.hasLid ? 'With the lid option on, BOO sets “When I close the lid” to “Do nothing” while Keep Awake runs and puts your setting back when it ends, even after a crash.' : 'This PC has no lid setting, so only the timer and screen options apply.'}>
       <Row label={k.statusText}>
         <Button label={k.isActive ? 'Stop' : 'Start'} variant="primary" size="sm" onClick={() => void (k.isActive ? act.stopKeepAwake() : act.startKeepAwake(k.selectedHours))} />
       </Row>
       <Row label="Duration">
-        <Slider label="Duration" isLabelHidden width={220} min={0.25} max={12} step={0.25} valueDisplay="text" formatValue={(v: number) => (v < 1 ? `${Math.round(v * 60)} min` : `${v} h`)}
+        <Slider label="Duration" isLabelHidden width={SLIDER_W} min={0.25} max={12} step={0.25} valueDisplay="text" formatValue={(v: number) => (v < 1 ? `${Math.round(v * 60)} min` : `${v} h`)}
           value={k.selectedHours} onChange={(v: number) => void act.setKeepAwakeHours(v)} />
       </Row>
       <Toggle s={s} k="keepScreenOn" label="Keep the screen on" description="Off lets the display sleep while the PC stays awake." />
@@ -546,44 +557,19 @@ function Privacy({ s }: { s: AppState }) {
   );
 }
 
-function WhatsNew() {
-  const releases: { version: string; items: string[] }[] = [
-    { version: 'BOO for Windows 1.0.3', items: [
-      '442 animated pixel companions from Pixel It Up by Wajahat Karim, with search and categories. Hover one to see it move.',
-      'Pixel-art outfits that fit each pixel companion.',
-      'Update BOO from Settings → Support / About.',
-      'The Companion page keeps your preview, name and outfits in view while you browse.',
-    ] },
-    { version: 'BOO for Windows 1.0.2', items: [
-      'Files tab: drop files on the shelf to keep them at hand, drag them back out, or send them with Windows Share. Dragging a file onto the pill opens it.',
-      'Features page: switch any part of BOO on or off, or start from Minimal, Balanced or Everything.',
-      'Pill colors, and width settings for the pill with and without music.',
-      'A smoother, shorter panel: it grows out of the pill and closes back into it.',
-      'Play, pause and seek respond at once, and lyrics light up exactly as they are sung, for covers and re-releases too.',
-      'Calendar links refresh every minute, and a completed task stays listed for 3 seconds before it hides.',
-      'The Claude meter renews itself after Claude Code has sat unused.',
-    ] },
-    { version: 'BOO for Windows 1.0.1', items: [
-      'Music player for Spotify, Apple Music and other players: waves in the pill, play or pause right there, and a Music tab with artwork, a progress bar you can drag, and lyrics that follow the song.',
-      'Provider accounts rebuilt: press Connect once and BOO finds your sign-in, or installs and signs in for you, then carries on by itself.',
-      'Codex reads your live account usage; Cursor reads usage from the signed-in Cursor app.',
-      'The panel remembers the tab you left open.',
-      'Hide BOO from the pill or the tray, and the panel is calmer and tidier.',
-    ] },
-    { version: 'BOO for Windows 1.0', items: [
-      'The BOO pill at the top of your screen, opened by hover, click or Ctrl + Alt + B.',
-      'Reminders with Microsoft To Do, and calendars from Outlook, Google and iCloud with one-click Join.',
-      'Keep Awake with a mug you fill to choose how long, focus timer, tasks, notepad, Insights and the Buddy Pass.',
-    ] },
-  ];
+/** The current version only, like the Mac's WhatsNewView; older ones are in the changelog on the website. */
+const WHATS_NEW = [
+  '442 animated pixel companions, with search and categories.',
+  'Pixel-art outfits that fit each pixel companion.',
+  'Update BOO from Settings → Support / About.',
+  'Your preview, name and outfits stay in view while you browse companions.',
+];
+
+function WhatsNew({ s }: { s: AppState }) {
   return (
-    <>
-      {releases.map((r) => (
-        <Group key={r.version} title={r.version}>
-          {r.items.map((t, i) => <Row key={i} label={t} last={i === r.items.length - 1} />)}
-        </Group>
-      ))}
-    </>
+    <Group title={`BOO ${s.version}`}>
+      {WHATS_NEW.map((t, i) => <Row key={t} label={t} last={i === WHATS_NEW.length - 1} />)}
+    </Group>
   );
 }
 
@@ -621,7 +607,7 @@ function About({ s }: { s: AppState }) {
       <Group>
         <UpdateRow s={s} />
         <Row label="Source code and issues"><Button label="Open GitHub" variant="secondary" size="sm" onClick={() => void act.openURL('https://github.com/connect-abdullah/Boo_Notch')} /></Row>
-        <Row label="Quit BOO" last><Button label="Quit" variant="ghost" size="sm" onClick={() => void act.quit()} /></Row>
+        <Row label="Quit BOO" last><Button label="Quit" variant="secondary" size="sm" onClick={() => void act.quit()} /></Row>
       </Group>
     </>
   );
