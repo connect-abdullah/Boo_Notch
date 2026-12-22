@@ -1,6 +1,6 @@
 # Boo Notch
 
-**A focus companion that lives in your Mac's notch.**
+**A focus companion that lives in your Mac's notch, or at the top of your Windows screen.**
 
 Boo Notch puts a small pixel companion in the notch at the top of your screen. From there you can run a focus timer, keep a task list and daily notepad, see your next meeting and join it in one click, and check your AI usage limits for Claude, Codex and Cursor.
 
@@ -9,9 +9,9 @@ https://github.com/user-attachments/assets/e820b209-2489-440a-98d2-564a35325eba
 Boo Notch is open source.
 
 > **Platform support**
-> - **Mac only.** There is no iPhone or iPad app.
-> - **Apple Silicon (M-series) only** for now. Intel Macs are not supported by the packaged build.
-> - **macOS 14 (Sonoma) or later.**
+> - **macOS:** Apple Silicon (M-series), macOS 14 (Sonoma) or later. Intel Macs are not supported by the packaged build.
+> - **Windows:** Windows 10 (version 2004 or later) or Windows 11, 64-bit. See [windows/README.md](windows/README.md) for what differs from the Mac app.
+> - There is no iPhone or iPad app.
 
 ---
 
@@ -201,7 +201,24 @@ BOO/
   Tests/         Unit and integration tests
 dist/            BOO.app and BOO.dmg
 scripts/         Packaging and install scripts
+windows/         The Windows app (Electron + TypeScript), see windows/README.md
 ```
+
+---
+
+## Windows
+
+The Windows version lives in [`windows/`](windows/). It is an Electron + TypeScript port of the same features. Windows PCs have no notch, so BOO sits in a pill at the top centre of the screen. It opens on hover, on a click, or with **Ctrl + Alt + B**.
+
+```powershell
+cd windows
+npm install
+npm run dev       # run it
+npm test          # unit tests
+npm run package   # writes BOO-Setup-<version>.exe and BOO-Portable-<version>.exe to windows/release
+```
+
+Apple Reminders and Apple Calendar have no Windows API. On Windows, reminders come from Microsoft To Do (or BOO's own list), and calendars from your Microsoft account or iCal links (Google, Outlook, iCloud). Details are in [windows/README.md](windows/README.md).
 
 ---
 

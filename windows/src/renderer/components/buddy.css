@@ -1,0 +1,32 @@
+.buddy-pass, .achievement { --mono: 'Cascadia Mono', 'Cascadia Code', Consolas, ui-monospace, monospace; }
+.buddy-btn { padding: 5px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.1); color: #f5f2ed; font: 500 12px 'Segoe UI', system-ui, sans-serif; cursor: pointer; transition: background .15s, transform .1s; }
+.buddy-btn:hover { background: rgba(255, 255, 255, 0.15); }
+.buddy-btn:active { transform: scale(0.96); }
+.buddy-spacer { flex: 1; }
+.buddy-pass { display: flex; flex-direction: column; gap: 12px; }
+.buddy-tilt-wrap { perspective: 900px; }
+.buddy-tilt { position: relative; overflow: hidden; transition: transform 0.2s cubic-bezier(.2,.8,.3,1.2); }
+.buddy-sheen { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: plus-lighter; }
+.buddy-actions { display: flex; align-items: center; gap: 8px; }
+.buddy-msg { font-size: 11px; color: #9e99a8; }
+.buddy-export { position: fixed; left: 0; top: 0; z-index: 100; }
+.achievement {
+  width: 640px; height: 400px; border-radius: 28px; padding: 30px; color: #fff;
+  display: flex; flex-direction: column; overflow: hidden;
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.12);
+}
+.ach-top { display: flex; justify-content: space-between; font: 600 13px var(--mono); color: rgba(255, 255, 255, 0.6); }
+.ach-top b { font-weight: 700; }
+.ach-mid { flex: 1; display: flex; align-items: center; gap: 32px; }
+.ach-face { width: 190px; height: 190px; display: grid; place-items: center; padding-top: 14px; }
+.ach-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ach-unlocked { font: 700 12px var(--mono); }
+.ach-title { font-size: 34px; font-weight: 800; line-height: 1.05; }
+.ach-detail { font-size: 15px; font-weight: 500; color: rgba(255, 255, 255, 0.7); }
+.ach-name { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 16px; }
+.ach-status { font: 700 11px var(--mono); color: rgba(0, 0, 0, 0.8); padding: 4px 9px; border-radius: 12px; }
+.ach-metrics { display: flex; gap: 10px; }
+.ach-metric { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.07); }
+.ach-metric span { font: 600 10px var(--mono); color: rgba(255, 255, 255, 0.5); }
+.ach-metric b { font-size: 20px; }
