@@ -1,6 +1,16 @@
 # Installing Boo Notch
 
-Boo Notch is a free, open-source app. This page explains how to install it, and why macOS shows a warning the first time you open it.
+Boo Notch is a free, open-source app. This page explains how to install it, and why macOS or Windows shows a warning the first time you open it.
+
+## Windows
+
+1. Download **BOO-Setup-1.0.3.exe** from the [latest release](https://github.com/connect-abdullah/Boo_Notch/releases/latest). You need Windows 10 (version 2004 or later) or Windows 11, 64-bit. **BOO-Portable-1.0.3.exe** runs without installing.
+2. Open it. The installer is not code-signed yet, so SmartScreen may show "Windows protected your PC". Click **More info**, then **Run anyway**.
+3. Follow the installer. BOO appears in a pill at the top of your screen.
+
+To update, open **Settings → Support / About** and click **Update now**. To remove BOO, use **Settings → Apps → Installed apps** in Windows.
+
+The rest of this page is for the Mac.
 
 ## Why macOS shows a warning
 

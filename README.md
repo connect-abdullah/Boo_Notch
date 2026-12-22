@@ -2,7 +2,7 @@
 
 **A focus companion that lives in your Mac's notch, or at the top of your Windows screen.**
 
-Boo Notch puts a small pixel companion in the notch at the top of your screen. From there you can run a focus timer, keep a task list and daily notepad, see your next meeting and join it in one click, and check your AI usage limits for Claude, Codex and Cursor.
+Boo Notch puts a small pixel companion in your Mac's notch, or in a pill at the top of your Windows screen. From there you can run a focus timer, keep a task list and daily notepad, see your next meeting and join it in one click, and check your AI usage limits for Claude, Codex and Cursor.
 
 https://github.com/user-attachments/assets/e820b209-2489-440a-98d2-564a35325eba
 
@@ -16,6 +16,8 @@ Boo Notch is open source.
 ---
 
 ## Features
+
+This list describes the Mac app. The Windows app has nearly all of it; [windows/README.md](windows/README.md) lists what differs.
 
 ### Notch companion
 - Collapsed pill in the notch, expanded panel on click, hover, or **⌃⌥B**.
@@ -81,14 +83,18 @@ Boo Notch never invents a percentage. If a provider does not report a value, the
 
 ## Download
 
-Boo Notch is distributed as a disk image (DMG).
+Get either version from the [latest release](https://github.com/connect-abdullah/Boo_Notch/releases/latest).
 
 | File | What it is | Requirements | Download |
 |---|---|---|---|
-| **BOO.dmg** | Installer. Open it and drag **BOO** into **Applications**. | Apple Silicon Mac, macOS 14 or later | [Download BOO.dmg](https://github.com/connect-abdullah/Boo_Notch/releases) |
-| Source code | Build it yourself, see [Set up locally](#set-up-locally) | Xcode, Apple Silicon Mac | [View on GitHub](https://github.com/connect-abdullah/Boo_Notch) |
+| **BOO.dmg** | Mac app. Open it and drag **BOO** into **Applications**. | Apple Silicon Mac, macOS 14 or later | [Download BOO.dmg](https://github.com/connect-abdullah/Boo_Notch/releases/latest/download/BOO.dmg) |
+| **BOO-Setup-1.0.3.exe** | Windows installer. No admin rights needed. BOO updates itself. | Windows 10 (version 2004 or later) or Windows 11, 64-bit | [Download for Windows](https://github.com/connect-abdullah/Boo_Notch/releases/download/v1.0.3/BOO-Setup-1.0.3.exe) |
+| **BOO-Portable-1.0.3.exe** | Windows, runs without installing | Same as above | [Download portable](https://github.com/connect-abdullah/Boo_Notch/releases/download/v1.0.3/BOO-Portable-1.0.3.exe) |
+| Source code | Build it yourself, see [Set up locally](#set-up-locally) | Xcode on an Apple Silicon Mac, or Node.js 20+ on Windows | [View on GitHub](https://github.com/connect-abdullah/Boo_Notch) |
 
-**First launch:** I don't have an Apple Developer account yet, so this build is ad-hoc signed and not notarized by Apple. macOS will show a warning the first time you open it. This is expected and the app is not damaged.
+**First launch on Windows:** the installer is not code-signed yet, so SmartScreen may show "Windows protected your PC". Click **More info**, then **Run anyway**.
+
+**First launch on a Mac:** I don't have an Apple Developer account yet, so this build is ad-hoc signed and not notarized by Apple. macOS will show a warning the first time you open it. This is expected and the app is not damaged.
 
 1. Open **BOO** from Applications, then click **Done** on the warning.
 2. Go to **System Settings → Privacy & Security**, scroll to **Security**, and click **Open Anyway**.
@@ -100,7 +106,7 @@ Full steps, the Terminal alternative (`xattr`) and checksum verification are in 
 
 ## Set up locally
 
-These steps build Boo Notch from source for development.
+These steps build the Mac app from source. For Windows, see [Windows](#windows).
 
 ### Requirements
 - An Apple Silicon Mac running macOS 14 or later
@@ -218,7 +224,7 @@ npm test          # unit tests
 npm run package   # writes BOO-Setup-<version>.exe and BOO-Portable-<version>.exe to windows/release
 ```
 
-Apple Reminders and Apple Calendar have no Windows API. On Windows, reminders come from Microsoft To Do (or BOO's own list), and calendars from your Microsoft account or iCal links (Google, Outlook, iCloud). Details are in [windows/README.md](windows/README.md).
+Apple Reminders and Apple Calendar have no Windows API. On Windows, reminders are BOO's own list and calendars come from iCal links (Google, Outlook, iCloud). Signing in to Microsoft To Do and Outlook needs a Microsoft app ID, which the 1.0.3 download does not include yet. Details are in [windows/README.md](windows/README.md).
 
 ---
 
