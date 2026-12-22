@@ -74,6 +74,7 @@ Boo Notch never invents a percentage. If a provider does not report a value, the
 - Tasks, notes, focus history, Buddy Pass data and cached calendar details are stored on your Mac.
 - Calendar links, OAuth tokens and API keys are stored in the macOS Keychain.
 - Boo Notch does not send task titles, notes, URLs, meeting details or credentials anywhere.
+- Opening **Settings → Support / About** asks GitHub for the latest release, to tell you if an update is available. Nothing about you or your data is sent.
 - You can export your local data as JSON, or delete it.
 
 ---

@@ -112,6 +112,12 @@ Reference: `Screen Recording 2026-12-18 at 3.11.51 AM.mov` (shape grows first, t
 - Cause: macOS keeps the last dragged file on the drag pasteboard forever, so after any file drag, a click that slipped by a pixel near the notch looked like another one.
 - `NotchWindowController.swift`: the tab now opens only when the drag pasteboard changed since the button went down and the pointer came at least 24 pt closer to the notch. Test: `testOnlyMovingTowardTheNotchCountsAsADragToIt`.
 
+## 18. Updates from inside the app (1.0.3, build 10)
+- Settings → Support / About shows whether a newer GitHub release exists; "Update now" downloads `BOO.dmg`, checks it, replaces the app and reopens it (`UpdateService.swift`, `WhatsNewView.swift`).
+- Nothing is installed unless the download matches GitHub's checksum and is a validly signed, newer BOO that supports this macOS. If BOO can't replace itself, it opens the DMG to drag across.
+- Each release needs a `vX.Y.Z` tag, an asset named exactly `BOO.dmg`, and the same version in the app. The first 1.0.3 (build 9) and earlier versions don't have the button.
+- Tests: `UpdateServiceTests.swift`.
+
 ## Tests
 - New: `testFeatureTogglesAndPresets` in `UsageAndCalendarTests.swift`. All 21 unit tests pass.
 

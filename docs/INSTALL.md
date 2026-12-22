@@ -57,6 +57,12 @@ xattr -dr com.apple.quarantine /Applications/BOO.app
 
 Then open BOO normally. Only run this for a file you downloaded from the project's official page, and only after checking the checksum above.
 
+## Update
+
+Boo Notch can update itself: open **Settings → Support / About** and click **Update now**. Boo Notch downloads the new version from GitHub, checks it against the published checksum, replaces itself and reopens. Your tasks, notes and settings are kept.
+
+If you don't see **Updates** on that page, your copy is from before this was added. Download the new **BOO.dmg** once and drag **BOO** into **Applications**, replacing the old copy.
+
 ## Permissions after an update
 
 Boo Notch asks for Calendar, Reminders, Notifications and Accessibility only when a feature needs them. Because the app is ad-hoc signed, macOS can treat a new version as a new app. If a permission stops working after you update, open **System Settings → Privacy & Security**, remove BOO from that permission's list, and let Boo Notch ask again.

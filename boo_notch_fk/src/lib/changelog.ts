@@ -6,11 +6,12 @@ export const RELEASES: Release[] = [
   {
     version: "1.0.3",
     date: "December 2026",
-    summary: "442 animated pixel companions to choose from, a searchable picker, and a notch that only opens for files when you mean it.",
+    summary: "442 animated pixel companions to choose from, a searchable picker, updates from inside the app, and a notch that only opens for files when you mean it.",
     changes: [
       ["New", "442 animated pixel companions: characters, animals, food, emoji, vehicles and more. They come from Pixel It Up (shipkaro.dev/pixels), hand-drawn by Wajahat Karim. The original Boos are still there."],
       ["New", "Search companions by name or by related words (\"kitten\" finds the cat), or browse them by category. Hover one to see it move."],
       ["New", "Outfits redrawn as pixel art and fitted to each pixel companion: witch hat, beanie, party hat, Eid moon, crown, shades and bow."],
+      ["New", "Update from inside the app: Settings → Support / About shows when a new version is out, and one click downloads it, checks it, installs it and reopens Boo."],
       ["Better", "The Companion page in Settings keeps your preview, name and outfits in view while you browse."],
       ["Fixed", "Clicking near the notch could open the Files tab by itself. It now opens only when you drag a file toward the notch."],
     ],
