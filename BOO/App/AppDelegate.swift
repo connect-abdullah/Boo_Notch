@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var container: DependencyContainer { DependencyContainer.shared }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        guard !DependencyContainer.isTesting else { return }
         NSApp.setActivationPolicy(container.preferences.showDockIcon ? .regular : .accessory)
         container.bootstrap()
         container.notchWindowController.showCollapsed(animated: false)
@@ -23,6 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        guard !DependencyContainer.isTesting else { return }
         container.focusTimerEngine.persist()
         container.keepAwakeManager.stop()
         container.focusSystemSync.stopSynchronously()
