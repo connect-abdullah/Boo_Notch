@@ -12,7 +12,7 @@ import {
 import { formatClock, timerIsVisible } from '../../core/focus';
 import { buddyNumberLabel } from '../../core/companion';
 import { domainLabel, isValidHTTPURL, listedTasks } from '../../core/tasks';
-import { joinLabel, meetingCountdown } from '../../core/meeting';
+import { joinLabel, meetingCountdown, shortTitle } from '../../core/meeting';
 import { dueLabel, dueTodayOrOverdue, isLate, parseReminder } from '../../core/reminders';
 import { MugFigure } from '../components/Mug';
 import { burst } from '../components/burst';
@@ -588,6 +588,26 @@ function CalendarCard({ state }: { state: AppState }) {
   const agenda = upcoming.length ? upcoming : isSameDay(selected, now) ? state.events.filter((e) => e.startAt > now).slice(0, 1) : [];
   const agendaDay = agenda[0] && !isSameDay(agenda[0].startAt, selected) ? agenda[0].startAt : selected;
 
+  // One meeting with its whole title, in place of the month.
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const open = agenda.find((e) => e.dedupeKey === openKey);
+  if (open) {
+    const time = (t: number) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    return (
+      <section className="card calendar">
+        <div className="card-head">
+          <button className="nav" aria-label="Back to the calendar" onClick={() => setOpenKey(null)}><ChevronLeft size={14} /></button>
+          <span className="agenda-day">{new Date(agendaDay).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' })}</span>
+        </div>
+        <div className="event-details">
+          <b>{state.preferences.showEventTitles ? open.title : 'Busy'}</b>
+          <span className="ink2 small">{open.isAllDay ? 'All day' : `${time(open.startAt)} – ${time(open.endAt)}`}</span>
+        </div>
+        <AgendaAction e={open} state={state} now={now} label={open.meetingURL ? joinLabel(open.meetingURL) : undefined} />
+      </section>
+    );
+  }
+
   const shift = (d: number) => setMonth(new Date(m.getFullYear(), m.getMonth() + d, 1).getTime());
 
   return (
@@ -613,30 +633,31 @@ function CalendarCard({ state }: { state: AppState }) {
         <div className="agenda-day">{new Date(agendaDay).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' })}</div>
         {!configured && <button className="link-btn" onClick={() => void act.openSettings('calendar')}>Connect a calendar</button>}
         {configured && agenda.length === 0 && <div className="ink2 small">No events</div>}
-        {agenda.slice(0, 3).map((e) => <AgendaRow key={e.dedupeKey} e={e} state={state} now={now} />)}
+        {agenda.slice(0, 3).map((e) => <AgendaRow key={e.dedupeKey} e={e} state={state} now={now} onOpen={() => setOpenKey(e.dedupeKey)} />)}
       </div>
     </section>
   );
 }
 
-function AgendaRow({ e, state, now }: { e: CalendarEvent; state: AppState; now: number }) {
+const isLive = (e: CalendarEvent, state: AppState, now: number) => !e.isAllDay && e.startAt <= now + state.preferences.meetingLeadMinutes * 60_000 && e.endAt > now;
+
+function AgendaRow({ e, state, now, onOpen }: { e: CalendarEvent; state: AppState; now: number; onOpen: () => void }) {
   const time = e.isAllDay ? 'All day' : new Date(e.startAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  const onCall = state.meeting.kind === 'onCall' && state.meeting.event.dedupeKey === e.dedupeKey;
-  const live = !e.isAllDay && e.startAt <= now + state.preferences.meetingLeadMinutes * 60_000 && e.endAt > now;
-  const title = state.preferences.showEventTitles ? e.title : 'Busy';
   return (
-    <div className={`agenda-row ${live ? 'live' : ''}`}>
-      <span className="mono small">{time}</span>
-      <span className="agenda-title" title={title}>{title}</span>
-      {onCall ? (
-        <button className="join end" onClick={() => void act.endMeeting()}>End</button>
-      ) : e.meetingURL ? (
-        <button className="join" title={joinLabel(e.meetingURL)} onClick={() => void act.joinMeeting(e.dedupeKey)}>Join</button>
-      ) : live ? (
-        <button className="join ghost" onClick={() => void act.markInMeeting(e.dedupeKey)}>In it</button>
-      ) : null}
+    <div className={`agenda-row ${isLive(e, state, now) ? 'live' : ''}`}>
+      <button className="agenda-open" title="Show details" onClick={onOpen}>
+        <span className="agenda-time">{time}</span>
+        <span className="agenda-title">{state.preferences.showEventTitles ? shortTitle(e.title) : 'Busy'}</span>
+      </button>
+      <AgendaAction e={e} state={state} now={now} />
     </div>
   );
+}
+
+function AgendaAction({ e, state, now, label = 'Join' }: { e: CalendarEvent; state: AppState; now: number; label?: string }) {
+  if (state.meeting.kind === 'onCall' && state.meeting.event.dedupeKey === e.dedupeKey) return <button className="join end" onClick={() => void act.endMeeting()}>End</button>;
+  if (e.meetingURL) return <button className="join" title={joinLabel(e.meetingURL)} onClick={() => void act.joinMeeting(e.dedupeKey)}>{label}</button>;
+  return isLive(e, state, now) ? <button className="join ghost" onClick={() => void act.markInMeeting(e.dedupeKey)}>In it</button> : null;
 }
 
 // ---------------- usage ----------------

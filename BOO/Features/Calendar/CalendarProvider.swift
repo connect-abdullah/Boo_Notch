@@ -12,6 +12,11 @@ struct CalendarEventDTO: Identifiable, Equatable {
     let isAllDay: Bool
     let meetingURL: URL?
     let location: String?
+
+    /// "30 min meeting between A and B", as Calendly names it, is "30 min meeting" where space is short. (Same rule as shortTitle in meeting.ts.)
+    var shortTitle: String {
+        title.replacingOccurrences(of: #"^(.*\b(?:meeting|call|chat|session|interview|min|mins|minutes?))\s+between\s.+$"#, with: "$1", options: [.regularExpression, .caseInsensitive])
+    }
 }
 
 struct CalendarSourceInfo: Identifiable {

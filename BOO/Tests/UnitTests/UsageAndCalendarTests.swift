@@ -20,6 +20,16 @@ final class UsageAndCalendarTests: XCTestCase {
         XCTAssertEqual(result.count, 1)
     }
 
+    func testShortTitles() {
+        func short(_ t: String) -> String {
+            CalendarEventDTO(dedupeKey: "a", eventID: "a", calendarID: "c", source: "ics", title: t, startAt: Date(), endAt: Date(), isAllDay: false, meetingURL: nil, location: nil).shortTitle
+        }
+        XCTAssertEqual(short("30 min meeting between Ada Lovelace and Alan Turing"), "30 min meeting")
+        XCTAssertEqual(short("15 Minute Meeting between Ada and Alan"), "15 Minute Meeting")
+        XCTAssertEqual(short("Difference between A and B"), "Difference between A and B")
+        XCTAssertEqual(short("Meeting with Ada"), "Meeting with Ada")
+    }
+
     func testBuddyPassMeetingsIncrementOnce() throws {
         let persistence = PersistenceController(inMemory: true)
         let companion = CompanionStore(modelContext: persistence.mainContext)

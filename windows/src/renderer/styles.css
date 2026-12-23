@@ -240,17 +240,22 @@ textarea.task-input { height: auto; max-height: 80px; padding: 8px; }
 .today-btn { font-size: var(--t-meta); font-weight: 500; height: 20px; padding: 0 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.5); }
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 0; text-align: center; flex: none; }
 .cal-wd { font-size: var(--t-meta); color: var(--ink2); height: 14px; }
-.cal-day { position: relative; height: 18px; width: 18px; font-size: var(--t-small); border-radius: 50%; justify-self: center; transition: background-color var(--fast) var(--ease); }
+.cal-day { position: relative; height: 22px; width: 22px; margin: -2px 0; font-size: var(--t-small); border-radius: 50%; justify-self: center; transition: background-color var(--fast) var(--ease); }
 .cal-day:hover { background: rgba(255, 255, 255, 0.3); }
-.cal-day.is-selected { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.cal-day.is-selected { box-shadow: inset 0 0 0 1.2px var(--ink); }
 .cal-day.is-today { background: var(--ink); color: var(--calendar); font-weight: 500; }
-.cal-dot { position: absolute; bottom: 0; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--ink); }
+.cal-dot { position: absolute; bottom: 2px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--ink); }
 .cal-day.is-today .cal-dot { background: var(--calendar); }
 .cal-divider { height: 1px; background: rgba(23, 26, 28, 0.16); flex: none; margin: 2px 0; }
 .agenda { display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow: hidden; }
 .agenda-day { font-size: var(--t-small); font-weight: 500; }
-.agenda-row { display: flex; align-items: center; gap: 8px; flex: none; height: 24px; padding: 0 4px 0 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.28); }
+.agenda-row { display: flex; align-items: center; gap: 8px; flex: none; height: 26px; padding: 0 4px 0 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.28); }
 .agenda-row.live { background: rgba(255, 255, 255, 0.5); }
+.agenda-open { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 8px; text-align: left; }
+.agenda-time { flex: none; font-size: var(--t-meta); color: var(--ink2); font-variant-numeric: tabular-nums; }
+.event-details { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 4px; padding-top: 4px; overflow-wrap: anywhere; }
+.event-details b { font-size: var(--t-title); }
+.event-details + .join { align-self: flex-start; }
 .agenda-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-small); }
 .join { font-size: var(--t-meta); font-weight: 500; height: 20px; padding: 0 8px; border-radius: 6px; background: var(--ink); color: #fff; flex: none; }
 .join.ghost { background: rgba(0, 0, 0, 0.12); color: var(--ink); }

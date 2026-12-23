@@ -88,7 +88,7 @@ final class MeetingBlobController {
         }
         let notch = screenGeometry.collapsedFrame(followActive: preferences.followActiveDisplay, contentWidth: 180)
         model.notchHeight = notch.height
-        let size = model.claude == nil ? CGSize(width: 236, height: notch.height + 90) : CGSize(width: ClaudeAlertView.width, height: notch.height + 190)
+        let size = model.claude == nil ? CGSize(width: 236, height: notch.height + 130) : CGSize(width: ClaudeAlertView.width, height: notch.height + 190)
         panel?.sharingType = preferences.hideFromScreenCapture ? .none : .readOnly
         // Top edge is the screen's top edge: the blob grows out of the notch, not below it.
         panel?.setFrame(NSRect(x: notch.midX - size.width / 2, y: notch.maxY - size.height, width: size.width, height: size.height), display: true)
@@ -145,7 +145,7 @@ private struct MeetingBlobView: View {
                 .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.1)))
             VStack(alignment: .leading, spacing: 4) {
                 Text(preferences.showEventTitles ? event.title : "Meeting")
-                    .font(.system(size: 14, weight: .bold)).foregroundStyle(.white).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    .font(.system(size: 14, weight: .bold)).foregroundStyle(.white).lineLimit(4).fixedSize(horizontal: false, vertical: true)
                 TimelineView(.periodic(from: .now, by: 15)) { ctx in
                     Text(subtitle(event, now: ctx.date))
                         .font(.system(size: 11, weight: .medium)).foregroundStyle(Color.white.opacity(0.62))

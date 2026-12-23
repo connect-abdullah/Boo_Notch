@@ -19,6 +19,9 @@ export function joinLabel(url: string | null | undefined): string {
 }
 
 /** The call link inside free text: a known provider wins over any other link. */
+/** "30 min meeting between A and B", as Calendly names it, is "30 min meeting" where space is short. (Same rule as CalendarProvider.swift.) */
+export const shortTitle = (title: string) => title.replace(/^(.*\b(?:meeting|call|chat|session|interview|min|mins|minutes?))\s+between\s.+$/i, '$1');
+
 export function bestMeetingURL(text: string): string | null {
   const urls = (text.match(/https?:\/\/[^\s<>"]+/g) ?? []).filter((u) => {
     try { new URL(u); return true; } catch { return false; }

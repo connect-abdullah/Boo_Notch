@@ -3,7 +3,7 @@ import * as T from '../src/core/tasks';
 import { FocusEngine, type FocusHost, formatClock } from '../src/core/focus';
 import { DEFAULT_PREFERENCES, newCompanion, normalizeData } from '../src/core/store';
 import { normalizeFeedURL, parseICS, resolveZone } from '../src/core/ics';
-import { bestMeetingURL, collapsedPriorityMeeting, computeMeetingState, deduplicate, joinLabel } from '../src/core/meeting';
+import { bestMeetingURL, collapsedPriorityMeeting, computeMeetingState, deduplicate, joinLabel, shortTitle } from '../src/core/meeting';
 import { claudeSnapshot, claudeTokenFromCredentials, codexAuthFromFile, codexSnapshotFromAPI, codexSnapshotFromTail, cursorCookie, cursorSnapshot, cursorSnapshotFromAPI, resetLabel } from '../src/core/usage';
 import { baseTitle, currentLine, parseLRC, parseLyrics, timedMatch } from '../src/core/lyrics';
 import { achievement, buddySnapshot, deriveMood, GALLERY, holidayOutfit, look, recordMeetingSurvived, searchCompanions } from '../src/core/companion';
@@ -542,4 +542,11 @@ describe('Cursor app token on Windows', () => {
     expect(decryptV10(blob, crypto.randomBytes(32))).toBeNull();
     expect(decryptV10(Buffer.from('v11xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'), key)).toBeNull();
   });
+});
+
+it('shortens the titles Calendly makes, and only those', () => {
+  expect(shortTitle('30 min meeting between Ada Lovelace and Alan Turing')).toBe('30 min meeting');
+  expect(shortTitle('15 Minute Meeting between Ada and Alan')).toBe('15 Minute Meeting');
+  expect(shortTitle('Difference between A and B')).toBe('Difference between A and B');
+  expect(shortTitle('Meeting with Ada')).toBe('Meeting with Ada');
 });
