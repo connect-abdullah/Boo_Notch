@@ -8,7 +8,12 @@ import {
   claudeSnapshot, claudeTokenFromCredentials, codexAuthFromFile, codexSnapshotFromAPI, codexSnapshotFromTail, cursorCookie,
   cursorSnapshotFromAPI, emptySnapshot,
 } from '../core/usage';
-import { readCursorAccessToken } from './cursorToken';
+import { hasCursorSession, readCursorAccessToken } from './cursorToken';
+import type { WireSignIn, WireState } from '../core/sync';
+
+/** Sign-ins the paired Mac has and this PC doesn't: enough to read usage, never a refresh token. */
+type SignIns = WireState['signIns'];
+const usable = (s: WireSignIn | undefined, now: number): s is WireSignIn & { token: string } => !!s?.token && (s.exp == null || s.exp > now + 60_000);
 
 /**
  * AI usage meters and provider connections (port of UsageAggregator and CLIConnection, Mac 1.0.1), on Windows:
@@ -28,6 +33,7 @@ export class UsageService {
   providers: Record<UsageProviderID, ProviderView> = {
     claude: { state: 'unknown', detail: '' }, codex: { state: 'unknown', detail: '' }, cursor: { state: 'unknown', detail: '' },
   };
+  shared: SignIns = {};
   private timer: NodeJS.Timeout | null = null;
   private connecting = new Set<UsageProviderID>();
 
@@ -53,11 +59,11 @@ export class UsageService {
   async refreshAll() {
     if (!this.wanted()) return;
     for (const id of IDS) {
-      if (!this.connecting.has(id)) this.providers[id] = { ...this.providers[id], state: await detect(id), detail: '' };
+      if (!this.connecting.has(id)) this.providers[id] = { ...this.providers[id], state: this.shared[id] ? 'connected' : await detect(id), detail: this.shared[id] ? 'Signed in through your Mac.' : '' };
       // A provider the user hasn't connected is never queried.
       if (!this.isEnabled(id)) { delete this.snapshots[id]; continue; }
       let snap: UsageSnapshot | null = null;
-      try { snap = await read(id); } catch { snap = null; }
+      try { snap = (await this.readShared(id)) ?? (await read(id)); } catch { snap = null; }
       if (!snap) continue; // offline: keep the last good reading
       const old = this.snapshots[id];
       // A transient miss must not blank a meter that was fine moments ago (30 minutes grace).
@@ -73,7 +79,7 @@ export class UsageService {
   async connect(id: UsageProviderID) {
     if (this.connecting.has(id)) return;
     const set = (state: ProviderConnectState, detail = '') => { this.providers[id] = { state, detail }; this.onChange(); };
-    if (await authorized(id)) { set('connected'); this.setEnabled(id, true); await this.refreshAll(); return; }
+    if (this.shared[id] || (await authorized(id))) { set('connected'); this.setEnabled(id, true); await this.refreshAll(); return; }
     this.connecting.add(id);
     try {
       const cli = await findCLI(CLI[id]);
@@ -111,6 +117,59 @@ export class UsageService {
     void detect(id).then((state) => { this.providers[id] = { state, detail: '' }; this.onChange(); });
   }
 
+  /** What this PC can share: the providers connected here with their own sign-in, not ones that came from the Mac. */
+  async ownSignIns(): Promise<SignIns> {
+    const out: SignIns = {}, now = Date.now();
+    for (const id of IDS) {
+      if (!this.isEnabled(id)) continue;
+      if (id === 'claude') {
+        const json = readFile(claudeCredentialsPath());
+        if (json && /"accessToken"/.test(json)) out.claude = { token: claudeTokenFromCredentials(json, now), exp: claudeExpiry(json) };
+      } else if (id === 'codex') {
+        const auth = codexAuthFromFile(readFile(path.join(codexHome(), 'auth.json')) ?? '');
+        if (auth) out.codex = { token: auth.access, account: auth.account };
+      } else {
+        const token = await readCursorAccessToken();
+        if (token) { const c = cursorCookie(token, now); out.cursor = { token: c?.cookie ?? null, exp: c?.exp ?? null }; }
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Takes the Mac's sign-ins for providers this PC isn't signed in to itself, and shows their meters the first time.
+   * One the Mac no longer lists goes away again, with its meter.
+   */
+  async adoptSignIns(theirs: SignIns): Promise<{ signIns: SignIns; added: UsageProviderID[]; removed: UsageProviderID[] }> {
+    const next: SignIns = {}, added: UsageProviderID[] = [], removed: UsageProviderID[] = [];
+    for (const id of IDS) {
+      const s = theirs[id], old = this.shared[id];
+      if (s && !hasOwn(id)) {
+        next[id] = s.token ? s : { ...old, token: old?.token ?? null };
+        if (!old && !this.isEnabled(id)) { this.setEnabled(id, true); added.push(id); }
+      } else if (old) removed.push(id);
+    }
+    const changed = JSON.stringify(next) !== JSON.stringify(this.shared);
+    this.shared = next;
+    for (const id of removed) if (!hasOwn(id)) this.disconnect(id);
+    if (changed) void this.refreshAll();
+    return { signIns: next, added, removed };
+  }
+
+  /** Usage through the Mac's sign-in, or null when this PC has to use its own. */
+  private async readShared(id: UsageProviderID): Promise<UsageSnapshot | null> {
+    const s = this.shared[id], now = Date.now();
+    if (!s) return null;
+    const waiting = emptySnapshot(id, 'stale', 'Updates the next time your Mac is nearby.', now);
+    if (!usable(s, now)) return waiting;
+    const r = id === 'claude' ? await fetchClaudeUsage(s.token)
+      : id === 'codex' ? await fetchCodexUsage(s.token, s.account ?? null)
+        : await fetchCursorUsage(s.token);
+    if (!r.ok) return waiting;
+    const json = await r.json();
+    return id === 'claude' ? claudeSnapshot(json, now, now) : (id === 'codex' ? codexSnapshotFromAPI(json, now) : cursorSnapshotFromAPI(json, now)) ?? waiting;
+  }
+
   /** Stops BOO reading this provider. The provider's own sign-in is left alone, so nothing else is signed out. */
   disconnect(id: UsageProviderID) {
     this.connecting.delete(id);
@@ -118,6 +177,17 @@ export class UsageService {
     delete this.snapshots[id];
     this.onChange();
   }
+}
+
+/** This PC's own sign-in, from its files alone (no CLI is started to find out). */
+function hasOwn(id: UsageProviderID): boolean {
+  if (id === 'claude') return /"claudeAiOauth"/.test(readFile(claudeCredentialsPath()) ?? '');
+  if (id === 'codex') return !!codexAuthFromFile(readFile(path.join(codexHome(), 'auth.json')) ?? '');
+  return hasCursorSession();
+}
+
+function claudeExpiry(json: string): number | null {
+  try { const e = JSON.parse(json).claudeAiOauth?.expiresAt; return typeof e === 'number' ? e : null; } catch { return null; }
 }
 
 const NAME: Record<UsageProviderID, string> = { claude: 'Claude Code', codex: 'Codex', cursor: 'Cursor' };
@@ -277,16 +347,20 @@ async function readClaude(now: number): Promise<UsageSnapshot | null> {
   try { return claudeSnapshot(await resp.json(), now, now); } catch { return emptySnapshot('claude', 'unavailable', 'Claude returned an unexpected response.', now); }
 }
 
+const fetchCodexUsage = (token: string, account: string | null) => fetch('https://chatgpt.com/backend-api/wham/usage', {
+  headers: { Authorization: `Bearer ${token}`, ...(account ? { 'ChatGPT-Account-Id': account } : {}) },
+  signal: AbortSignal.timeout(15_000),
+});
+
+const fetchCursorUsage = (cookie: string) => fetch('https://cursor.com/api/usage-summary', { headers: { Cookie: `WorkosCursorSessionToken=${cookie}` }, signal: AbortSignal.timeout(15_000) });
+
 /** Account usage endpoint first: exact and current. */
 async function readCodexAPI(now: number): Promise<UsageSnapshot | null> {
   const json = readFile(path.join(codexHome(), 'auth.json'));
   const auth = json ? codexAuthFromFile(json) : null;
   if (!auth) return null;
   try {
-    const r = await fetch('https://chatgpt.com/backend-api/wham/usage', {
-      headers: { Authorization: `Bearer ${auth.access}`, ...(auth.account ? { 'ChatGPT-Account-Id': auth.account } : {}) },
-      signal: AbortSignal.timeout(15_000),
-    });
+    const r = await fetchCodexUsage(auth.access, auth.account);
     return r.ok ? codexSnapshotFromAPI(await r.json(), now) : null;
   } catch {
     return null;
@@ -312,7 +386,7 @@ async function readCursor(now: number): Promise<UsageSnapshot | null> {
   // Without the app session (only the CLI), Cursor shares no usage: the meter links to the dashboard instead.
   if (!c) return emptySnapshot('cursor', 'unavailable', 'Open the Cursor app once so BOO can read your plan usage.', now);
   try {
-    const r = await fetch('https://cursor.com/api/usage-summary', { headers: { Cookie: `WorkosCursorSessionToken=${c.cookie}` }, signal: AbortSignal.timeout(15_000) });
+    const r = await fetchCursorUsage(c.cookie);
     if (!r.ok) return emptySnapshot('cursor', 'unavailable', 'Cursor did not share usage right now.', now);
     return cursorSnapshotFromAPI(await r.json(), now) ?? emptySnapshot('cursor', 'unavailable', 'Cursor did not share usage right now.', now);
   } catch {

@@ -55,6 +55,12 @@ export class CalendarService {
     return { ok: true };
   }
 
+  /** A link that came from the paired Mac, which has already checked it. The caller refreshes. */
+  async adoptFeed(slot: ICSSlot, url: string | null) {
+    delete this.errors[slot];
+    await this.secrets.set(this.key(slot), url);
+  }
+
   async removeFeed(slot: ICSSlot) {
     delete this.errors[slot];
     try { await this.secrets.set(this.key(slot), null); } catch { /* the in-memory copy is already gone */ }

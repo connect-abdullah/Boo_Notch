@@ -13,7 +13,7 @@ import { formatClock, timerIsVisible } from '../../core/focus';
 import { buddyNumberLabel } from '../../core/companion';
 import { domainLabel, isValidHTTPURL, listedTasks } from '../../core/tasks';
 import { joinLabel, meetingCountdown } from '../../core/meeting';
-import { dueLabel, dueTodayOrOverdue, parseReminder } from '../../core/reminders';
+import { dueLabel, dueTodayOrOverdue, isLate, parseReminder } from '../../core/reminders';
 import { MugFigure } from '../components/Mug';
 import { burst } from '../components/burst';
 import { computeInsights, hourLabel } from '../../core/insights';
@@ -454,19 +454,20 @@ function RemindersCard({ state }: { state: AppState }) {
     <section className="card reminders">
       <div className="card-head">
         <b>Reminders</b>
+        {state.sync.macName && <span className="src-tag" title={`Apple Reminders on ${state.sync.macName}`}>Mac</span>}
         {ms.connected && <span className="src-tag" title={`Microsoft To Do · ${ms.account ?? ''}`}>To Do</span>}
         <span className="mono ink2">{open}</span>
       </div>
       <ul className="rem-list">
         {rows.length === 0 && <li className="empty small">All clear</li>}
         {rows.map((r) => (
-          <li key={r.id} className={`rem ${r.isCompleted ? 'done' : ''} ${r.dueAt != null && r.dueAt < now && !r.isCompleted ? 'late' : ''}`}>
+          <li key={r.id} className={`rem ${r.isCompleted ? 'done' : ''} ${isLate(r, now) ? 'late' : ''}`}>
             <button className="check" aria-label={r.isCompleted ? 'Mark not done' : 'Complete reminder'} onClick={(e) => toggle(r.id, !r.isCompleted, e)}>
               {r.isCompleted && <Check size={10} />}
             </button>
             <span className="rem-text">
               <span className="rem-title" title={r.title}>{r.title}</span>
-              {r.dueAt != null && <span className="rem-due">{dueLabel(r.dueAt, now)}</span>}
+              {r.dueAt != null && <span className="rem-due">{dueLabel(r.dueAt, now, r.allDay)}</span>}
             </span>
             {r.source === 'local' && <button className="mini rem-del" title="Delete reminder" onClick={() => void act.deleteReminder(r.id)}><Trash2 size={12} /></button>}
           </li>

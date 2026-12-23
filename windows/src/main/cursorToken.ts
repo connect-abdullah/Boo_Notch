@@ -78,6 +78,9 @@ export function decryptV10(data: Buffer, k: Buffer): string | null {
   }
 }
 
+/** Signed in to the Cursor app on this PC; nothing is decrypted. */
+export const hasCursorSession = (): boolean => storedValue() !== null;
+
 /** The app's access token (a JWT), or null when the Cursor app is not installed or not signed in. */
 export async function readCursorAccessToken(): Promise<string | null> {
   const v = storedValue();

@@ -104,8 +104,11 @@ export interface ReminderItem {
   title: string;
   isCompleted: boolean;
   dueAt: number | null;
-  source: 'local' | 'microsoft';
-  /** Local reminders only: the due notification has been shown. */
+  /** `apple` ones live in Apple Reminders on the paired Mac. */
+  source: 'local' | 'microsoft' | 'apple';
+  /** Due on a day, without a time. */
+  allDay?: boolean;
+  /** Local and Apple reminders: the due notification has been shown. */
   notified?: boolean;
   completedAt?: number | null;
 }
@@ -205,6 +208,29 @@ export interface Preferences {
 export type SoundName = 'Pop' | 'Glass' | 'Chime' | 'Ping' | 'Bloop' | 'None';
 export const SOUND_NAMES: SoundName[] = ['Pop', 'Glass', 'Chime', 'Ping', 'Bloop', 'None'];
 
+/** What this PC remembers about syncing with a Mac. The key is in the SecretStore, never here. */
+export interface SyncData {
+  mac: { id: string; name: string; host: string; addresses: string[] } | null;
+  lastSync: number | null;
+  /** Task id → when it was deleted, so the other computer deletes it too instead of bringing it back. */
+  deleted: Record<string, number>;
+  feedStamps: Partial<Record<ICSSlot, number>>;
+  /** Each day's note as it was after the last sync, to tell which side changed it. */
+  noteBase: Record<string, string>;
+  reminders: ReminderItem[];
+  /** Ticks made here that the Mac hasn't confirmed yet. */
+  doneReminders: Record<string, boolean>;
+  /** Usage meters switched on because the Mac shared that sign-in. */
+  autoMeters: UsageProviderID[];
+}
+
+export interface SyncView {
+  state: 'off' | 'searching' | 'connected';
+  macName: string | null;
+  lastSync: number | null;
+  error: string | null;
+}
+
 export interface PersistedData {
   schemaVersion: 1;
   tasks: TaskItem[];
@@ -214,6 +240,7 @@ export interface PersistedData {
   meetings: MeetingAttendanceRecord[];
   cachedEvents: CalendarEvent[];
   reminders: ReminderItem[];
+  sync: SyncData;
   preferences: Preferences;
 }
 
@@ -333,6 +360,7 @@ export interface AppState {
   hotkeyTaken: boolean;
   files: ShelfFile[];
   update: UpdateState;
+  sync: SyncView;
   preferences: Preferences;
   expanded: boolean;
 }
@@ -398,6 +426,10 @@ export interface Actions {
   clearFiles(): void;
   /** Opens the Windows Share sheet for these files, or for the whole shelf. */
   shareFiles(paths?: string[]): void;
+  // sync with a Mac
+  pairMac(code: string): Promise<{ ok: boolean; error?: string }>;
+  removeMac(): void;
+  syncNow(): void;
   // updates
   checkForUpdates(): void;
   installUpdate(): void;

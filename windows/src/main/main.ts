@@ -14,6 +14,7 @@ import { FileShelf, shareFiles } from './files';
 import { UpdateService } from './update';
 import { KeepAwake } from './keepAwake';
 import { NotchWindow } from './notchWindow';
+import { SyncService } from './sync';
 import { BUILT_IN_CLIENT_ID, MicrosoftService } from './microsoft';
 import * as Rm from '../core/reminders';
 import { FocusEngine } from '../core/focus';
@@ -50,6 +51,7 @@ class BooApp {
   private music!: MusicService;
   private keepAwake!: KeepAwake;
   private microsoft!: MicrosoftService;
+  private sync!: SyncService;
   private meeting: MeetingUIState = { kind: 'none' };
   private joinedKey: string | null = null;
   private notifiedMeetings = new Set<string>();
@@ -100,8 +102,8 @@ class BooApp {
       prefs: this.prefs,
       sessions: () => this.data.sessions,
       setSessions: (s) => { this.data.sessions = s; this.store.save(); },
-      addFocusSeconds: (id, s) => this.setTasks(T.addFocusSeconds(this.data.tasks, id, s, Date.now())),
-      setActiveFocus: (id) => this.setTasks(id ? T.setActiveFocus(this.data.tasks, id, Date.now()) : T.clearActiveFocus(this.data.tasks)),
+      addFocusSeconds: (id, s) => this.setTasks(T.addFocusSeconds(this.data.tasks, id, s)),
+      setActiveFocus: (id) => this.setTasks(id ? T.setActiveFocus(this.data.tasks, id) : T.clearActiveFocus(this.data.tasks)),
       activeTaskID: () => T.activeTask(this.data.tasks)?.id ?? null,
       onChange: () => {
         if (this.engine.state.kind === 'runningFocus' && this.on('keepAwake')) this.keepAwake.handleFocusStarted();
@@ -120,6 +122,8 @@ class BooApp {
     });
     this.engine.restoreIfNeeded();
     this.updateTicker();
+    this.sync = new SyncService(this.store, this.secrets, this.calendar, this.usage, () => !this.microsoft.connected, () => this.broadcast());
+    this.store.onSave = () => this.sync.touch();
 
     this.notch = new NotchWindow(this.prefs, () => this.broadcast(), DEV);
     this.setupIPC();
@@ -140,6 +144,7 @@ class BooApp {
     // Development only: register a feed from the environment (exercises download, parse and DPAPI storage).
     if (!app.isPackaged && process.env.BOO_DEV_ICS && !this.calendar.feedURL('other')) void this.calendar.setFeed('other', process.env.BOO_DEV_ICS);
     else if (this.on('calendar')) void this.calendar.refresh();
+    this.sync.start(); // before the meters: they may use a sign-in the Mac shared
     this.usage.start();
     this.updates.watch();
     this.music.sync();
@@ -151,6 +156,7 @@ class BooApp {
       if (!this.quitting) {
         this.quitting = true;
         this.engine.persist();
+        this.sync.stop();
         this.store.flush();
         globalShortcut.unregisterAll();
         // The lid setting must be put back before the process ends.
@@ -188,9 +194,9 @@ class BooApp {
     return ms.length ? deduplicate([...this.calendar.events, ...ms]) : this.calendar.events;
   }
 
-  /** The Reminders card: Microsoft To Do when connected, BOO's own reminders otherwise. */
+  /** The Reminders card: Microsoft To Do when connected, BOO's own reminders otherwise, and a paired Mac's Apple Reminders. */
   private reminders(): ReminderItem[] {
-    return this.microsoft.connected ? this.microsoft.items : this.data.reminders;
+    return [...(this.microsoft.connected ? this.microsoft.items : this.data.reminders), ...this.sync.reminders];
   }
 
   private setReminders(r: ReminderItem[]) {
@@ -202,11 +208,12 @@ class BooApp {
   /** Announces local reminders whose time has come, once each. */
   private tickReminders() {
     if (!this.on('reminders')) return;
-    const due = Rm.dueNow(this.data.reminders, Date.now());
+    const due = Rm.dueNow([...this.data.reminders, ...this.sync.reminders], Date.now());
     if (!due.length) return;
     for (const r of due) this.notify('Reminder', r.title, () => this.notch.expand(true));
     const ids = new Set(due.map((r) => r.id));
     this.setReminders(this.data.reminders.map((r) => (ids.has(r.id) ? { ...r, notified: true } : r)));
+    this.sync.markNotified(ids);
     this.playSound(this.prefs().timerDoneSound);
   }
 
@@ -256,6 +263,7 @@ class BooApp {
       hotkeyTaken: this.hotkeyTaken,
       files: this.files.files,
       update: this.updates.state,
+      sync: this.sync.view,
       preferences: this.prefs(),
       expanded: this.notch?.expanded ?? false,
     };
@@ -352,6 +360,7 @@ class BooApp {
     powerMonitor.on('resume', () => {
       if (this.on('calendar')) void this.calendar.refresh();
       void this.usage.refreshAll();
+      this.sync.retryNow();
     });
     powerMonitor.on('shutdown', () => { this.engine.persist(); this.store.flush(); });
   }
@@ -524,9 +533,12 @@ class BooApp {
         this.playSound(this.prefs().taskDoneSound);
       },
       reopenTask: (id) => this.setTasks(T.reopen(this.data.tasks, id, now())),
-      deleteTask: (id) => this.setTasks(T.remove(this.data.tasks, id)),
-      moveTask: (id, to) => this.setTasks(T.move(this.data.tasks, id, to, this.prefs().showCompletedTasks)),
-      clearCompletedTasks: () => this.setTasks(T.clearCompleted(this.data.tasks)),
+      deleteTask: (id) => { this.sync.tasksDeleted([id]); this.setTasks(T.remove(this.data.tasks, id)); },
+      moveTask: (id, to) => this.setTasks(T.move(this.data.tasks, id, to, this.prefs().showCompletedTasks, now())),
+      clearCompletedTasks: () => {
+        this.sync.tasksDeleted(this.data.tasks.filter((t) => t.isCompleted).map((t) => t.id));
+        this.setTasks(T.clearCompleted(this.data.tasks));
+      },
       openTaskLink: (id) => {
         const t = this.data.tasks.find((x) => x.id === id);
         if (t?.urlString && isValidHTTPURL(t.urlString)) void shell.openExternal(t.urlString);
@@ -539,7 +551,7 @@ class BooApp {
       setNote: (content) => {
         const key = dayKey(now());
         const notes = this.data.notes.filter((n) => n.dayKey !== key);
-        if (content) notes.push({ dayKey: key, content: String(content), updatedAt: now() });
+        if (content || notes.length !== this.data.notes.length) notes.push({ dayKey: key, content: String(content), updatedAt: now() });
         this.data.notes = notes;
         this.store.save();
         this.broadcast();
@@ -557,6 +569,7 @@ class BooApp {
       completeReminder: (id, done) => {
         const ms = this.microsoft.connected ? this.microsoft.items.find((r) => r.id === id) : null;
         if (ms) void this.microsoft.complete(ms, !!done);
+        else if (this.sync.reminders.some((r) => r.id === id)) this.sync.setReminderDone(id, !!done);
         else this.setReminders(Rm.setDone(this.data.reminders, id, !!done, now()));
         if (done) this.playSound(this.prefs().taskDoneSound);
       },
@@ -573,6 +586,9 @@ class BooApp {
         this.notch.collapse(); // the Share sheet would open under the panel
         void shareFiles(helperPath('share.ps1'), list).then((ok) => { if (!ok) this.notify('Couldn’t open Windows Share', 'Drag the files out of BOO instead.'); });
       },
+      pairMac: (code) => this.sync.pair(String(code)),
+      removeMac: () => void this.sync.unpair(),
+      syncNow: () => this.sync.retryNow(),
       checkForUpdates: () => void this.updates.check(),
       installUpdate: async () => {
         await this.updates.install();
@@ -582,8 +598,12 @@ class BooApp {
         for (const [k, v] of Object.entries(presetPreferences(preset))) this.setPref(k as keyof Preferences, v as never);
       },
       refreshMicrosoft: () => void this.microsoft.refresh(),
-      setCalendarFeed: (slot, url) => this.calendar.setFeed(slot, url),
-      removeCalendarFeed: (slot) => void this.calendar.removeFeed(slot),
+      setCalendarFeed: async (slot, url) => {
+        const r = await this.calendar.setFeed(slot, url);
+        if (r.ok) this.sync.feedChanged(slot);
+        return r;
+      },
+      removeCalendarFeed: (slot) => void this.calendar.removeFeed(slot).then(() => this.sync.feedChanged(slot)),
       refreshCalendar: () => { void this.calendar.refresh(); void this.microsoft.refresh(); },
       joinMeeting: (key) => this.joinMeeting(key),
       markInMeeting: (key) => this.markInMeeting(key),
@@ -632,7 +652,7 @@ class BooApp {
         const res = await dialog.showSaveDialog({ defaultPath: `BOO-export-${dayKey(now())}.json`, filters: [{ name: 'JSON', extensions: ['json'] }] });
         if (res.canceled || !res.filePath) return null;
         // Calendar links are secrets and are not part of the export.
-        const { cachedEvents: _c, ...rest } = this.data;
+        const { cachedEvents: _c, sync: _s, ...rest } = this.data;
         fs.writeFileSync(res.filePath, JSON.stringify({ exportedAt: new Date().toISOString(), app: 'BOO for Windows', ...rest }, null, 2));
         return res.filePath;
       },
@@ -641,9 +661,10 @@ class BooApp {
         const r = await dialog.showMessageBox(parent!, {
           type: 'warning', buttons: ['Delete everything', 'Cancel'], defaultId: 1, cancelId: 1,
           message: 'Delete all BOO data?',
-          detail: 'Tasks, notes, focus history, your companion, Buddy Pass stats and saved calendar links are removed from this PC. This cannot be undone.',
+          detail: 'Tasks, notes, focus history, your companion, Buddy Pass stats and saved calendar links are removed from this PC, and sync with your Mac is turned off. What is on the Mac stays there. This cannot be undone.',
         });
         if (r.response !== 0) return false;
+        await this.sync.unpair(); // first, so the deletion doesn't reach the Mac
         this.engine.reset();
         this.calendar.clear();
         await this.microsoft.signOut();

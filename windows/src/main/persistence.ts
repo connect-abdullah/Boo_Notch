@@ -12,6 +12,8 @@ export class DataStore {
   readonly file: string;
   private timer: NodeJS.Timeout | null = null;
   data: PersistedData;
+  /** Called on every change, so a paired Mac can be told. */
+  onSave: () => void = () => {};
 
   constructor(dir = app.getPath('userData')) {
     fs.mkdirSync(dir, { recursive: true });
@@ -34,6 +36,7 @@ export class DataStore {
   }
 
   save() {
+    this.onSave();
     if (this.timer) clearTimeout(this.timer);
     this.timer = setTimeout(() => this.flush(), 400);
   }

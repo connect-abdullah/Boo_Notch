@@ -1,4 +1,4 @@
-import type { PersistedData, Preferences, CompanionProfile } from '../shared/types';
+import type { PersistedData, Preferences, CompanionProfile, SyncData } from '../shared/types';
 
 export const DEFAULT_PREFERENCES: Preferences = {
   launchAtLogin: false,
@@ -71,6 +71,10 @@ export function newCompanion(now: number, random: () => number = Math.random): C
   };
 }
 
+export const emptySync = (): SyncData => ({
+  mac: null, lastSync: null, deleted: {}, feedStamps: {}, noteBase: {}, reminders: [], doneReminders: {}, autoMeters: [],
+});
+
 export function emptyData(): PersistedData {
   return {
     schemaVersion: 1,
@@ -81,6 +85,7 @@ export function emptyData(): PersistedData {
     meetings: [],
     cachedEvents: [],
     reminders: [],
+    sync: emptySync(),
     preferences: { ...DEFAULT_PREFERENCES },
   };
 }
@@ -101,6 +106,7 @@ export function normalizeData(raw: unknown): PersistedData {
     meetings: arr(r.meetings),
     cachedEvents: arr(r.cachedEvents),
     reminders: arr(r.reminders),
+    sync: { ...emptySync(), ...(r.sync ?? {}) },
     preferences: { ...preferences, disabledFeatures: arr(preferences.disabledFeatures) },
   };
 }

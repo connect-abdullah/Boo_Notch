@@ -61,9 +61,9 @@ export function setDone(items: ReminderItem[], id: string, done: boolean, now: n
   return items.map((r) => (r.id === id ? { ...r, isCompleted: done, completedAt: done ? now : null } : r));
 }
 
-/** Local reminders whose time has come and that have not been announced yet. */
+/** Local and Apple reminders whose time has come and that have not been announced yet. */
 export function dueNow(items: ReminderItem[], now: number): ReminderItem[] {
-  return items.filter((r) => r.source === 'local' && !r.isCompleted && !r.notified && r.dueAt != null && r.dueAt <= now);
+  return items.filter((r) => r.source !== 'microsoft' && !r.isCompleted && !r.notified && r.dueAt != null && r.dueAt <= now);
 }
 
 /** Completed reminders older than a day are dropped, like Reminders hiding completed items. */
@@ -71,10 +71,15 @@ export function prune(items: ReminderItem[], now: number): ReminderItem[] {
   return items.filter((r) => !r.isCompleted || (r.completedAt ?? now) > now - 86_400_000);
 }
 
+/** Past its time, or for one without a time, past its day. */
+export const isLate = (r: ReminderItem, now: number) => r.dueAt != null && !r.isCompleted && r.dueAt < (r.allDay ? startOfDay(now) : now);
+
 export const dueTodayOrOverdue = (r: ReminderItem, now: number) => r.dueAt != null && (r.dueAt <= now || isSameDay(r.dueAt, now));
 
-export function dueLabel(dueAt: number | null, now: number): string | null {
+export function dueLabel(dueAt: number | null, now: number, allDay = false): string | null {
   if (dueAt == null) return null;
+  if (allDay && isSameDay(dueAt, now)) return 'today';
+  if (allDay && isSameDay(dueAt, addDays(now, 1))) return 'tomorrow';
   const t = new Date(dueAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   if (dueAt < now) return isSameDay(dueAt, now) ? `${t} · overdue` : 'overdue';
   if (isSameDay(dueAt, now)) return t;
