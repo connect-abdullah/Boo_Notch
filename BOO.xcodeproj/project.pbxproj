@@ -33,6 +33,7 @@
 		4907DE4E700F97451CD0C692 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E60BF7EBDC2A8301ACA8733 /* AppDelegate.swift */; };
 		4A27D37CE1E99E2FD653C422 /* TaskServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24BF3491E8E343C54450DFD9 /* TaskServiceTests.swift */; };
 		49AEC9E52489BFDA08429C64 /* SyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4F9E26BF3821135319F7CE0 /* SyncTests.swift */; };
+		CFD5E99092F0169181999E45 /* ClaudeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 697F3CEB40352A147AF0CABD /* ClaudeTests.swift */; };
 		548C7B559118C56E4FBF1E75 /* ExpandedNotchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08190AE466D6EF146D9EC2C5 /* ExpandedNotchView.swift */; };
 		C15FDFF909AA16C1FF92C2E4 /* InsightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5B3B3C8C1979339D9D0A7F0 /* InsightsView.swift */; };
 		8D66F3EF80C8AB61284F06F4 /* KeepAwakeCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ACFBD0CE25D2D2865DCFA24 /* KeepAwakeCardView.swift */; };
@@ -61,6 +62,9 @@
 		90FDA969C0A9A520F990C175 /* AnonymousAnalyticsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEA3F2E385AD0E9AF80BF038 /* AnonymousAnalyticsManager.swift */; };
 		953F9476521F7CA9B4798E9A /* NotificationPermissionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E382A61C73AFC3E19848F7 /* NotificationPermissionManager.swift */; };
 		987C29DCC378A7C16FD21D17 /* NotepadService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 259A0EC57AFB5A51320F35CD /* NotepadService.swift */; };
+		3EAB5A7B3302D073ADB1B39F /* ClaudeTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9327F3F7DBF11145606F93C2 /* ClaudeTabView.swift */; };
+		BAF79BBD6092A5587C1016EC /* ClaudeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21721B4F615C32472C6B4919 /* ClaudeService.swift */; };
+		60742978CD50AEE6A79CBDCC /* ClaudeTasks.swift in Sources */ = {isa = PBXBuildFile; fileRef = D07A486C36AFD7C4A0C52DA7 /* ClaudeTasks.swift */; };
 		A65C53AB95931E796C7C16FC /* SharedSignIns.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73B1D7F528AC009601063400 /* SharedSignIns.swift */; };
 		1E62047F40A96FBD55E4FADD /* SyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32F9C1A33C49EDAF272E554C /* SyncService.swift */; };
 		B2C527488FCE9BAACA7E7FEA /* SyncServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 004E36F092135958F70DEB75 /* SyncServer.swift */; };
@@ -142,7 +146,11 @@
 		21CD25FE9F8CC465F3B133E6 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
 		24BF3491E8E343C54450DFD9 /* TaskServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskServiceTests.swift; sourceTree = "<group>"; };
 		F4F9E26BF3821135319F7CE0 /* SyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncTests.swift; sourceTree = "<group>"; };
+		697F3CEB40352A147AF0CABD /* ClaudeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeTests.swift; sourceTree = "<group>"; };
 		259A0EC57AFB5A51320F35CD /* NotepadService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotepadService.swift; sourceTree = "<group>"; };
+		9327F3F7DBF11145606F93C2 /* ClaudeTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeTabView.swift; sourceTree = "<group>"; };
+		21721B4F615C32472C6B4919 /* ClaudeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeService.swift; sourceTree = "<group>"; };
+		D07A486C36AFD7C4A0C52DA7 /* ClaudeTasks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeTasks.swift; sourceTree = "<group>"; };
 		73B1D7F528AC009601063400 /* SharedSignIns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedSignIns.swift; sourceTree = "<group>"; };
 		32F9C1A33C49EDAF272E554C /* SyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncService.swift; sourceTree = "<group>"; };
 		004E36F092135958F70DEB75 /* SyncServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncServer.swift; sourceTree = "<group>"; };
@@ -409,6 +417,7 @@
 				7D07D378BD5D23BBF0AAEA50 /* Notch */,
 				C535ABDE93DF784A5A5C5AF4 /* Notepad */,
 				04029F6426DB44EFC5EA25C9 /* Sync */,
+				F4EC774B4B0864A9A3EAAA86 /* Claude */,
 				D6B953A57283389C558F014D /* Privacy */,
 				1B7459FB3704F03AD7D879FB /* ReleaseNotes */,
 				7E85B7952A0D217F97C0A79B /* Settings */,
@@ -464,6 +473,16 @@
 			path = Sync;
 			sourceTree = "<group>";
 		};
+		F4EC774B4B0864A9A3EAAA86 /* Claude */ = {
+			isa = PBXGroup;
+			children = (
+				D07A486C36AFD7C4A0C52DA7 /* ClaudeTasks.swift */,
+				21721B4F615C32472C6B4919 /* ClaudeService.swift */,
+				9327F3F7DBF11145606F93C2 /* ClaudeTabView.swift */,
+			);
+			path = Claude;
+			sourceTree = "<group>";
+		};
 		C535ABDE93DF784A5A5C5AF4 /* Notepad */ = {
 			isa = PBXGroup;
 			children = (
@@ -487,6 +506,7 @@
 				89AC8AFC4D81E87F56CDA7EE /* FocusTimerEngineTests.swift */,
 				24BF3491E8E343C54450DFD9 /* TaskServiceTests.swift */,
 				F4F9E26BF3821135319F7CE0 /* SyncTests.swift */,
+				697F3CEB40352A147AF0CABD /* ClaudeTests.swift */,
 				4F77AA20FC75048F9FC5F5C1 /* UsageAndCalendarTests.swift */,
 				B00C0DE00000000000000102 /* UpdateServiceTests.swift */,
 			);
@@ -677,6 +697,9 @@
 				F61B9D703A6F24BD572C3726 /* NotchWindowController.swift in Sources */,
 				A04A7C71C239FE99E6596379 /* NotepadCardView.swift in Sources */,
 				987C29DCC378A7C16FD21D17 /* NotepadService.swift in Sources */,
+				3EAB5A7B3302D073ADB1B39F /* ClaudeTabView.swift in Sources */,
+				BAF79BBD6092A5587C1016EC /* ClaudeService.swift in Sources */,
+				60742978CD50AEE6A79CBDCC /* ClaudeTasks.swift in Sources */,
 				A65C53AB95931E796C7C16FC /* SharedSignIns.swift in Sources */,
 				1E62047F40A96FBD55E4FADD /* SyncService.swift in Sources */,
 				B2C527488FCE9BAACA7E7FEA /* SyncServer.swift in Sources */,
@@ -715,6 +738,7 @@
 				63B114B107BC0FC2455CB04F /* KeychainStoreTests.swift in Sources */,
 				4A27D37CE1E99E2FD653C422 /* TaskServiceTests.swift in Sources */,
 				49AEC9E52489BFDA08429C64 /* SyncTests.swift in Sources */,
+				CFD5E99092F0169181999E45 /* ClaudeTests.swift in Sources */,
 				5A4824C0B7604F56322CBE9E /* UsageAndCalendarTests.swift in Sources */,
 				B00C0DE00000000000000112 /* UpdateServiceTests.swift in Sources */,
 			);

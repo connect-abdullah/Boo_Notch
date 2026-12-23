@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         container.focusTimerEngine.persist()
         container.keepAwakeManager.stop()
         container.focusSystemSync.stopSynchronously()
+        container.claude.stop()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

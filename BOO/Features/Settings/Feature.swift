@@ -3,7 +3,7 @@ import SwiftUI
 /// Every part of BOO that can be switched off. A feature is on unless its id is in `AppPreferences.disabledFeatures`,
 /// so existing installs keep everything on.
 enum Feature: String, CaseIterable, Identifiable {
-    case tasks, focus, reminders, notepad, calendar, companion, buddyPass, insights, usageMeters, keepAwake, files, hotkey
+    case tasks, focus, reminders, notepad, calendar, companion, buddyPass, insights, usageMeters, keepAwake, files, claude, hotkey
     var id: String { rawValue }
 
     var title: String {
@@ -19,6 +19,7 @@ enum Feature: String, CaseIterable, Identifiable {
         case .usageMeters: return "Usage meters"
         case .keepAwake: return "Keep Awake"
         case .files: return "Files & AirDrop"
+        case .claude: return "Claude Code"
         case .hotkey: return "Global shortcut"
         }
     }
@@ -36,6 +37,7 @@ enum Feature: String, CaseIterable, Identifiable {
         case .usageMeters: return "Claude / Codex / Cursor meters. Stops usage refreshes."
         case .keepAwake: return "Keep Awake tab."
         case .files: return "Drop shelf and AirDrop tab; dragging a file to the notch opens it."
+        case .claude: return "Tab with running tasks, and alerts under the notch. Off also disconnects it."
         case .hotkey: return "A keyboard shortcut (⌃⌥B unless you set another in General) toggles the notch from any app."
         }
     }

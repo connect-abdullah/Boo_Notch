@@ -33,6 +33,7 @@ final class DependencyContainer: ObservableObject {
     let nowPlaying: NowPlayingService
     let syncService: SyncService
     let fileShelf = FileShelfService()
+    let claude = ClaudeService()
     let updateService = UpdateService()
     private(set) var meetingBlob: MeetingBlobController!
     let analytics: AnonymousAnalyticsManager
@@ -137,9 +138,17 @@ final class DependencyContainer: ObservableObject {
             self?.keepAwakeManager.handleFocusState(self?.focusTimerEngine.state ?? .idle)
             self?.focusSystemSync.handleFocusState(self?.focusTimerEngine.state ?? .idle)
         }
-        meetingBlob = MeetingBlobController(meeting: meetingStateCoordinator, companionStore: companionStore, preferences: preferences, screenGeometry: screenGeometry, notchWindow: notchWindowController)
+        meetingBlob = MeetingBlobController(meeting: meetingStateCoordinator, claude: claude, companionStore: companionStore, preferences: preferences, screenGeometry: screenGeometry, notchWindow: notchWindowController)
         meetingStateCoordinator.start()
         syncService.start()
+        claude.onAlert = { [weak self] _ in
+            guard let p = self?.preferences, p.soundEffects else { return }
+            BOOSound.play(p.timerDoneSound)
+        }
+        // Emits the current value first, so this also connects at launch.
+        preferences.$disabledFeatures.map { !$0.contains(Feature.claude.rawValue) }.removeDuplicates().sink { [weak self] on in
+            if on { self?.claude.start() } else if self?.claude.isConnected == true { self?.claude.disconnect() }
+        }.store(in: &cancellables)
     }
 
     private func syncMenuBarIcon() {
@@ -176,6 +185,7 @@ final class DependencyContainer: ObservableObject {
                 .environmentObject(preferences)
                 .environmentObject(nowPlaying)
                 .environmentObject(fileShelf)
+                .environmentObject(claude)
                 .modelContainer(persistence.container)
         )
     }

@@ -14,19 +14,22 @@ struct ExpandedNotchView: View {
     private var showMusic: Bool { get { shownTab == "music" } nonmutating set { tab = newValue ? "music" : "" } }
     private var showFiles: Bool { get { shownTab == "files" } nonmutating set { tab = newValue ? "files" : "" } }
     @EnvironmentObject var preferences: AppPreferences
+    @EnvironmentObject var claude: ClaudeService
+    private var showClaude: Bool { get { shownTab == "claude" } nonmutating set { tab = newValue ? "claude" : "" } }
 
     /// The tab actually on screen. With every main card switched off (the Minimal preset) the main tab would be blank,
     /// so the first tab that is switched on takes its place.
     private var shownTab: String {
         if isAvailable(tab) { return tab }
         let hasCards = [Feature.tasks, .focus, .reminders, .notepad, .calendar].contains { preferences.isOn($0) }
-        return hasCards ? "" : ["music", "files", "insights", "keepAwake"].first(where: isAvailable) ?? ""
+        return hasCards ? "" : ["music", "files", "claude", "insights", "keepAwake"].first(where: isAvailable) ?? ""
     }
 
     private func isAvailable(_ tab: String) -> Bool {
         switch tab {
         case "music": return preferences.musicEnabled
         case "files": return preferences.isOn(.files)
+        case "claude": return preferences.isOn(.claude)
         case "insights": return preferences.isOn(.insights)
         case "keepAwake": return preferences.isOn(.keepAwake)
         default: return false
@@ -37,11 +40,12 @@ struct ExpandedNotchView: View {
         ZStack {
             VStack(spacing: 10) {
                 header
-                if showInsights || showKeepAwake || showFiles || (showMusic && preferences.musicEnabled) {
+                if showInsights || showKeepAwake || showFiles || showClaude || (showMusic && preferences.musicEnabled) {
                     GeometryReader { geo in
                         Group {
                             if showInsights { InsightsView() }
                             else if showFiles { FilesView() }
+                            else if showClaude { ClaudeTabView() }
                             else if showMusic { MusicPlayerView() }
                             else { KeepAwakeCardView(keepAwake: container.keepAwakeManager, preferences: container.preferences) }
                         }
@@ -160,6 +164,18 @@ struct ExpandedNotchView: View {
                 .help("Music")
                 .buttonStyle(.plain)
                 .foregroundStyle(showMusic ? BOOTheme.accent : BOOTheme.secondaryText)
+            }
+
+            if preferences.isOn(.claude) {
+                Button { showClaude.toggle() } label: {
+                    Image(systemName: "terminal")
+                        .overlay(alignment: .topTrailing) {
+                            if claude.tasks.contains(where: { $0.state == .waiting }) { Circle().fill(BOOTheme.warning).frame(width: 6, height: 6).offset(x: 3, y: -3) }
+                        }
+                }
+                .help("Claude Code")
+                .buttonStyle(.plain)
+                .foregroundStyle(showClaude ? BOOTheme.accent : BOOTheme.secondaryText)
             }
 
             if preferences.isOn(.keepAwake) {

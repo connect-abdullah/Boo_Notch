@@ -2,10 +2,12 @@ import AppKit
 import SwiftUI
 import Combine
 
-/// A small black "drip" that falls from the notch shortly before a meeting, with the companion and a one-click join.
+/// A small black "drip" that falls from the notch shortly before a meeting, with the companion and a one-click join,
+/// or when Claude Code has something to say, which goes first: it is short, or waits for an answer.
 @MainActor
 final class MeetingBlobController {
     private let meeting: MeetingStateCoordinator
+    private let claude: ClaudeService
     private let companionStore: CompanionStore
     private let preferences: AppPreferences
     private let screenGeometry: ScreenGeometryProvider
@@ -15,17 +17,21 @@ final class MeetingBlobController {
     private var dismissed = Set<String>()
     private var cancellables = Set<AnyCancellable>()
     private var notchExpanded = false
+    private var showsClaude = false
 
-    init(meeting: MeetingStateCoordinator, companionStore: CompanionStore, preferences: AppPreferences, screenGeometry: ScreenGeometryProvider, notchWindow: NotchWindowController) {
+    init(meeting: MeetingStateCoordinator, claude: ClaudeService, companionStore: CompanionStore, preferences: AppPreferences, screenGeometry: ScreenGeometryProvider, notchWindow: NotchWindowController) {
         self.notchWindow = notchWindow
         self.meeting = meeting
+        self.claude = claude
         self.companionStore = companionStore
         self.preferences = preferences
         self.screenGeometry = screenGeometry
         meeting.$uiState.receive(on: RunLoop.main).sink { [weak self] _ in self?.refresh() }.store(in: &cancellables)
+        claude.$alert.removeDuplicates().receive(on: RunLoop.main).sink { [weak self] _ in self?.refresh() }.store(in: &cancellables)
         preferences.$meetingLeadMinutes.receive(on: RunLoop.main).sink { [weak self] _ in self?.refresh() }.store(in: &cancellables)
         NotificationCenter.default.publisher(for: .booNotchExpansionChanged).sink { [weak self] note in
             self?.notchExpanded = (note.object as? Bool) ?? false
+            if self?.notchExpanded == true { self?.notchWindow.panelWindow?.alphaValue = 1 } // at once: the drip was standing in for it
             self?.refresh()
         }.store(in: &cancellables)
     }
@@ -44,8 +50,13 @@ final class MeetingBlobController {
     }
 
     private func refresh() {
-        guard let event = candidate else { hide(); return }
-        model.event = event
+        let news = notchExpanded ? nil : claude.alert
+        // Reaching for Allow must not open the notch over it.
+        if news != nil || showsClaude { notchWindow.suppressHoverExpand = news != nil }
+        showsClaude = news != nil
+        guard news != nil || candidate != nil else { hide(); return }
+        model.claude = news
+        model.event = news == nil ? candidate : nil
         show()
     }
 
@@ -61,8 +72,13 @@ final class MeetingBlobController {
             let view = MeetingBlobView(
                 model: model,
                 onJoin: { [weak self] e in self?.meeting.join(e); self?.hide() },
-                onDismiss: { [weak self] e in self?.dismissed.insert(e.dedupeKey); self?.hide() }
+                onDismiss: { [weak self] e in self?.dismissed.insert(e.dedupeKey); self?.hide() },
+                onOpenClaude: { [weak self] in
+                    UserDefaults.standard.set("claude", forKey: "boo.notchTab")
+                    self?.notchWindow.showExpanded()
+                }
             )
+            .environmentObject(claude)
             .environmentObject(companionStore)
             .environmentObject(preferences)
             let host = NSHostingView(rootView: view)
@@ -72,7 +88,8 @@ final class MeetingBlobController {
         }
         let notch = screenGeometry.collapsedFrame(followActive: preferences.followActiveDisplay, contentWidth: 180)
         model.notchHeight = notch.height
-        let size = CGSize(width: 236, height: notch.height + 90)
+        let size = model.claude == nil ? CGSize(width: 236, height: notch.height + 90) : CGSize(width: ClaudeAlertView.width, height: notch.height + 190)
+        panel?.sharingType = preferences.hideFromScreenCapture ? .none : .readOnly
         // Top edge is the screen's top edge: the blob grows out of the notch, not below it.
         panel?.setFrame(NSRect(x: notch.midX - size.width / 2, y: notch.maxY - size.height, width: size.width, height: size.height), display: true)
         panel?.orderFrontRegardless()
@@ -93,6 +110,7 @@ final class MeetingBlobController {
 @MainActor
 final class BlobModel: ObservableObject {
     @Published var event: CalendarEventDTO?
+    @Published var claude: ClaudeAlert?
     @Published var visible = false
     var notchHeight: CGFloat = 32
 }
@@ -102,11 +120,15 @@ private struct MeetingBlobView: View {
     @EnvironmentObject var preferences: AppPreferences
     let onJoin: (CalendarEventDTO) -> Void
     let onDismiss: (CalendarEventDTO) -> Void
+    let onOpenClaude: () -> Void
 
     var body: some View {
         ZStack(alignment: .top) {
-            if let event = model.event {
-                blob(event)
+            if model.claude != nil || model.event != nil {
+                Group {
+                    if let alert = model.claude { ClaudeAlertView(alert: alert, notchHeight: model.notchHeight, onOpen: onOpenClaude) }
+                    else if let event = model.event { blob(event) }
+                }
                     .scaleEffect(x: model.visible ? 1 : 0.35, y: model.visible ? 1 : 0.05, anchor: .top)
                     .opacity(model.visible ? 1 : 0)
                     .animation(preferences.reduceMotion ? nil : .interpolatingSpring(stiffness: 150, damping: 11), value: model.visible)
