@@ -1,10 +1,11 @@
-import React from "react";
+import React, { useContext } from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { Desktop } from "./Desktop";
 import { BODY, NOTCH, PANEL, R, Rect, W } from "./geo";
 import { C, FONT, MONO } from "./theme";
-import { NotchBody, clamp } from "./ui";
-import { CLIP } from "./Clip";
+import { Arrow, NotchBody, clamp } from "./ui";
+import { Header } from "./NotchUI";
+import { Camera } from "./Scenes";
 
 // The music feature, self-contained: closed notch with waves, hover to pause, open the player, drag the progress bar.
 // Song and lyrics are made up for the demo; no real track is shown.
@@ -23,9 +24,9 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Cursor script: wave over the pause button, up to the notch, down to the bar, press, drag, release, rest. */
 const cursor = (f: number) => {
   const pts: [number, number, number][] = [ // frame, x, y
-    [0, 1500, 560], [26, WAVES.x + 15, 17], [78, WAVES.x + 15, 17], [92, NOTCH_HOVER.x, 17],
+    [0, 1600, 800], [26, WAVES.x + 15, 17], [78, WAVES.x + 15, 17], [92, NOTCH_HOVER.x, 17],
     [132, BAR.x + BAR.w * 0.2, BAR.y + 3], [150, BAR.x + BAR.w * 0.2, BAR.y + 3], [200, BAR.x + BAR.w * 0.78, BAR.y + 3],
-    [214, BAR.x + BAR.w * 0.78, BAR.y + 3], [250, 1500, 640], [MUSIC_FRAMES, 1500, 640],
+    [214, BAR.x + BAR.w * 0.78, BAR.y + 3], [250, 1600, 800], [MUSIC_FRAMES, 1600, 800],
   ];
   let i = 0; while (i < pts.length - 2 && f > pts[i + 1][0]) i++;
   const [a, b] = [pts[i], pts[i + 1]];
@@ -91,36 +92,16 @@ const Player: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 
-const Header: React.FC = () => (
-  <div style={{ position: "absolute", left: PANEL.x + 24, top: 22, display: "flex", alignItems: "center", gap: 14, fontFamily: FONT }}>
-    <div style={{ width: 40, height: 40, borderRadius: 10, background: "linear-gradient(160deg,#f1dba6,#c9aa6a)" }} />
-    <div><div style={{ color: C.text, fontWeight: 800, fontSize: 22 }}>BOO</div><div style={{ color: C.text2, fontFamily: MONO, fontSize: 13 }}>BUDDY #0042</div></div>
-  </div>
-);
-
-const SLOT = (i: number) => PANEL.x + PANEL.w - 24 - 26 - i * 52;
-const ICONS: [number, string, boolean][] = [ // slot from the right, path, selected (chart, music, keep awake, pass, sound, settings, close)
-  [6, "M4 20V10M10 20V4M16 20v-7M22 20H2", false], [5, "M9 18V5l12-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM21 16a3 3 0 11-6 0 3 3 0 016 0z", true],
-  [4, "M4 8h12v6a4 4 0 01-4 4H8a4 4 0 01-4-4zM16 9h2a2 2 0 010 4h-2M7 3v2M11 3v2", false], [3, "M3 6h18v12H3zM3 10h18", false],
-  [2, "M11 5L6 9H3v6h3l5 4zM15.5 8.5a5 5 0 010 7", false], [1, "M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.2-1.6l2-1.5-2-3.4-2.3 1", false], [0, "M6 6l12 12M18 6L6 18", false],
-];
-const Icons: React.FC = () => (
-  <>
-    {ICONS.map(([slot, d, on]) => (
-      <svg key={slot} width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={on ? C.accent : C.text2} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: "absolute", left: SLOT(slot), top: 29 }}><path d={d} /></svg>
-    ))}
-  </>
-);
-
-const Scene: React.FC = () => {
+export const MusicScene: React.FC = () => {
   const f = useCurrentFrame();
   const p = ease(f, OPEN, OPEN + 26);
   const c = cursor(f);
   const overWaves = f > 20 && f < 86;
   const paused = f > 52 && f < 86;
   const w = lerp(PILL.w, PANEL.w, p), h = lerp(PILL.h, PANEL.h, p);
+  const zoom = useContext(Camera) ? 1 + 0.24 * p : 1;
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{ transformOrigin: "960px 0px", scale: String(zoom) }}>
       <Desktop />
       <NotchBody w={w} h={h} radius={lerp(14, 34, p)}>
         <div style={{ position: "absolute", left: w / 2 - W / 2, top: 0, width: W, height: 1080 }}>
@@ -132,18 +113,10 @@ const Scene: React.FC = () => {
               </div>
             </div>
           )}
-          <div style={{ opacity: ease(f, OPEN + 12, OPEN + 30) }}><Header /><Icons /><Player f={f} /></div>
+          <div style={{ opacity: ease(f, OPEN + 12, OPEN + 30) }}><Header tab="music" /><Player f={f} /></div>
         </div>
       </NotchBody>
-      <svg width="36" height="43" viewBox="0 0 20 24" style={{ position: "absolute", left: c.x, top: c.y, overflow: "visible", zIndex: 100, filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.45))", scale: String(c.pressed ? 0.9 : 1), transformOrigin: "0 0" }}>
-        <path d="M0 0 L0 17 L4.2 13.2 L7 19.6 L9.6 18.5 L6.8 12.2 L12.6 12.2 Z" fill="#fff" stroke="#000" strokeWidth="1.1" strokeLinejoin="round" />
-      </svg>
+      <Arrow x={c.x} y={c.y} press={c.pressed ? 1 : 0} />
     </AbsoluteFill>
   );
 };
-
-export const MusicClip: React.FC = () => (
-  <AbsoluteFill style={{ background: "#000" }}>
-    <div style={{ position: "absolute", left: -CLIP.x, top: 0, width: 1920, height: 1080 }}><Scene /></div>
-  </AbsoluteFill>
-);

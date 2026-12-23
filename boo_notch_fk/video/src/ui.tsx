@@ -42,15 +42,13 @@ export const NotchBody: React.FC<{ w: number; h: number; radius: number; childre
 );
 
 /** macOS arrow. The path's tip is the origin, so (x, y) is exactly where the click lands. */
-export const Cursor: React.FC = () => {
-  const f = useCurrentFrame();
-  const c = cursorAt(f);
-  return (
-    <svg width="36" height="43.2" viewBox="0 0 20 24" style={{ position: "absolute", left: c.x, top: c.y, overflow: "visible", zIndex: 100, filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.45))", scale: String(1 - c.press * 0.1), transformOrigin: "0 0" }}>
-      <path d="M0 0 L0 17 L4.2 13.2 L7 19.6 L9.6 18.5 L6.8 12.2 L12.6 12.2 Z" fill="#fff" stroke="#000" strokeWidth="1.1" strokeLinejoin="round" />
-    </svg>
-  );
-};
+export const Arrow: React.FC<{ x: number; y: number; press: number }> = ({ x, y, press }) => (
+  <svg width="36" height="43.2" viewBox="0 0 20 24" style={{ position: "absolute", left: x, top: y, overflow: "visible", zIndex: 100, filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.45))", scale: String(1 - press * 0.1), transformOrigin: "0 0" }}>
+    <path d="M0 0 L0 17 L4.2 13.2 L7 19.6 L9.6 18.5 L6.8 12.2 L12.6 12.2 Z" fill="#fff" stroke="#000" strokeWidth="1.1" strokeLinejoin="round" />
+  </svg>
+);
+
+export const Cursor: React.FC = () => <Arrow {...cursorAt(useCurrentFrame())} />;
 
 /** Expanding ring at the click point. */
 export const ClickRing: React.FC<{ at: number; x: number; y: number }> = ({ at, x, y }) => {

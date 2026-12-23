@@ -19,7 +19,8 @@ export const col = (i: number): Rect => R(BODY.x + i * (COL_W + GAP), BODY.y, CO
 
 // Header icons, right aligned, 26px wide with 26px gaps.
 const iconRect = (fromRight: number): Rect => R(PANEL.x + PANEL.w - 24 - 26 - fromRight * 52, 29, 26, 26);
-export const ICON = { close: iconRect(0), gear: iconRect(1), speaker: iconRect(2), pass: iconRect(3), cup: iconRect(4), chart: iconRect(5) };
+export const ICON = { close: iconRect(0), gear: iconRect(1), speaker: iconRect(2), pass: iconRect(3), cup: iconRect(4), claude: iconRect(5), music: iconRect(6), files: iconRect(7), chart: iconRect(8) };
+export type Tab = "" | "chart" | "files" | "music" | "claude" | "cup";
 
 // Workspace
 export const TASKS = col(0);

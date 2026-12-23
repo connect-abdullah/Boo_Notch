@@ -1,7 +1,7 @@
 import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
 import { C, FONT, MONO } from "./theme";
-import { BLOB, BODY, CAL, FOCUS, ICON, JOIN, KA_BUTTON, MAIN, MEET, MEET_CLOSE, NOTCH, NOTEPAD, PANEL, REMINDERS, SIDE, START, Rect, TASKS, preset, taskCheck, taskRow, W } from "./geo";
+import { BLOB, BODY, CAL, FOCUS, ICON, JOIN, KA_BUTTON, MAIN, MEET, MEET_CLOSE, NOTCH, NOTEPAD, PANEL, REMINDERS, SIDE, START, Rect, TASKS, Tab, preset, taskCheck, taskRow, W } from "./geo";
 import { T, blobAt, meetAt, panelAt } from "./timeline";
 import { Box, Companion, NotchBody, clamp, useControl } from "./ui";
 
@@ -22,7 +22,7 @@ const Ico: React.FC<{ r: Rect; d: string; on?: boolean }> = ({ r, d, on }) => {
 
 // ---------- views ----------
 
-const Workspace: React.FC = () => {
+export const Workspace: React.FC = () => {
   const f = useCurrentFrame();
   const checked = f >= T.check;
   const running = f >= T.start;
@@ -169,6 +169,37 @@ const Meter: React.FC<{ x: number; name: string; label: string; bars: [number, s
   </div>
 );
 
+/** `grow` 0-1 fills the bars; the figures count up with them. */
+export const Meters: React.FC<{ grow?: number }> = ({ grow = 1 }) => {
+  const n = (v: number) => Math.round(v * grow);
+  return (
+    <>
+      <Meter x={BODY.x + 4} name="CLAUDE" label={`${n(42)}% · ${n(18)}%`} bars={[[42 * grow, "#5CCCA0"], [18 * grow, "#F7B547"]]} />
+      <Meter x={BODY.x + 270} name="CODEX" label={`${n(27)}%`} bars={[[27 * grow, C.accent]]} />
+      <Meter x={BODY.x + 536} name="CURSOR" label={`${n(9)}%`} bars={[[9 * grow, C.accent]]} />
+    </>
+  );
+};
+
+/** Companion, name and the app's icon row. */
+export const Header: React.FC<{ tab: Tab }> = ({ tab }) => (
+  <>
+    <div style={{ position: "absolute", left: PANEL.x + 24, top: 22, display: "flex", alignItems: "center", gap: 14, fontFamily: FONT }}>
+      <Companion size={40} />
+      <div><div style={{ color: C.text, fontWeight: 800, fontSize: 22 }}>BOO</div><div style={{ color: C.text2, fontFamily: MONO, fontSize: 13 }}>BUDDY #0042</div></div>
+    </div>
+    <Ico r={ICON.chart} on={tab === "chart"} d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+    <Ico r={ICON.files} on={tab === "files"} d="M3 13v6h18v-6h-5l-1.500 2.500h-5L8 13zM12 3v8M8.500 7.500L12 11l3.500-3.500" />
+    <Ico r={ICON.music} on={tab === "music"} d="M9 18V5l12-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM21 16a3 3 0 11-6 0 3 3 0 016 0z" />
+    <Ico r={ICON.claude} on={tab === "claude"} d="M3 4h18v16H3zM7 9l3 3-3 3M13 15h4" />
+    <Ico r={ICON.cup} on={tab === "cup"} d="M4 8h12v6a4 4 0 01-4 4H8a4 4 0 01-4-4zM16 9h2a2 2 0 010 4h-2M7 3v2M11 3v2" />
+    <Ico r={ICON.pass} d="M3 6h18v12H3zM3 10h18" />
+    <Ico r={ICON.speaker} d="M11 5L6 9H3v6h3l5 4zM15.500 8.500a5 5 0 010 7" />
+    <Ico r={ICON.gear} d="M12.220 2h-.440a2 2 0 0 0-2 2v.180a2 2 0 0 1-1 1.730l-.430.250a2 2 0 0 1-2 0l-.150-.080a2 2 0 0 0-2.730.730l-.220.380a2 2 0 0 0 .730 2.730l.150.100a2 2 0 0 1 1 1.720v.510a2 2 0 0 1-1 1.740l-.150.090a2 2 0 0 0-.730 2.730l.220.380a2 2 0 0 0 2.730.730l.150-.080a2 2 0 0 1 2 0l.430.250a2 2 0 0 1 1 1.730V20a2 2 0 0 0 2 2h.440a2 2 0 0 0 2-2v-.180a2 2 0 0 1 1-1.730l.430-.250a2 2 0 0 1 2 0l.150.080a2 2 0 0 0 2.730-.730l.220-.390a2 2 0 0 0-.730-2.730l-.150-.080a2 2 0 0 1-1-1.740v-.500a2 2 0 0 1 1-1.740l.150-.090a2 2 0 0 0 .730-2.730l-.220-.380a2 2 0 0 0-2.730-.730l-.150.080a2 2 0 0 1-2 0l-.430-.250a2 2 0 0 1-1-1.730V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+    <Ico r={ICON.close} d="M6 6l12 12M18 6L6 18" />
+  </>
+);
+
 // ---------- notch states ----------
 
 export const Notch: React.FC = () => {
@@ -199,22 +230,11 @@ export const Notch: React.FC = () => {
       {p > 0.001 && (
         <NotchBody w={w} h={h} radius={interpolate(p, [0, 1], [14, 34])}>
           <div style={{ position: "absolute", left: w / 2 - W / 2, top: 0, width: W, height: 1080, opacity: content }}>
-            <div style={{ position: "absolute", left: PANEL.x + 24, top: 22, display: "flex", alignItems: "center", gap: 14, fontFamily: FONT }}>
-              <Companion size={40} />
-              <div><div style={{ color: C.text, fontWeight: 800, fontSize: 22 }}>BOO</div><div style={{ color: C.text2, fontFamily: MONO, fontSize: 13 }}>BUDDY #0042</div></div>
-            </div>
-            <Ico r={ICON.chart} on={view === 1} d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
-            <Ico r={ICON.cup} on={view === 2} d="M4 8h12v6a4 4 0 01-4 4H8a4 4 0 01-4-4zM16 9h2a2 2 0 010 4h-2M7 3v2M11 3v2" />
-            <Ico r={ICON.pass} d="M3 6h18v12H3zM3 10h18" />
-            <Ico r={ICON.speaker} d="M11 5L6 9H3v6h3l5 4zM15.5 8.5a5 5 0 010 7" />
-            <Ico r={ICON.gear} d="M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.2-1.6l2-1.5-2-3.4-2.3 1" />
-            <Ico r={ICON.close} d="M6 6l12 12M18 6L6 18" />
+            <Header tab={view === 1 ? "chart" : view === 2 ? "cup" : ""} />
             {view === 0 && <Workspace />}
             {view === 1 && <Insights />}
             {view === 2 && <KeepAwake />}
-            <Meter x={BODY.x + 4} name="CLAUDE" label="42% · 18%" bars={[[42, "#5CCCA0"], [18, "#F7B547"]]} />
-            <Meter x={BODY.x + 270} name="CODEX" label="27%" bars={[[27, C.accent]]} />
-            <Meter x={BODY.x + 536} name="CURSOR" label="9%" bars={[[9, C.accent]]} />
+            <Meters />
           </div>
         </NotchBody>
       )}

@@ -8,7 +8,7 @@ export const T = {
   openA: 150, check: 243, start: 318, collapseA: 392,
   meet: 462, blob: 470, join: 556, meetClose: 676,
   openB: 722, insights: 790, cup: 884, preset: 936, kaStart: 986, collapseB: 1062,
-  outro: 1096, end: 1190,
+  outro: 1096, // the opening ends here; the feature acts in BooPromo.tsx follow
 };
 
 export type Waypoint = { at: number; x: number; y: number; click?: number };
@@ -36,7 +36,7 @@ export const WAYPOINTS: Waypoint[] = [
   wp(T.preset - 8, preset(3), T.preset),
   wp(T.kaStart - 8, KA_BUTTON, T.kaStart),
   wp(T.collapseB - 14, { x: 1600, y: 800 }),
-  wp(T.end, { x: 1600, y: 800 }),
+  wp(T.outro + 20, { x: 1600, y: 800 }),
 ];
 
 const ease = Easing.bezier(0.45, 0, 0.15, 1);
