@@ -299,6 +299,9 @@ function TasksCard({ state }: { state: AppState }) {
   const [link, setLink] = useState('');
   const [showLink, setShowLink] = useState(false);
   const [dragID, setDragID] = useState<string | null>(null);
+/** Task fields grow with long text, but a task is still one line: pasted line breaks become spaces. */
+const oneLine = (s: string) => s.replace(/\s*\n\s*/g, ' ');
+
   const linkOK = !link.trim() || isValidHTTPURL(link.trim());
 
   function add() {
@@ -336,8 +339,8 @@ function TasksCard({ state }: { state: AppState }) {
           onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
       )}
       <div className="task-add">
-        <input className="task-input" placeholder="Add another task…" value={draft} maxLength={200}
-          onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
+        <textarea className="task-input" rows={1} placeholder="Add another task…" value={draft} maxLength={200}
+          onChange={(e) => setDraft(oneLine(e.target.value))} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
         <button className={`mini ${showLink ? 'on' : ''}`} title="Attach a link" onClick={() => setShowLink((v) => !v)}><Link2 size={14} /></button>
         <button className="round-add" title="Add task" onClick={add}><Plus size={14} /></button>
       </div>
@@ -373,7 +376,7 @@ function TaskRow({ task, active, dragging, onComplete, onDragStart, onDragEnd, o
         {task.isCompleted && <Check size={10} />}
       </button>
       {editing ? (
-        <input className="task-edit" autoFocus value={text} onChange={(e) => setText(e.target.value)} onBlur={commit}
+        <textarea className="task-edit" rows={1} autoFocus value={text} maxLength={200} onChange={(e) => setText(oneLine(e.target.value))} onBlur={commit}
           onKeyDown={(e) => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') { setText(task.title); setEditing(false); } }} />
       ) : (
         <span className="task-title" onDoubleClick={() => !task.isCompleted && setEditing(true)} title="Double-click to edit">
@@ -381,13 +384,7 @@ function TaskRow({ task, active, dragging, onComplete, onDragStart, onDragEnd, o
           {domain && <button className="task-link" title={task.urlString ?? ''} onClick={() => void act.openTaskLink(task.id)}>{domain}</button>}
         </span>
       )}
-      {!task.isCompleted && !editing && (
-        <span className="task-tools">
-          <button className="mini" title="Focus on this task" onClick={() => void act.startFocus(task.id)}><Play fill="currentColor" size={12} /></button>
-          <button className="mini" title="Delete task" onClick={() => void act.deleteTask(task.id)}><Trash2 size={14} /></button>
-        </span>
-      )}
-      {task.isCompleted && <button className="mini task-tools" title="Delete task" onClick={() => void act.deleteTask(task.id)}><Trash2 size={12} /></button>}
+      {!editing && <button className="mini task-delete" title="Delete task" onClick={() => void act.deleteTask(task.id)}><Trash2 size={14} /></button>}
     </li>
   );
 }

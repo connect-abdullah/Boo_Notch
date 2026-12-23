@@ -334,7 +334,7 @@ function Focus({ s }: { s: AppState }) {
 function Tasks({ s }: { s: AppState }) {
   const done = s.tasks.filter((t) => t.isCompleted).length;
   return (
-    <Group footer="Tasks stay on this PC. Double-click a task to rename it, drag to reorder, or press play to focus on it.">
+    <Group footer="Tasks stay on this PC. Double-click a task to rename it, or drag to reorder.">
       <Toggle s={s} k="showCompletedTasks" label="Keep completed tasks in the list" description="Struck through, in their place." />
       <Row label={`${done} completed task${done === 1 ? '' : 's'}`} last>
         <Button label="Clear completed" variant="secondary" size="sm" isDisabled={!done} onClick={() => void act.clearCompletedTasks()} />
