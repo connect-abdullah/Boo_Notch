@@ -47,6 +47,13 @@ This list describes the Mac app. The Windows app has nearly all of it; [windows/
 - Calendar events are **read-only**. Boo Notch does not create or edit them.
 - **Sync with iPhone and Apple Watch:** Boo Notch has no iPhone or Watch app. Your calendars and Reminders stay in sync with those devices through iCloud, and Boo Notch shows what is in them on your Mac.
 
+### Claude Code in the notch
+- Open the Claude Code tab and click **Connect**. Boo then tells you when a task is done, stops with an error or has a question for you.
+- When Claude needs permission, the notch shows what it wants to run or change, with **Allow**, **Always allow** and **Deny**. Point at **Always allow** to see what it covers. You can still answer in Claude itself; whichever comes first counts.
+- The tab lists your running tasks, one per row, with the same buttons.
+- Works with Claude Code in a terminal, in your editor and in the Claude desktop app. Tasks that are already running show up from their next message on. Scripted runs (`claude -p`) are left alone.
+- Each computer shows its own tasks. Connecting adds a hook to `~/.claude/settings.json` (a copy is kept as `settings.json.boo-backup`); it talks to Boo on the same computer only. **Disconnect** takes it out again, and while Boo is closed Claude Code works as usual.
+
 ### Sync between your Mac and your PC
 - Pair the two once with a code: **Settings → Sync with PC** on the Mac, **Settings → Sync with Mac** in Windows.
 - Kept the same on both: tasks, notes, finished focus sessions, calendar links, and the Claude, Codex and Cursor sign-ins the usage meters read with.
