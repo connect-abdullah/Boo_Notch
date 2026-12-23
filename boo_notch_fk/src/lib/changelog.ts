@@ -4,6 +4,20 @@ export type Release = { version: string; date: string; summary: string; changes:
 // Newest first. Add a release here and the changelog page, and nothing else, picks it up.
 export const RELEASES: Release[] = [
   {
+    version: "1.0.3.1 for Windows",
+    date: "December 2026",
+    summary: "A Windows update: Boo steps aside for full-screen apps, stays above everything else, and tells you when a new version is out.",
+    changes: [
+      ["New", "An Update button in the panel, next to the music icon, whenever a new version is out. One click installs it."],
+      ["Better", "The seven pill colors are swatches in Settings → General, so you can see and pick them at a glance."],
+      ["Better", "Task cards grow with their text, and so does the box you type in. The play button on each task is gone."],
+      ["Fixed", "The pill hides while another app is full screen, such as a movie, a game or a browser in F11, and comes back after."],
+      ["Fixed", "The pill stays above every other window."],
+      ["Fixed", "Hovering a task no longer pushes its text onto another line."],
+      ["Fixed", "Settings pages all have the same width, and the sidebar stays put while the page scrolls."],
+    ],
+  },
+  {
     version: "1.0.3",
     date: "December 2026",
     summary: "Boo Notch comes to Windows. Plus 442 animated pixel companions to choose from, a searchable picker, updates from inside the app, and a notch that only opens for files when you mean it.",

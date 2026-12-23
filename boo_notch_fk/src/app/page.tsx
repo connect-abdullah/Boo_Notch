@@ -32,7 +32,7 @@ export default function Home() {
         <p className="mx-auto mt-6 max-w-xl text-balance text-lg text-muted">A pixel companion in your Mac&apos;s notch, and now at the top of your Windows screen. Run a focus timer, keep your tasks, join meetings in a click and watch your AI usage limits.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <ButtonLink href={SITE.download}><Download className="size-4" aria-hidden />Download for Mac</ButtonLink>
-          <ButtonLink href={SITE.download}><Download className="size-4" aria-hidden />Download for Windows</ButtonLink>
+          <ButtonLink href={SITE.downloadWindows}><Download className="size-4" aria-hidden />Download for Windows</ButtonLink>
           <ButtonLink href="/#features" variant="soft">See how it works</ButtonLink>
         </div>
         <p className="mt-5 text-[13px] text-muted">Free and open source · macOS 14 or later on Apple silicon · Windows 10 or 11</p>
