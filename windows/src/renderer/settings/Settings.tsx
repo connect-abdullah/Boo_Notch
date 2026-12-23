@@ -17,7 +17,7 @@ import { Divider } from '@astryxdesign/core/Divider';
 import { Card } from '@astryxdesign/core/Card';
 import { Icon } from '@astryxdesign/core/Icon';
 import {
-  Bell, CalendarDays, ChartColumn, Coffee, Hand, IdCard, Info, ListChecks, Play, RotateCcw, Settings, Smile, Sparkles, Timer, ToggleRight,
+  Bell, CalendarDays, ChartColumn, Coffee, Hand, IdCard, Info, ListChecks, Play, RefreshCw, RotateCcw, Settings, Smile, Sparkles, Timer, ToggleRight,
 } from 'lucide-react';
 import { themes, defaultThemeSlug } from '../../astryx-themes';
 import type { AppState, FeatureID, FeaturePreset, ICSSlot, Preferences, UsageProviderID } from '../../shared/types';
@@ -36,7 +36,7 @@ import { PROVIDER_NAMES, resetLabel } from '../../core/usage';
  * The Settings window, built on the Astryx `settings-sidebar` template: a persistent section list beside
  * the pane it switches, and rows that edit in place. The same sections as the Mac build's SettingsSection.
  */
-type Section = 'general' | 'features' | 'focus' | 'tasks' | 'reminders' | 'calendar' | 'companion' | 'buddyPass' | 'providers' | 'keepAwake' | 'privacy' | 'whatsNew' | 'about';
+type Section = 'general' | 'features' | 'focus' | 'tasks' | 'reminders' | 'calendar' | 'companion' | 'buddyPass' | 'providers' | 'sync' | 'keepAwake' | 'privacy' | 'whatsNew' | 'about';
 
 const SECTIONS: { id: Section; title: string; icon: typeof Settings }[] = [
   { id: 'general', title: 'General', icon: Settings },
@@ -48,6 +48,7 @@ const SECTIONS: { id: Section; title: string; icon: typeof Settings }[] = [
   { id: 'companion', title: 'Companion', icon: Smile },
   { id: 'buddyPass', title: 'Buddy Pass', icon: IdCard },
   { id: 'providers', title: 'Provider Accounts', icon: ChartColumn },
+  { id: 'sync', title: 'Sync with Mac', icon: RefreshCw },
   { id: 'keepAwake', title: 'Keep Awake', icon: Coffee },
   { id: 'privacy', title: 'Privacy', icon: Hand },
   { id: 'whatsNew', title: "What's New", icon: Sparkles },
@@ -110,6 +111,7 @@ function App() {
             {section === 'companion' && <CompanionPage s={state} />}
             {section === 'buddyPass' && <BuddyPassPage s={state} />}
             {section === 'providers' && <Providers s={state} />}
+            {section === 'sync' && <Sync s={state} />}
             {section === 'keepAwake' && <KeepAwake s={state} />}
             {section === 'privacy' && <Privacy s={state} />}
             {section === 'whatsNew' && <WhatsNew s={state} />}
@@ -334,7 +336,7 @@ function Focus({ s }: { s: AppState }) {
 function Tasks({ s }: { s: AppState }) {
   const done = s.tasks.filter((t) => t.isCompleted).length;
   return (
-    <Group footer="Tasks stay on this PC. Double-click a task to rename it, or drag to reorder.">
+    <Group footer="Double-click a task to rename it, or drag to reorder.">
       <Toggle s={s} k="showCompletedTasks" label="Keep completed tasks in the list" description="Struck through, in their place." />
       <Row label={`${done} completed task${done === 1 ? '' : 's'}`} last>
         <Button label="Clear completed" variant="secondary" size="sm" isDisabled={!done} onClick={() => void act.clearCompletedTasks()} />
@@ -536,6 +538,58 @@ function BuddyPassPage({ s }: { s: AppState }) {
   return <VStack ref={ref}><BuddyPass state={s} width={width} /></VStack>;
 }
 
+const ago = (at: number, now: number) => {
+  const min = Math.floor((now - at) / 60_000);
+  return min < 1 ? 'just now' : min < 60 ? `${min} min ago` : new Date(at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+};
+
+/** Pairs this PC with BOO on a Mac, on the same network. The Mac shows the code. */
+function Sync({ s }: { s: AppState }) {
+  const y = s.sync;
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const last = y.lastSync ? `Last synced ${ago(y.lastSync, Date.now())}` : 'Not synced yet';
+  return (
+    <>
+      <Text type="body" color="secondary" display="block">
+        Keep BOO the same on this PC and your Mac. The two talk directly over your own Wi-Fi, encrypted, with no account and no server.
+      </Text>
+      <Group title="Your Mac" footer="Both computers need to be awake, on the same network, with BOO open. Apart, each keeps working and they catch up the next time they meet. Office, university and guest Wi-Fi often block computers from reaching each other.">
+        {y.state === 'off' ? (
+          <>
+            <Row label="Code from your Mac" description="On the Mac: BOO → Settings → Sync with PC → Pair a PC.">
+              <HStack gap={2}>
+                <TextInput size="sm" label="Code from your Mac" isLabelHidden width={210} placeholder="XXXX-XXXX-XXXX-XXXX" value={code} onChange={(v: string) => { setCode(v); setMsg(null); }} />
+                <Button label={busy ? 'Connecting…' : 'Connect'} variant="primary" size="sm" isDisabled={!code.trim() || busy} onClick={async () => {
+                  setBusy(true); setMsg(null);
+                  const r = await act.pairMac(code);
+                  setBusy(false);
+                  if (r.ok) setCode(''); else setMsg(r.error ?? 'Couldn’t connect to the Mac.');
+                }} />
+              </HStack>
+            </Row>
+            {(msg ?? y.error) && <Row label={(msg ?? y.error)!} last />}
+          </>
+        ) : (
+          <Row label={y.macName ?? 'Your Mac'} description={y.state === 'connected' ? `Connected · ${last}` : `${y.error ?? 'Looking for it on this network…'} · ${last}`} last>
+            <HStack gap={2}>
+              <Button label="Sync now" variant="secondary" size="sm" onClick={() => void act.syncNow()} />
+              <Button label="Remove" variant="secondary" size="sm" onClick={() => void act.removeMac()} />
+            </HStack>
+          </Row>
+        )}
+      </Group>
+      <Group title="What syncs" footer="Your companion, pill settings and shortcut stay separate on each computer.">
+        <Row label="Tasks, notes and finished focus sessions" />
+        <Row label="Calendar links" />
+        <Row label="Claude Code, Codex and Cursor sign-ins" description="Only for the usage meters. Nothing on this PC gets signed in to them." />
+        <Row label="Apple Reminders" description="They show here. Ones you tick or add are saved on the Mac." last />
+      </Group>
+    </>
+  );
+}
+
 function KeepAwake({ s }: { s: AppState }) {
   const k = s.keepAwake;
   return (
@@ -558,7 +612,7 @@ function Privacy({ s }: { s: AppState }) {
   const [msg, setMsg] = useState<string | null>(null);
   return (
     <>
-      <Group title="Your data" footer="Tasks, notes, reminders, focus history, Buddy Pass data and cached calendar details stay on this PC in %APPDATA%\BOO. Calendar links and sign-ins are encrypted with Windows DPAPI. BOO sends none of it anywhere.">
+      <Group title="Your data" footer="Tasks, notes, reminders, focus history, Buddy Pass data and cached calendar details stay on this PC in %APPDATA%\BOO. Calendar links and sign-ins are encrypted with Windows DPAPI. BOO sends none of it anywhere, except to your own Mac if you pair one under Sync with Mac.">
         <Row label="Export your data as JSON">
           <Button label="Export…" variant="secondary" size="sm" onClick={async () => { const p = await act.exportData(); setMsg(p ? `Exported to ${p}` : null); }} />
         </Row>
@@ -576,11 +630,9 @@ function Privacy({ s }: { s: AppState }) {
 
 /** The current version only, like the Mac's WhatsNewView; older ones are in the changelog on the website. */
 const WHATS_NEW = [
-  'BOO hides while another app is full screen, and comes back after.',
-  'The pill stays above every other window.',
-  'An Update button appears in the panel when a new version is out.',
-  'Pick the pill’s color from swatches in Settings → General.',
-  'Task cards grow to fit their text.',
+  'Sync with BOO on your Mac over your own Wi-Fi, in Settings → Sync with Mac.',
+  'Tasks, notes, focus history, calendar links and provider sign-ins stay the same on both.',
+  'Apple Reminders from your Mac show here. Tick one, or add one, and it’s saved on the Mac too.',
 ];
 
 function WhatsNew({ s }: { s: AppState }) {
