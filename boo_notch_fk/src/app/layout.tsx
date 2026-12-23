@@ -11,8 +11,8 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: "Boo Notch: a free, open source focus companion for Mac and Windows", template: "%s · Boo Notch" },
-  description: "A pixel companion in your Mac's notch or at the top of your Windows screen. Focus timer, tasks, daily notepad, meetings and AI usage meters. Free and open source.",
-  openGraph: { title: "Boo Notch", description: "Focus, tasks and meetings that live in your notch. Free and open source, for Mac and Windows.", type: "website" },
+  description: "Your day, in the notch. Focus, tasks, meetings and Claude Code, one glance away. Free and open source, for Mac and Windows.",
+  openGraph: { title: "Boo Notch: your day, in the notch", description: "Focus, tasks, meetings and Claude Code, one glance away. Free and open source, for Mac and Windows.", type: "website" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

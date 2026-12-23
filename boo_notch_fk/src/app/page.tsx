@@ -29,8 +29,8 @@ export default function Home() {
   return (
     <>
       <section className="mx-auto max-w-6xl px-5 pb-20 pt-16 text-center md:pt-24">
-        <Heading as="h1" line1="Focus, tasks and meetings" line2="that live in your notch." className="text-5xl leading-[1.05] md:text-7xl" />
-        <p className="mx-auto mt-6 max-w-xl text-balance text-lg text-muted">A pixel companion in your Mac&apos;s notch, and now at the top of your Windows screen. Run a focus timer, keep your tasks, join meetings in a click and watch your AI usage limits.</p>
+        <Heading as="h1" line1="Your day," line2="in the notch." className="text-5xl leading-[1.05] md:text-7xl" />
+        <p className="mx-auto mt-6 max-w-xl text-balance text-lg text-muted">Focus, tasks, meetings and Claude Code, one glance away. For Mac and Windows.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <ButtonLink href={SITE.download}><Download className="size-4" aria-hidden />Download for Mac</ButtonLink>
           <ButtonLink href={SITE.downloadWindows}><Download className="size-4" aria-hidden />Download for Windows</ButtonLink>
