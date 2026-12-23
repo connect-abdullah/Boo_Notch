@@ -4,7 +4,7 @@
 
 Boo Notch puts a small pixel companion in your Mac's notch, or in a pill at the top of your Windows screen. From there you can run a focus timer, keep a task list and daily notepad, see your next meeting and join it in one click, and check your AI usage limits for Claude, Codex and Cursor.
 
-https://github.com/user-attachments/assets/e820b209-2489-440a-98d2-564a35325eba
+[![Watch the Boo Notch demo video](boo_notch_fk/public/images/hero-poster.jpg)](https://boonotch.thatshipyard.com/videos/hero.mp4)
 
 Boo Notch is open source.
 
@@ -67,7 +67,7 @@ Meters are off by default. Turn on the providers you use under **Settings → Pr
 
 - **Claude**: shows your 5-hour and weekly usage limits. Turning it on adds a small status-line script to `~/.claude/settings.json` (a backup is kept). Requires a Claude Pro or Max plan.
 - **Codex**: shows your usage limits from the session logs Codex already writes to `~/.codex/sessions`.
-- **Cursor**: connects through the Cursor CLI. Cursor does not share personal usage with other apps, so Boo Notch links you to your Cursor dashboard instead of showing a number.
+- **Cursor**: shows your plan usage, read with the sign-in of the Cursor app on your computer. On a Mac, macOS asks once to let Boo read it. With only the Cursor CLI signed in, no number can be shown.
 
 Boo Notch never invents a percentage. If a provider does not report a value, the meter says so.
 
