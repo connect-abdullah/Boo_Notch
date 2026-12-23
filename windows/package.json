@@ -1,7 +1,7 @@
 {
   "name": "boo-notch-windows",
   "productName": "BOO",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Boo Notch for Windows: a focus companion that lives at the top of your screen.",
   "license": "MIT",
   "author": "Boo Notch contributors",
@@ -36,7 +36,7 @@
   },
   "build": {
     "appId": "app.boo.companion",
-    "buildVersion": "1.0.3.1",
+    "buildVersion": "1.0.4",
     "productName": "BOO",
     "directories": {
       "output": "release",
