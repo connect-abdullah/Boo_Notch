@@ -86,6 +86,28 @@ input, textarea { font: inherit; color: inherit; }
 /* the signature line: progress along the pill's bottom edge while a timer runs */
 .pill-progress { position: absolute; left: 16px; right: 16px; bottom: 0; height: 2px; border-radius: 1px; background: var(--success); transform-origin: left; transition: transform 500ms linear; }
 
+/* an alert from Claude Code, in the pill's place */
+.alert {
+  width: 360px; flex: none; align-self: flex-start; display: flex; flex-direction: column; gap: 8px; padding: 12px;
+  border-radius: 0 0 var(--panel-r) var(--panel-r); background-color: var(--pill); background-image: var(--grain);
+  animation: drop var(--enter) var(--ease);
+}
+@keyframes drop { from { clip-path: inset(0 25% 100% round 0 0 var(--panel-r) var(--panel-r)); } to { clip-path: inset(0 0 0 round 0 0 var(--panel-r) var(--panel-r)); } }
+.alert-head { display: flex; align-items: center; gap: 12px; }
+.alert-text { flex: 1; min-width: 0; text-align: left; display: flex; flex-direction: column; }
+.alert-text b { font-size: var(--t-title); }
+.alert-text span { font-size: var(--t-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alert .alert-x { color: var(--secondary); align-self: flex-start; }
+.alert-note { margin: 0; font-size: var(--t-small); color: var(--primary); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.perm { display: flex; align-items: flex-start; gap: 12px; }
+.perm.compact { flex-direction: column; align-items: stretch; gap: 8px; }
+.perm-what { flex: 1; min-width: 0; max-height: 72px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.25) transparent; padding: 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.07); font: var(--t-small)/1.4 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.perm-btns { display: flex; gap: 8px; flex: none; }
+.perm-btn { height: 28px; padding: 0 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.12); color: var(--primary); font-size: var(--t-small); font-weight: 500; transition: background-color var(--fast) var(--ease); }
+.perm-btn:hover { background: rgba(255, 255, 255, 0.2); }
+.perm-btn.allow { background: var(--accent); color: var(--ink); }
+.perm-btn.allow:hover { background: #c8c0f0; }
+
 /* ---------- expanded panel ---------- */
 /* The shape grows out of the pill first and the content fades in; closing runs back as one motion (CLOSE_MS in Notch.tsx). */
 .panel-host {
@@ -259,6 +281,28 @@ textarea.task-input { height: auto; max-height: 80px; padding: 8px; }
 .file-name { max-width: 100%; font-size: var(--t-meta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .file-x { position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: rgba(0, 0, 0, 0.6); opacity: 0; transition: opacity var(--fast) var(--ease); }
 .file:hover .file-x, .file-x:focus-visible { opacity: 1; }
+
+/* claude code: one row per session */
+.claude { height: 100%; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--card-r); background: rgba(0, 0, 0, 0.3); }
+.claude.empty { align-items: center; justify-content: center; text-align: center; }
+.claude.empty > span { max-width: 440px; }
+.claude-error { color: var(--warning); }
+.claude-none { flex: 1; display: grid; place-items: center; }
+.claude-list { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 4px; }
+.claude-row { flex: none; padding: 8px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); display: flex; flex-direction: column; gap: 8px; }
+.claude-line { display: flex; align-items: center; gap: 8px; height: 20px; }
+.claude-title { flex: 0 1 auto; min-width: 0; font-size: var(--t-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.claude-folder { flex: none; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.claude-status { flex: none; margin-left: auto; color: var(--secondary); }
+.claude-state { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.claude-row.waiting .claude-state { background: var(--warning); }
+.claude-row.waiting .claude-status { color: var(--warning); }
+.claude-row.done .claude-state { background: var(--success); }
+.claude-row.failed .claude-state { background: var(--danger); }
+.claude-x { color: var(--secondary); }
+.claude-note { margin: 0 0 0 16px; font-size: var(--t-small); color: var(--secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icon-btn { position: relative; }
+.icon-dot { position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--warning); }
 
 /* insights */
 .insights { display: flex; gap: 8px; height: 100%; }

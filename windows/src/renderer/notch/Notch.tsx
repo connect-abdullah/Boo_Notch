@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { AppState, CalendarEvent, TaskItem } from '../../shared/types';
+import type { AppState, CalendarEvent, ClaudeAlert, ClaudeRequest, ClaudeTask, TaskItem } from '../../shared/types';
 import { act, useAppState, useNow } from '../api';
 import { playSound } from '../sound';
 import { CompanionFace } from '../components/Companion';
 import { BuddyPass } from '../components/BuddyCard';
 import {
   CalendarDays, ChartColumn, Check, ChevronLeft, ChevronRight, Clock, Coffee, Flame, IdCard, Inbox, Link2, Music, Pause, Play, Plus, RotateCcw,
-  Settings, Share2, SkipBack, SkipForward, Sun, Trash2, Volume2, VolumeX, X,
+  Settings, Share2, SkipBack, SkipForward, SquareTerminal, Sun, Trash2, Volume2, VolumeX, X,
 } from 'lucide-react';
 import { formatClock, timerIsVisible } from '../../core/focus';
 import { buddyNumberLabel } from '../../core/companion';
@@ -59,7 +59,8 @@ function App() {
   };
   return (
     <div className="stage" style={pill} onDragEnter={openFiles}>
-      {mounted ? <Expanded state={state} view={shownTab(p, view)} setView={setView} art={art} closing={closing} /> : <Collapsed state={state} art={art} />}
+      {mounted ? <Expanded state={state} view={shownTab(p, view)} setView={setView} art={art} closing={closing} /> : state.claude.alert ? <Alert key={state.claude.alert.request?.id ?? state.claude.alert.at} state={state} a={state.claude.alert} openTab={() => { setView('claude'); void act.expand(); }} />
+        : <Collapsed state={state} art={art} />}
     </div>
   );
 }
@@ -90,6 +91,57 @@ const pillShowsMusic = (s: AppState) => !s.collapsedMeeting && showsMusic(s);
 
 // ---------------- collapsed pill ----------------
 
+/** Reports the size of what hangs at the top, so the window is never larger than what it shows. */
+function useReportSize(ref: React.RefObject<HTMLDivElement | null>, height?: number) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const report = () => window.boo.reportCollapsedSize(el.offsetWidth, height ?? el.offsetHeight + 2);
+    report();
+    const ro = new ResizeObserver(report);
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
+}
+
+const ALERT_TITLE = { permission: 'Claude needs your permission', question: 'Claude needs you', done: 'Claude is done', failed: 'Claude stopped with an error' };
+
+/** What Claude Code wants the user to know, in the pill's place: a finished task for a few seconds, a permission until it is answered. */
+function Alert({ state, a, openTab }: { state: AppState; a: ClaudeAlert; openTab: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useReportSize(ref);
+  const c = state.companion;
+  return (
+    <div className="pill-host">
+      <div className="alert" ref={ref} role="alert">
+        <div className="alert-head">
+          <CompanionFace blinks={false} lookID={c.appearanceID} size={28} outfit={c.outfit} mood={c.mood} />
+          <button className="alert-text" title="Show in BOO" onClick={openTab}>
+            <b>{ALERT_TITLE[a.kind]}</b>
+            <span className="dim">{a.folder && a.folder !== a.title ? `${a.folder} · ` : ''}{a.title}</span>
+          </button>
+          <button className="mini alert-x" aria-label="Dismiss" title="Dismiss" onClick={() => void act.dismissClaudeAlert()}><X size={12} /></button>
+        </div>
+        {a.request ? <Permission r={a.request} compact /> : a.note && <p className="alert-note">{a.note}</p>}
+      </div>
+    </div>
+  );
+}
+
+/** What Claude wants to do, and the answers. Shared by the alert and the Claude tab. */
+function Permission({ r, compact }: { r: ClaudeRequest; compact?: boolean }) {
+  return (
+    <div className={`perm ${compact ? 'compact' : ''}`}>
+      <div className="perm-what" tabIndex={0} aria-label="What Claude wants to do"><span className="dim">{r.verb}</span> {r.detail}</div>
+      <div className="perm-btns">
+        <button className="perm-btn allow" onClick={() => void act.answerClaude(r.id, 'allow')}>Allow</button>
+        {r.always && <button className="perm-btn" title={`From now on, allow ${r.always}`} onClick={() => void act.answerClaude(r.id, 'always')}>Always allow</button>}
+        <button className="perm-btn" onClick={() => void act.answerClaude(r.id, 'deny')}>Deny</button>
+      </div>
+    </div>
+  );
+}
+
 function Collapsed({ state, art }: { state: AppState; art: string | null }) {
   const ref = useRef<HTMLDivElement>(null);
   const now = useNow(10_000);
@@ -100,16 +152,7 @@ function Collapsed({ state, art }: { state: AppState; art: string | null }) {
   const music = pillShowsMusic(state);
   const timerColor = state.timer.state.kind === 'runningFocus' ? 'var(--success)' : state.timer.state.kind === 'idle' ? 'var(--accent)' : 'var(--warning)';
 
-  // Report the pill's width so the window is never wider than what it shows.
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const report = () => window.boo.reportCollapsedWidth(el.getBoundingClientRect().width);
-    report();
-    const ro = new ResizeObserver(report);
-    ro.observe(el);
-    return () => ro.disconnect();
-  });
+  useReportSize(ref, 34);
 
   return (
     <div className="pill-host">
@@ -212,6 +255,11 @@ function Expanded({ state, view, setView, art, closing }: { state: AppState; vie
           {state.preferences.musicEnabled && (
             <HeaderButton title="Music" active={view === 'music' || (state.music.active && state.music.playing)} onClick={() => toggle('music')}><Music /></HeaderButton>
           )}
+          {isOn(p, 'claude') && (
+            <HeaderButton title="Claude Code" active={view === 'claude'} onClick={() => toggle('claude')}>
+              <SquareTerminal />{state.claude.tasks.some((t) => t.state === 'waiting') && <i className="icon-dot" />}
+            </HeaderButton>
+          )}
           {isOn(p, 'keepAwake') && <HeaderButton title="Keep Awake" active={view === 'keepAwake' || state.keepAwake.isActive} onClick={() => toggle('keepAwake')}>
             <Coffee fill={state.keepAwake.isActive ? 'currentColor' : 'none'} />
           </HeaderButton>}
@@ -223,7 +271,7 @@ function Expanded({ state, view, setView, art, closing }: { state: AppState; vie
           <HeaderButton title="Collapse (Esc)" onClick={() => void act.collapse()}><X /></HeaderButton>
         </header>
         <main className="panel-body">
-          {view === 'music' ? <MusicCard state={state} art={art} /> : view === 'insights' ? <Insights state={state} /> : view === 'keepAwake' ? <KeepAwakeCard state={state} /> : view === 'files' ? <FilesView state={state} /> : (
+          {view === 'music' ? <MusicCard state={state} art={art} /> : view === 'insights' ? <Insights state={state} /> : view === 'keepAwake' ? <KeepAwakeCard state={state} /> : view === 'files' ? <FilesView state={state} /> : view === 'claude' ? <ClaudeTab state={state} /> : (
             <div className="grid" style={{ '--columns': columns } as CSSProperties}>
               {cards.tasks && <TasksCard state={state} />}
               {(cards.focus || cards.reminders) && (
@@ -779,6 +827,65 @@ function DropZone({ className, onFiles, children }: { className: string; onFiles
         if (paths.length) onFiles(paths);
       }}>
       {children}
+    </section>
+  );
+}
+
+// ---------------- claude code ----------------
+
+const since = (from: number, now: number) => {
+  const m = Math.floor(Math.max(0, now - from) / 60_000);
+  return m < 1 ? 'just now' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+};
+
+function claudeStatus(t: ClaudeTask, now: number): string {
+  const s = since(t.since, now);
+  switch (t.state) {
+    case 'waiting': return 'Needs you';
+    case 'running': return s === 'just now' ? 'Working' : `Working · ${s}`;
+    case 'done': return s === 'just now' ? 'Done' : `Done ${s} ago`;
+    case 'failed': return 'Stopped';
+  }
+}
+
+/** Running Claude Code sessions, one per row, and the permissions they wait for. */
+function ClaudeTab({ state }: { state: AppState }) {
+  const now = useNow(10_000);
+  const { connected, error, tasks } = state.claude;
+  if (!connected) {
+    return (
+      <section className="claude empty">
+        <SquareTerminal size={24} />
+        <b>See Claude Code from here</b>
+        <span className="small dim">BOO tells you when a task is done, and lets you answer when Claude needs permission. It adds a small hook to Claude Code’s own settings file on this PC. Nothing leaves this PC.</span>
+        {error && <span className="small claude-error">{error}</span>}
+        <button className="perm-btn allow" onClick={() => void act.connectClaude()}>Connect</button>
+      </section>
+    );
+  }
+  return (
+    <section className="claude">
+      <div className="files-head">
+        <span className="small dim">{tasks.length === 0 ? 'Connected to Claude Code' : 'Claude Code tasks'}</span>
+        <button className="link-btn" title="Takes BOO’s hook out of Claude Code’s settings" onClick={() => void act.disconnectClaude()}>Disconnect</button>
+      </div>
+      {tasks.length === 0 ? <div className="claude-none small dim">Nothing running. Tasks show here from their next message on.</div> : (
+        <ul className="claude-list">
+          {tasks.map((t) => (
+            <li key={t.id} className={`claude-row ${t.state}`}>
+              <div className="claude-line">
+                <i className="claude-state" />
+                <span className="claude-title" title={t.title}>{t.title}</span>
+                {t.folder && t.folder !== t.title && <span className="mono tiny dim claude-folder">{t.folder}</span>}
+                <span className="small claude-status">{claudeStatus(t, now)}</span>
+                <button className="mini claude-x" aria-label={`Remove ${t.title} from the list`} title="Remove from the list" onClick={() => void act.removeClaudeTask(t.id)}><X size={12} /></button>
+              </div>
+              {t.requests.map((r) => <Permission key={r.id} r={r} />)}
+              {t.note && <p className="claude-note" title={t.note}>{t.note}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

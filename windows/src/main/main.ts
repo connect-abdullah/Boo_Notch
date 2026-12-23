@@ -4,7 +4,7 @@ import {
 import fs from 'node:fs';
 import path from 'node:path';
 import type {
-  ActionName, Actions, AppState, CalendarEvent, CompanionMood, DailyNote, FeatureID, MeetingUIState, Preferences, ReminderItem, SoundName, TaskItem,
+  ActionName, Actions, AppState, CalendarEvent, ClaudeAlert, CompanionMood, DailyNote, FeatureID, MeetingUIState, Preferences, ReminderItem, SoundName, TaskItem,
 } from '../shared/types';
 import { DataStore, SecretStore } from './persistence';
 import { CalendarService } from './calendar';
@@ -15,6 +15,7 @@ import { UpdateService } from './update';
 import { KeepAwake } from './keepAwake';
 import { NotchWindow } from './notchWindow';
 import { SyncService } from './sync';
+import { ClaudeService } from './claude';
 import { BUILT_IN_CLIENT_ID, MicrosoftService } from './microsoft';
 import * as Rm from '../core/reminders';
 import { FocusEngine } from '../core/focus';
@@ -52,6 +53,7 @@ class BooApp {
   private keepAwake!: KeepAwake;
   private microsoft!: MicrosoftService;
   private sync!: SyncService;
+  private claude = new ClaudeService(app.getPath('userData'), () => this.broadcast(), (a) => this.claudeAlert(a));
   private meeting: MeetingUIState = { kind: 'none' };
   private joinedKey: string | null = null;
   private notifiedMeetings = new Set<string>();
@@ -144,6 +146,7 @@ class BooApp {
     // Development only: register a feed from the environment (exercises download, parse and DPAPI storage).
     if (!app.isPackaged && process.env.BOO_DEV_ICS && !this.calendar.feedURL('other')) void this.calendar.setFeed('other', process.env.BOO_DEV_ICS);
     else if (this.on('calendar')) void this.calendar.refresh();
+    if (this.on('claude')) void this.claude.start();
     this.sync.start(); // before the meters: they may use a sign-in the Mac shared
     this.usage.start();
     this.updates.watch();
@@ -157,6 +160,7 @@ class BooApp {
         this.quitting = true;
         this.engine.persist();
         this.sync.stop();
+        this.claude.stop();
         this.store.flush();
         globalShortcut.unregisterAll();
         // The lid setting must be put back before the process ends.
@@ -264,6 +268,7 @@ class BooApp {
       files: this.files.files,
       update: this.updates.state,
       sync: this.sync.view,
+      claude: this.claude.view,
       preferences: this.prefs(),
       expanded: this.notch?.expanded ?? false,
     };
@@ -293,6 +298,14 @@ class BooApp {
     const n = new Notification({ title, body, silent: true, icon: this.iconPath('icon.png') });
     if (onClick) n.on('click', onClick);
     n.show();
+  }
+
+  /** The pill shows the alert itself; a Windows notification stands in while the pill is hidden. */
+  private claudeAlert(a: ClaudeAlert) {
+    this.playSound(this.prefs().timerDoneSound);
+    if (this.notch.win.isVisible()) return;
+    const title = { permission: 'Claude needs your permission', question: 'Claude needs you', done: 'Claude is done', failed: 'Claude stopped with an error' }[a.kind];
+    this.notify(title, a.title, () => this.notch.expand(true));
   }
 
   // ---------- meetings ----------
@@ -508,7 +521,7 @@ class BooApp {
     ipcMain.on('boo:pill-menu', () => this.pillMenu());
     ipcMain.on('boo:hover-block', (_e, on: boolean) => this.notch.setHoverBlocked(!!on));
     ipcMain.handle('boo:get-art', () => this.music.art);
-    ipcMain.on('boo:collapsed-width', (_e, w: number) => { if (typeof w === 'number') this.notch.setCollapsedWidth(w); });
+    ipcMain.on('boo:collapsed-size', (_e, w: number, h: number) => { if (typeof w === 'number' && typeof h === 'number') this.notch.setCollapsedSize(w, h); });
     // Links clicked inside the app open in the default browser, never in an Electron window.
     app.on('web-contents-created', (_e, wc) => {
       wc.setWindowOpenHandler(({ url }) => {
@@ -589,6 +602,11 @@ class BooApp {
       pairMac: (code) => this.sync.pair(String(code)),
       removeMac: () => void this.sync.unpair(),
       syncNow: () => this.sync.retryNow(),
+      connectClaude: () => void this.claude.connect(),
+      disconnectClaude: () => this.claude.disconnect(),
+      answerClaude: (id, answer) => this.claude.answer(String(id), answer),
+      dismissClaudeAlert: () => this.claude.dismiss(),
+      removeClaudeTask: (id) => this.claude.remove(String(id)),
       checkForUpdates: () => void this.updates.check(),
       installUpdate: async () => {
         await this.updates.install();
@@ -664,6 +682,7 @@ class BooApp {
           detail: 'Tasks, notes, focus history, your companion, Buddy Pass stats and saved calendar links are removed from this PC, and sync with your Mac is turned off. What is on the Mac stays there. This cannot be undone.',
         });
         if (r.response !== 0) return false;
+        this.claude.disconnect();
         await this.sync.unpair(); // first, so the deletion doesn't reach the Mac
         this.engine.reset();
         this.calendar.clear();
@@ -691,6 +710,7 @@ class BooApp {
     if (!this.on('focus')) this.engine.reset();
     if (!this.on('keepAwake') && this.keepAwake.isActive) this.keepAwake.stop();
     if (!this.on('files')) this.files.clear();
+    if (!this.on('claude') && this.claude.view.connected) this.claude.disconnect();
     if (this.on('calendar')) void this.calendar.refresh(true);
     this.refreshMicrosoft();
     void this.usage.refreshAll();

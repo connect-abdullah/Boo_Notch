@@ -1,0 +1,603 @@
+{
+ "sessions": [
+  {
+   "name": "a task runs and finishes",
+   "steps": [
+    {
+     "hook": {
+      "hook_event_name": "UserPromptSubmit",
+      "prompt": "Fix the cart\nand the footer"
+     },
+     "row": {
+      "state": "running",
+      "title": "Fix the cart",
+      "note": "",
+      "requests": [],
+      "since": 0
+     }
+    },
+    {
+     "hook": {
+      "hook_event_name": "PostToolUse",
+      "tool_name": "Bash",
+      "tool_input": {
+       "command": "ls"
+      }
+     },
+     "row": {
+      "state": "running",
+      "title": "Fix the cart",
+      "note": "",
+      "requests": [],
+      "since": 0
+     }
+    },
+    {
+     "hook": {
+      "hook_event_name": "Stop",
+      "last_assistant_message": "Done: it works.",
+      "background_tasks": [
+       {
+        "type": "shell",
+        "status": "running"
+       }
+      ]
+     },
+     "alert": "done",
+     "row": {
+      "state": "done",
+      "title": "Fix the cart",
+      "note": "Done: it works.",
+      "requests": [],
+      "since": 2000
+     }
+    },
+    {
+     "hook": {
+      "hook_event_name": "UserPromptSubmit",
+      "prompt": "Now the footer"
+     },
+     "row": {
+      "state": "running",
+      "title": "Now the footer",
+      "note": "",
+      "requests": [],
+      "since": 3000
+     }
+    },
+    {
+     "hook": {
+      "hook_event_name": "SessionEnd"
+     },
+     "row": null
+    }
+   ]
+  },
+  {
+   "name": "two permissions, one answered in BOO and one in Claude",
+   "steps": [
+    {
+     "hook": {
+      "hook_event_name": "UserPromptSubmit",
+      "prompt": "Fix the cart\nand the footer"
+     },
+     "row": {
+      "state": "running",
+      "title": "Fix the cart",
+      "note": "",
+      "requests": [],
+      "since": 0
+     }
+    },
+    {
+     "hook": {
+      "hook_event_name": "PermissionRequest",
+      "tool_name": "Bash",
+      "tool_input": {
+       "command": "npm test"
+      }
+     },
+     "hold": true,
+     "row": {
+      "state": "waiting",
+      "title": "Fix the cart",
+      "note": "",
+      "requests": [
+       "npm test"
+      ],
+      "since": 0
+     }
+    },
+    {
+     "hook": {
+      "hook_event_name": "PermissionRequest",
+      "tool_name": "Bash",
+      "tool_input": {
+       "command": "npm run lint"
+      }
+     },
+     "hold": true,
+     "row": {
+      "state": "waiting",
+      "title": "Fix the cart",
+      "note": "",
+      "requests": [
+       "npm test",
+       "npm run lint"
+      ],
+      "since": 0
+     }
+    },
+    {
+     "hook": {
+      "hook_event_name": "PostToolUse",
+      "tool_name": "Bash",
+      "tool_input": {
+       "command": "ls"
+      }
+     },
+     "row": {
+      "state": "waiting",
+      "title": "Fix the cart",
+      "note": "",
+      "requests": [
+       "npm test",
+       "npm run lint"
+      ],
+      "since": 0
+     }
+    },
+    {
+     "answer": "r1",
+     "row": {
+      "state": "waiting",
+      "title": "Fix the cart",
+      "note": "",
+      "requests": [
+       "npm run lint"
+      ],
+      "since": 0
+     }
+    },
+    {
+     "hook": {
+      "hook_event_name": "PostToolUse",
+      "tool_name": "Bash",
+      "tool_input": {
+       "command": "npm run lint"
+      }
+     },
+     "row": {
+      "state": "running",
+      "title": "Fix the cart",
+      "note": "",
+      "requests": [],
+      "since": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "agents still working: not done yet, and their report keeps the title",
+   "steps": [
+    {
+     "hook": {
+      "hook_event_name": "UserPromptSubmit",
+      "prompt": "Fix the cart\nand the footer"
+     },
+     "row": {
+      "state": "running",
+      "title": "Fix the cart",
+      "note": "",
+      "requests": [],
+      "since": 0
+     }
+    },
+    {
+     "hook": {
+      "hook_event_name": "Stop",
+      "last_assistant_message": "Waiting",
+      "background_tasks": [
+       {
+        "type": "subagent",
+        "status": "running"
+       }
+      ]
+     },
+     "row": {
+      "state": "running",
+      "title": "Fix the cart",
+      "note": "",
+      "requests": [],
+      "since": 0
+     }
+    },
+    {
+     "hook": {
+      "hook_event_name": "UserPromptSubmit",
+      "prompt": "<task-notification>agent 1 finished</task-notification>"
+     },
+     "row": {
+      "state": "running",
+      "title": "Fix the cart",
+      "note": "",
+      "requests": [],
+      "since": 0
+     }
+    },
+    {
+     "hook": {
+      "hook_event_name": "Stop",
+      "last_assistant_message": "All done",
+      "background_tasks": []
+     },
+     "alert": "done",
+     "row": {
+      "state": "done",
+      "title": "Fix the cart",
+      "note": "All done",
+      "requests": [],
+      "since": 3000
+     }
+    }
+   ]
+  },
+  {
+   "name": "a permission after the task was done",
+   "steps": [
+    {
+     "hook": {
+      "hook_event_name": "Stop",
+      "last_assistant_message": "Done"
+     },
+     "alert": "done",
+     "row": {
+      "state": "done",
+      "title": "shop",
+      "note": "Done",
+      "requests": [],
+      "since": 0
+     }
+    },
+    {
+     "hook": {
+      "hook_event_name": "PermissionRequest",
+      "tool_name": "Bash",
+      "tool_input": {
+       "command": "npm test"
+      }
+     },
+     "hold": true,
+     "row": {
+      "state": "waiting",
+      "title": "shop",
+      "note": "",
+      "requests": [
+       "npm test"
+      ],
+      "since": 0
+     }
+    },
+    {
+     "answer": "r1",
+     "row": {
+      "state": "running",
+      "title": "shop",
+      "note": "",
+      "requests": [],
+      "since": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "questions and plans are answered in Claude",
+   "steps": [
+    {
+     "hook": {
+      "hook_event_name": "UserPromptSubmit",
+      "prompt": "Fix the cart\nand the footer"
+     },
+     "row": {
+      "state": "running",
+      "title": "Fix the cart",
+      "note": "",
+      "requests": [],
+      "since": 0
+     }
+    },
+    {
+     "hook": {
+      "hook_event_name": "PermissionRequest",
+      "tool_name": "AskUserQuestion",
+      "tool_input": {
+       "questions": []
+      }
+     },
+     "alert": "question",
+     "row": {
+      "state": "waiting",
+      "title": "Fix the cart",
+      "note": "Claude has a question for you",
+      "requests": [],
+      "since": 0
+     }
+    },
+    {
+     "hook": {
+      "hook_event_name": "PostToolUse",
+      "tool_name": "AskUserQuestion",
+      "tool_input": {
+       "questions": [],
+       "answers": {}
+      }
+     },
+     "row": {
+      "state": "running",
+      "title": "Fix the cart",
+      "note": "",
+      "requests": [],
+      "since": 0
+     }
+    },
+    {
+     "hook": {
+      "hook_event_name": "PermissionRequest",
+      "tool_name": "ExitPlanMode",
+      "tool_input": {
+       "plan": "x"
+      }
+     },
+     "alert": "question",
+     "row": {
+      "state": "waiting",
+      "title": "Fix the cart",
+      "note": "A plan is ready for you to read",
+      "requests": [],
+      "since": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "an error ends the turn and lets go of what waited",
+   "steps": [
+    {
+     "hook": {
+      "hook_event_name": "UserPromptSubmit",
+      "prompt": "Fix the cart\nand the footer"
+     },
+     "row": {
+      "state": "running",
+      "title": "Fix the cart",
+      "note": "",
+      "requests": [],
+      "since": 0
+     }
+    },
+    {
+     "hook": {
+      "hook_event_name": "PermissionRequest",
+      "tool_name": "Bash",
+      "tool_input": {
+       "command": "npm test"
+      }
+     },
+     "hold": true,
+     "row": {
+      "state": "waiting",
+      "title": "Fix the cart",
+      "note": "",
+      "requests": [
+       "npm test"
+      ],
+      "since": 0
+     }
+    },
+    {
+     "hook": {
+      "hook_event_name": "StopFailure",
+      "error": "rate_limit",
+      "last_assistant_message": "API Error: Rate limit reached"
+     },
+     "alert": "failed",
+     "row": {
+      "state": "failed",
+      "title": "Fix the cart",
+      "note": "API Error: Rate limit reached",
+      "requests": [],
+      "since": 2000
+     }
+    },
+    {
+     "hook": {
+      "hook_event_name": "SomethingNew"
+     },
+     "row": {
+      "state": "failed",
+      "title": "Fix the cart",
+      "note": "API Error: Rate limit reached",
+      "requests": [],
+      "since": 2000
+     }
+    }
+   ]
+  }
+ ],
+ "titles": [
+  {
+   "prompt": "  Fix it\nplease",
+   "title": "Fix it"
+  },
+  {
+   "prompt": "<ide_opened_file>The user opened a.ts</ide_opened_file>\nRename foo",
+   "title": "Rename foo"
+  },
+  {
+   "prompt": "<pasted_content id=\"1\">\nTypeError: x\n</pasted_content id=\"1\">",
+   "title": "TypeError: x"
+  },
+  {
+   "prompt": "<task-notification>done</task-notification>",
+   "title": ""
+  },
+  {
+   "prompt": "make <div> bigger",
+   "title": "make <div> bigger"
+  },
+  {
+   "prompt": "ok \u202egnp.exe",
+   "title": "ok gnp.exe"
+  }
+ ],
+ "details": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "rm -rf node_modules",
+    "description": "Clean"
+   },
+   "verb": "Run",
+   "detail": "rm -rf node_modules"
+  },
+  {
+   "tool": "Edit",
+   "input": {
+    "file_path": "/a/b.ts",
+    "old_string": "x"
+   },
+   "verb": "Edit",
+   "detail": "/a/b.ts"
+  },
+  {
+   "tool": "mcp__github__create_issue",
+   "input": {
+    "title": "Bug"
+   },
+   "verb": "github \u203a create_issue",
+   "detail": "{\"title\":\"Bug\"}"
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "echo \u202ehi\u2066\u200b\ntwo"
+   },
+   "verb": "Run",
+   "detail": "echo hi\ntwo"
+  },
+  {
+   "tool": "Something",
+   "input": {},
+   "verb": "Something",
+   "detail": ""
+  }
+ ],
+ "always": [
+  {
+   "suggestions": [
+    {
+     "type": "addRules",
+     "behavior": "allow",
+     "destination": "localSettings",
+     "rules": [
+      {
+       "toolName": "Bash",
+       "ruleContent": "npm test"
+      },
+      {
+       "toolName": "WebFetch"
+      }
+     ]
+    },
+    {
+     "type": "setMode",
+     "mode": "acceptEdits"
+    }
+   ],
+   "label": "Bash(npm test), WebFetch"
+  },
+  {
+   "suggestions": [
+    {
+     "type": "addDirectories",
+     "directories": [
+      "/tmp"
+     ],
+     "destination": "session"
+    }
+   ],
+   "label": "files in /tmp"
+  },
+  {
+   "suggestions": [
+    {
+     "type": "setMode",
+     "mode": "acceptEdits"
+    },
+    {
+     "type": "addRules",
+     "behavior": "deny",
+     "rules": [
+      {
+       "toolName": "Bash"
+      }
+     ]
+    }
+   ],
+   "label": null
+  },
+  {
+   "suggestions": null,
+   "label": null
+  }
+ ],
+ "interrupted": [
+  {
+   "tail": "cut off\"}\n{\"timestamp\": \"2026-12-23T17:00:10.000Z\", \"type\": \"user\", \"message\": {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"[Request interrupted by user for tool use]\"}]}}\n{\"type\":\"mode\"}\n",
+   "since": 1798045200000,
+   "interrupted": true
+  },
+  {
+   "tail": "{\"timestamp\": \"2026-12-23T17:00:10.000Z\", \"type\": \"user\", \"message\": {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"[Request interrupted by user for tool use]\"}]}}\n{\"timestamp\": \"2026-12-23T17:00:12.000Z\", \"type\": \"assistant\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"ok\"}]}}",
+   "since": 1798045200000,
+   "interrupted": false
+  },
+  {
+   "tail": "{\"timestamp\": \"2026-12-23T17:00:10.000Z\", \"type\": \"user\", \"message\": {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"[Request interrupted by user for tool use]\"}]}}",
+   "since": 1798045260000,
+   "interrupted": false
+  },
+  {
+   "tail": "",
+   "since": 0,
+   "interrupted": false
+  }
+ ],
+ "settings": [
+  {
+   "name": "an empty file",
+   "text": "",
+   "keys": [
+    "hooks"
+   ]
+  },
+  {
+   "name": "keeps the order of everything else",
+   "text": "{\"zeta\":1,\"model\":\"opus\",\"alpha\":{\"b\":0.1,\"a\":\"/x\"}}",
+   "keys": [
+    "zeta",
+    "model",
+    "alpha",
+    "hooks"
+   ]
+  },
+  {
+   "name": "keeps other tools' hooks",
+   "text": "{\"hooks\":{\"Stop\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"say done\"}]}],\"PreToolUse\":[{\"matcher\":\"Bash\",\"hooks\":[]}]},\"model\":\"opus\"}",
+   "keys": [
+    "hooks",
+    "model"
+   ]
+  }
+ ]
+}

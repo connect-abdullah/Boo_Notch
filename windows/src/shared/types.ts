@@ -127,7 +127,7 @@ export interface MicrosoftView {
 
 export type FeatureID =
   | 'tasks' | 'focus' | 'reminders' | 'notepad' | 'calendar' | 'companion'
-  | 'buddyPass' | 'insights' | 'usageMeters' | 'keepAwake' | 'files' | 'hotkey';
+  | 'buddyPass' | 'insights' | 'usageMeters' | 'keepAwake' | 'files' | 'claude' | 'hotkey';
 export type FeaturePreset = 'minimal' | 'balanced' | 'everything';
 export type PillThemeID = 'midnight' | 'graphite' | 'lavender' | 'ocean' | 'forest' | 'rose' | 'amber';
 
@@ -296,6 +296,28 @@ export type LyricsView =
   | { kind: 'none' }
   | { kind: 'unavailable' };
 
+// ---- Claude Code ----
+
+/** A tool call Claude Code asks permission for. `always` names what "Always allow" would allow; null when it isn't offered. */
+export interface ClaudeRequest { id: string; tool: string; verb: string; detail: string; always: string | null }
+
+export interface ClaudeTask {
+  /** The session. */
+  id: string;
+  title: string;
+  folder: string;
+  state: 'running' | 'waiting' | 'done' | 'failed';
+  since: number;
+  /** What Claude said last, or what it waits for. */
+  note: string;
+  requests: ClaudeRequest[];
+}
+
+/** Shown on the pill: a request until it is answered, the rest for a few seconds. */
+export interface ClaudeAlert { kind: 'permission' | 'question' | 'done' | 'failed'; taskID: string; title: string; folder: string; note: string; at: number; request?: ClaudeRequest }
+
+export interface ClaudeView { connected: boolean; error: string | null; tasks: ClaudeTask[]; alert: ClaudeAlert | null }
+
 // ---- Meeting ----
 
 export type MeetingUIState =
@@ -361,6 +383,7 @@ export interface AppState {
   files: ShelfFile[];
   update: UpdateState;
   sync: SyncView;
+  claude: ClaudeView;
   preferences: Preferences;
   expanded: boolean;
 }
@@ -430,6 +453,12 @@ export interface Actions {
   pairMac(code: string): Promise<{ ok: boolean; error?: string }>;
   removeMac(): void;
   syncNow(): void;
+  // Claude Code
+  connectClaude(): void;
+  disconnectClaude(): void;
+  answerClaude(requestID: string, answer: 'allow' | 'always' | 'deny'): void;
+  dismissClaudeAlert(): void;
+  removeClaudeTask(id: string): void;
   // updates
   checkForUpdates(): void;
   installUpdate(): void;

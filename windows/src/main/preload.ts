@@ -20,7 +20,7 @@ const api = {
     return () => { ipcRenderer.removeListener('boo:settings-section', h); };
   },
   act: (name: ActionName, ...args: unknown[]) => ipcRenderer.invoke('boo:action', name, args),
-  reportCollapsedWidth: (w: number) => ipcRenderer.send('boo:collapsed-width', w),
+  reportCollapsedSize: (w: number, h: number) => ipcRenderer.send('boo:collapsed-size', w, h),
   /** The panel has finished its closing animation. */
   collapsed: () => ipcRenderer.send('boo:collapsed'),
   /** The full path of a file dropped on the page. */

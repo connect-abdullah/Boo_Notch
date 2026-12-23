@@ -8,6 +8,7 @@ import { helperPath } from './music';
 const EXPANDED_W = 968; // 960 panel + 4px shadow margin each side, like the Mac panel's padding
 const EXPANDED_H = 348;
 const COLLAPSED_H = 34;
+const ALERT_MAX_H = 260;
 
 /**
  * The Windows stand-in for the notch: a frameless, transparent, always-on-top window centred on the top edge
@@ -18,6 +19,8 @@ export class NotchWindow {
   readonly win: BrowserWindow;
   expanded = false;
   private collapsedWidth = PILL_WIDTH.default;
+  /** Taller than the pill while an alert with buttons hangs from it. */
+  private collapsedHeight = COLLAPSED_H;
   /** The panel is shrinking back into the pill; the window keeps its size until the page says it is done. */
   private closing: NodeJS.Timeout | null = null;
   /** After closing, hovering opens again only once the pointer has left the pill. */
@@ -112,7 +115,7 @@ export class NotchWindow {
     const d = this.display().bounds;
     const big = this.expanded || this.closing;
     const w = big ? Math.min(EXPANDED_W, d.width) : this.collapsedWidth;
-    const h = big ? Math.min(EXPANDED_H, this.display().workArea.height) : COLLAPSED_H;
+    const h = big ? Math.min(EXPANDED_H, this.display().workArea.height) : this.collapsedHeight;
     return { x: Math.round(d.x + (d.width - w) / 2), y: d.y, width: w, height: h };
   }
 
@@ -122,11 +125,15 @@ export class NotchWindow {
     this.win.setBounds(this.bounds());
   }
 
-  /** The renderer measures the pill and reports its width. */
-  setCollapsedWidth(width: number) {
+  /** The renderer measures the pill, or the alert in its place, and reports its size. */
+  setCollapsedSize(width: number, height: number) {
     const w = Math.max(PILL_WIDTH.min, Math.min(PILL_WIDTH.max, Math.ceil(width)));
-    if (w === this.collapsedWidth) return;
+    const h = Math.max(COLLAPSED_H, Math.min(ALERT_MAX_H, Math.ceil(height)));
+    if (w === this.collapsedWidth && h === this.collapsedHeight) return;
+    // The pointer that just pressed Allow is still on the pill: it must leave before hovering opens the panel.
+    if (h < this.collapsedHeight) this.hoverArmed = false;
     this.collapsedWidth = w;
+    this.collapsedHeight = h;
     if (!this.expanded) this.layout();
   }
 
@@ -210,7 +217,7 @@ export class NotchWindow {
       if (!this.prefs().openOnHover) { this.hoverSince = null; return; }
       const inside = this.cursorInside(0);
       if (!inside) this.hoverArmed = true;
-      if (inside && this.hoverArmed && !this.hoverBlocked) {
+      if (inside && this.hoverArmed && !this.hoverBlocked && this.collapsedHeight === COLLAPSED_H) {
         this.hoverSince ??= now;
         if (now - this.hoverSince >= this.prefs().hoverDelayMs) this.expand(false);
       } else {

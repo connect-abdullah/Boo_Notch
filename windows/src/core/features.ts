@@ -13,6 +13,7 @@ export const FEATURES: { id: FeatureID; title: string; detail: string }[] = [
   { id: 'usageMeters', title: 'Usage meters', detail: 'Claude, Codex and Cursor meters. Off stops usage refreshes.' },
   { id: 'keepAwake', title: 'Keep Awake', detail: 'Keep Awake tab. Turning it off lets the PC sleep again.' },
   { id: 'files', title: 'Files', detail: 'Drop shelf and sharing tab. Dragging a file onto the pill opens it.' },
+  { id: 'claude', title: 'Claude Code', detail: 'Tab with running tasks, and alerts in the pill. Off also disconnects it.' },
   { id: 'hotkey', title: 'Global shortcut', detail: 'Opens and closes BOO from any app. Set the keys in General.' },
 ];
 
@@ -30,12 +31,12 @@ export function presetPreferences(preset: FeaturePreset): Pick<Preferences, 'dis
   return { disabledFeatures: FEATURES.map((f) => f.id).filter((id) => !on.includes(id)), musicEnabled: true, soundEffects: preset !== 'minimal' };
 }
 
-export type Tab = 'cards' | 'insights' | 'keepAwake' | 'music' | 'files';
+export type Tab = 'cards' | 'insights' | 'keepAwake' | 'music' | 'files' | 'claude';
 
 /** The tab actually on screen. With every card switched off the main tab would be blank, so the first available tab takes its place. */
 export function shownTab(p: Preferences, tab: Tab): Tab {
   const available = (t: Tab) => (t === 'music' ? p.musicEnabled : t !== 'cards' && isOn(p, t));
   if (available(tab)) return tab;
   const hasCards = (['tasks', 'focus', 'reminders', 'notepad', 'calendar'] as FeatureID[]).some((f) => isOn(p, f));
-  return hasCards ? 'cards' : (['music', 'files', 'insights', 'keepAwake'] as Tab[]).find(available) ?? 'cards';
+  return hasCards ? 'cards' : (['music', 'files', 'claude', 'insights', 'keepAwake'] as Tab[]).find(available) ?? 'cards';
 }
