@@ -90,6 +90,45 @@ final class UsageAggregator: ObservableObject {
         }
     }
 
+    /// What this Mac can share: the providers connected here with their own sign-in, not ones that came from a PC.
+    func ownSignIns() async -> [String: WireSignIn] {
+        guard preferences.isOn(.usageMeters) else { return [:] }
+        let on = Set(UsageProviderID.allCases.filter { isEnabled($0) && SharedSignIns.shared[$0] == nil })
+        return await Task.detached(priority: .utility) {
+            var out: [String: WireSignIn] = [:]
+            if on.contains(.claude) { out["claude"] = ClaudeUsageProvider.ownSignIn() }
+            if on.contains(.codex) { out["codex"] = CodexUsageProvider.ownSignIn() }
+            if on.contains(.cursor) { out["cursor"] = CursorUsageProvider.ownSignIn() }
+            return out
+        }.value
+    }
+
+    /// Takes the PC's sign-ins for providers this Mac isn't signed in to itself, and shows their meters the first time.
+    /// One the PC no longer lists goes away again, with its meter.
+    func adoptSignIns(_ theirs: [String: WireSignIn]) async -> (added: [String], removed: [String]) {
+        let old = SharedSignIns.shared.all
+        guard !theirs.isEmpty || !old.isEmpty else { return ([], []) }
+        let own: Set<UsageProviderID> = await Task.detached(priority: .utility) {
+            var s = Set<UsageProviderID>()
+            if ClaudeUsageProvider.hasCredentials() { s.insert(.claude) }
+            if CodexUsageProvider.ownSignIn() != nil { s.insert(.codex) }
+            if CursorUsageProvider.hasAppSession() { s.insert(.cursor) }
+            return s
+        }.value
+        var next: [String: WireSignIn] = [:], added: [String] = [], removed: [String] = []
+        for id in UsageProviderID.allCases {
+            let key = id.rawValue
+            if let s = theirs[key], !own.contains(id) {
+                next[key] = s.token != nil ? s : (old[key] ?? s)
+                if old[key] == nil, !isEnabled(id) { setEnabled(id, true); added.append(key) }
+            } else if old[key] != nil { removed.append(key) }
+        }
+        SharedSignIns.shared.replace(next)
+        for id in removed.compactMap(UsageProviderID.init(rawValue:)) where !own.contains(id) { await disconnect(id) }
+        if next != old { Task { await refreshAll() } }
+        return (added, removed)
+    }
+
     /// Only providers switched on in Settings, in a stable order.
     func visibleSnapshots() -> [UsageSnapshot] {
         [UsageProviderID.claude, .cursor, .codex].filter(isEnabled).compactMap { snapshots[$0] }

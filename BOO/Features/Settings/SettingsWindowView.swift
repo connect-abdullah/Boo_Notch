@@ -91,6 +91,7 @@ struct SettingsWindowView: View {
             case .companion: EmptyView() // laid out above, outside the page's scroll view
             case .buddyPass: BuddyPassSettingsView()
             case .providers: ProviderSettingsView()
+            case .sync: SyncSettingsView()
             case .keepAwake: KeepAwakeSettingsView()
             case .privacy: PrivacySettingsView()
             case .whatsNew: WhatsNewView()

@@ -43,6 +43,7 @@ private struct ProviderCard: View {
                 Spacer()
                 statusLabel
             }
+            if connected, SharedSignIns.shared[id] != nil { Text("Signed in through your PC.").font(.caption).foregroundStyle(.secondary) }
             if connected, let snap = usage.snapshots[id] { UsageSectionView(snap: snap) }
             switch connection.state {
             case .waiting:

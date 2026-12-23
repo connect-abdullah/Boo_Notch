@@ -19,6 +19,8 @@ final class CalendarSyncService: ObservableObject {
     @Published private(set) var feedErrors: [ICSSlot: String] = [:]
     @Published private(set) var feedCounts: [ICSSlot: Int] = [:]
     @Published private(set) var feedSlots: [ICSSlot] = []
+    /// A link was added or removed here, for sync with a paired PC.
+    var onFeedChanged: (ICSSlot) -> Void = { _ in }
     private var refreshTimer: Timer?
     private var observers: [NSObjectProtocol] = []
 
@@ -138,11 +140,13 @@ final class CalendarSyncService: ObservableObject {
     /// Throws the validation error so the field can show it inline.
     func addICSFeed(_ url: String, slot: ICSSlot) async throws {
         try await ics.setFeedURL(url, slot: slot)
+        onFeedChanged(slot)
         await refreshIfAuthorized()
     }
 
     func removeICSFeed(_ slot: ICSSlot) async {
         try? ics.removeFeed(slot)
+        onFeedChanged(slot)
         await refreshIfAuthorized()
     }
 }

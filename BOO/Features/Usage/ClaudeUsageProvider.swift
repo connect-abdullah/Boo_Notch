@@ -16,7 +16,7 @@ final class ClaudeUsageProvider: UsageProvider {
         cliName: "claude", extraPaths: [NSHomeDirectory() + "/.claude/local/claude"], loginArgs: ["auth", "login"],
         banner: "Signing in to Claude Code for BOO…", installURL: URL(string: "https://claude.com/product/claude-code"),
         installCommand: "curl -fsSL https://claude.ai/install.sh | bash",
-        hasCredentials: { ClaudeUsageProvider.hasCredentials() }, signedIn: { ClaudeUsageProvider.isSignedIn($0) })
+        hasCredentials: { SharedSignIns.shared[.claude] != nil || ClaudeUsageProvider.hasCredentials() }, signedIn: { ClaudeUsageProvider.isSignedIn($0) })
 
     init() { Self.removeLegacyStatusLine() }
 
@@ -58,6 +58,13 @@ final class ClaudeUsageProvider: UsageProvider {
     nonisolated static func hasCredentials() -> Bool {
         if let d = try? Data(contentsOf: credentialsFile), oauth(from: d)?["accessToken"] is String { return true }
         return CLITools.run("/usr/bin/security", ["find-generic-password", "-s", "Claude Code-credentials"])?.status == 0
+    }
+
+    /// What a paired PC may use, or nil when Claude Code isn't signed in on this Mac.
+    nonisolated static func ownSignIn() -> WireSignIn? {
+        guard hasCredentials() else { return nil }
+        let token = keychainToken()
+        return WireSignIn(token: token, exp: token == nil ? nil : ClaudeCredentialReader.shared.expiresAt.epochMs)
     }
 
     private nonisolated static func keychainToken() -> String? {
@@ -104,6 +111,13 @@ final class ClaudeUsageProvider: UsageProvider {
     }
 
     func refreshUsage() async throws -> UsageSnapshot {
+        if let s = SharedSignIns.shared[.claude] {
+            connection.mark(.connected)
+            guard s.isUsable(), let token = s.token else { return Self.empty(.stale, SharedSignIns.waiting) }
+            guard let (data, http) = await Self.fetchUsage(token) else { throw Unreachable() }
+            guard http.statusCode == 200, let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return Self.empty(.stale, SharedSignIns.waiting) }
+            return Self.snapshot(from: Self.normalize(obj), capturedAt: Date(), now: Date())
+        }
         guard let cli = await connection.cliPath() else {
             connection.mark(.notInstalled)
             return Self.empty(.setupRequired, "Claude Code isn’t installed.")

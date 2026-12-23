@@ -128,6 +128,13 @@ final class ICalendarFeedProvider: CalendarProvider {
         guard saveFeeds(all) else { throw ICSError.network("Couldn’t save the link to the Keychain.") }
     }
 
+    /// A link from a paired PC, which has already checked it.
+    func adopt(_ url: String?, slot: ICSSlot) -> Bool {
+        var all = loadFeeds()
+        all[slot.rawValue] = url
+        return saveFeeds(all)
+    }
+
     func removeFeed(_ slot: ICSSlot) throws {
         var all = loadFeeds()
         all[slot.rawValue] = nil

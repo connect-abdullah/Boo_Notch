@@ -15,7 +15,7 @@ final class CursorUsageProvider: UsageProvider {
     let connection = CLIConnection(
         cliName: "cursor-agent", loginArgs: ["login"], banner: "Signing in to Cursor for BOO…",
         installURL: URL(string: "https://cursor.com/download"),
-        hasCredentials: { CursorUsageProvider.hasAppSession() },
+        hasCredentials: { SharedSignIns.shared[.cursor] != nil || CursorUsageProvider.hasAppSession() },
         signedIn: { cli in
             guard let r = CLITools.run(cli, ["status"]) else { return false }
             let text = String(decoding: r.out, as: UTF8.self).lowercased()
@@ -54,6 +54,7 @@ final class CursorUsageProvider: UsageProvider {
         private let lock = NSLock()
         private var value: (cookie: String, exp: Date)?
         func get() -> String? { lock.lock(); defer { lock.unlock() }; return value.flatMap { $0.exp > Date().addingTimeInterval(60) ? $0.cookie : nil } }
+        var expiresAt: Date? { lock.withLock { value?.exp } }
         func set(_ c: String, _ e: Date) { lock.lock(); value = (c, e); lock.unlock() }
         func forget() { lock.lock(); value = nil; lock.unlock() }
     }
@@ -83,6 +84,13 @@ final class CursorUsageProvider: UsageProvider {
         let cookie = "\(user)%3A%3A\(token)"
         cache.set(cookie, exp)
         return cookie
+    }
+
+    /// What a paired PC may use, or nil when the Cursor app isn't signed in on this Mac.
+    nonisolated static func ownSignIn() -> WireSignIn? {
+        guard hasAppSession() else { return nil }
+        let cookie = sessionCookie()
+        return WireSignIn(token: cookie, exp: cookie == nil ? nil : cache.expiresAt?.epochMs)
     }
 
     nonisolated static func jwtClaims(_ jwt: String) -> [String: Any]? {
@@ -117,7 +125,9 @@ final class CursorUsageProvider: UsageProvider {
     }
 
     func refreshUsage() async throws -> UsageSnapshot {
-        guard let cookie = await Task.detached(operation: { Self.sessionCookie() }).value else {
+        let shared = SharedSignIns.shared[.cursor]
+        let own = shared == nil ? await Task.detached(operation: { Self.sessionCookie() }).value : nil
+        guard let cookie = own ?? shared.flatMap({ $0.isUsable() ? $0.token : nil }) else {
             usageLog.info("Cursor: no usable app session")
             return Self.empty(.unavailable)
         }

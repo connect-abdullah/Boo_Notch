@@ -9,6 +9,7 @@ struct ReminderRow: Identifiable, Equatable {
     let isCompleted: Bool
     let created: Date
     let due: Date?
+    var hasTime = false
     var isUrgent = false
 
     /// Due today or earlier (overdue). Undated and future reminders are not "today".
@@ -64,6 +65,7 @@ final class RemindersProvider: ObservableObject {
                                        title: r.title ?? "Reminder", isCompleted: r.isCompleted,
                                        created: r.creationDate ?? .distantPast,
                                        due: r.dueDateComponents.flatMap { Calendar.current.date(from: $0) },
+                                       hasTime: r.dueDateComponents?.hour != nil,
                                        isUrgent: (1...4).contains(r.priority))
                 }
                 cont.resume(returning: mapped)
@@ -93,20 +95,42 @@ final class RemindersProvider: ObservableObject {
     /// syncs to iPhone). Returns false and sets `actionError` when it could not be saved.
     @discardableResult
     func add(title: String, date: Date? = nil, time: Date? = nil, urgent: Bool = false, listIDs: [String]) async -> Bool {
+        guard create(title: title, date: date, time: time, urgent: urgent, listIDs: listIDs) != nil else { return false }
+        await reload(listIDs: listIDs)
+        return true
+    }
+
+    /// One written on a paired PC, where a due reminder always has a time.
+    func create(title: String, due: Date?, listIDs: [String]) -> String? { create(title: title, date: due, time: due, urgent: false, listIDs: listIDs) }
+
+    /// Ticks from a paired PC. True when something changed; one that is gone from Reminders is skipped.
+    func setDone(_ done: [String: Bool]) -> Bool {
+        var changed = false
+        for (id, on) in done {
+            guard let r = store.calendarItem(withIdentifier: id) as? EKReminder, r.isCompleted != on else { continue }
+            r.isCompleted = on
+            r.completionDate = on ? Date() : nil
+            if (try? store.save(r, commit: true)) != nil { changed = true }
+        }
+        return changed
+    }
+
+    /// Saves a reminder and returns its id, or sets `actionError`.
+    private func create(title: String, date: Date?, time: Date?, urgent: Bool, listIDs: [String]) -> String? {
         actionError = nil
         let t = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !t.isEmpty else { return false }
+        guard !t.isEmpty else { return nil }
         refreshStatus()
         guard status == "connected" else {
             actionError = "Reminders access is off, so nothing was saved. Allow BOO in System Settings → Privacy & Security → Reminders."
-            return false
+            return nil
         }
         if lists.isEmpty { lists = store.calendars(for: .reminder) }
         let writable = lists.filter { $0.allowsContentModifications }
         let target = writable.first { listIDs.contains($0.calendarIdentifier) }
         guard let cal = target ?? store.defaultCalendarForNewReminders() ?? writable.first else {
             actionError = "No Reminders list can be written to. Open the Reminders app and create one, then turn on iCloud → Reminders."
-            return false
+            return nil
         }
         let r = EKReminder(eventStore: store)
         r.title = t
@@ -127,14 +151,13 @@ final class RemindersProvider: ObservableObject {
             try store.save(r, commit: true)
         } catch {
             actionError = "Couldn’t save the reminder to “\(cal.title)”: \(error.localizedDescription)"
-            return false
+            return nil
         }
         guard store.calendarItem(withIdentifier: r.calendarItemIdentifier) != nil else {
             actionError = "macOS accepted the reminder but it isn’t in “\(cal.title)”. Check iCloud → Reminders is on."
-            return false
+            return nil
         }
-        await reload(listIDs: listIDs)
-        return true
+        return r.calendarItemIdentifier
     }
 
     func refreshStatus() {

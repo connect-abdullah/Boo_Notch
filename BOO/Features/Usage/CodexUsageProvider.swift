@@ -23,11 +23,14 @@ final class CodexUsageProvider: UsageProvider {
         return (access, t["account_id"] as? String)
     }
 
+    /// What a paired PC may use, or nil when Codex isn't signed in on this Mac.
+    nonisolated static func ownSignIn() -> WireSignIn? { authTokens().map { WireSignIn(token: $0.access, account: $0.account) } }
+
     /// Codex's own `login status` is the authority; `codex login` (run in Terminal) is the supported sign-in.
     let connection = CLIConnection(
         cliName: "codex", loginArgs: ["login"], banner: "Signing in to Codex for BOO…",
         installURL: URL(string: "https://developers.openai.com/codex/cli"),
-        hasCredentials: { CodexUsageProvider.authTokens() != nil },
+        hasCredentials: { SharedSignIns.shared[.codex] != nil || CodexUsageProvider.authTokens() != nil },
         signedIn: { CLITools.run($0, ["login", "status"])?.status == 0 })
 
     func connectionStatus() async -> ProviderConnectionStatus {
@@ -40,12 +43,15 @@ final class CodexUsageProvider: UsageProvider {
 
     /// Account usage endpoint first (exact and current); the local session log is the offline fallback.
     func refreshUsage() async throws -> UsageSnapshot {
-        if let snap = await Self.fetchFromAPI() { return snap }
+        if let s = SharedSignIns.shared[.codex] {
+            if s.isUsable(), let token = s.token, let snap = await Self.fetchFromAPI((token, s.account)) { return snap }
+            return UsageSnapshot(provider: .codex, accountLabel: nil, planLabel: nil, windows: [], refreshedAt: Date(), sourceKind: .unavailable, freshness: .stale, statusMessage: SharedSignIns.waiting)
+        }
+        if let auth = Self.authTokens(), let snap = await Self.fetchFromAPI(auth) { return snap }
         return try await refreshFromLogs()
     }
 
-    private nonisolated static func fetchFromAPI() async -> UsageSnapshot? {
-        guard let auth = authTokens() else { return nil }
+    private nonisolated static func fetchFromAPI(_ auth: (access: String, account: String?)) async -> UsageSnapshot? {
         var req = URLRequest(url: URL(string: "https://chatgpt.com/backend-api/wham/usage")!)
         req.timeoutInterval = 15
         req.setValue("Bearer \(auth.access)", forHTTPHeaderField: "Authorization")

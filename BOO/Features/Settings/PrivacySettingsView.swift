@@ -33,10 +33,11 @@ struct PrivacySettingsView: View {
                 Button("Delete local data…", role: .destructive) {
                     let alert = NSAlert()
                     alert.messageText = "Delete all local BOO data?"
-                    alert.informativeText = "Tasks, focus history, notes, and cached events will be removed. Companion profile may remain."
+                    alert.informativeText = "Tasks, focus history, notes, and cached events will be removed. Companion profile may remain. Sync with your PC is turned off; what is on the PC stays there."
                     alert.addButton(withTitle: "Delete")
                     alert.addButton(withTitle: "Cancel")
                     if alert.runModal() == .alertFirstButtonReturn {
+                        container.syncService.removeAll() // first, so the deletion doesn't reach the PC
                         try? LocalExportService(context: container.persistence.mainContext).deleteAllUserData()
                         container.taskService.refresh()
                     }

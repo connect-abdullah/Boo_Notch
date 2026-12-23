@@ -100,6 +100,8 @@ final class ClaudeCredentialReader: @unchecked Sendable {
         return fresh.token
     }
 
+    var expiresAt: Date { lock.withLock { expiry } }
+
     func forget() {
         lock.lock(); token = nil; expiry = .distantPast; lock.unlock()
     }

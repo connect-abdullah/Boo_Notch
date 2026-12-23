@@ -31,6 +31,7 @@ final class DependencyContainer: ObservableObject {
     let keepAwakeManager: KeepAwakeManager
     let focusSystemSync: FocusSystemSync
     let nowPlaying: NowPlayingService
+    let syncService: SyncService
     let fileShelf = FileShelfService()
     let updateService = UpdateService()
     private(set) var meetingBlob: MeetingBlobController!
@@ -38,9 +39,12 @@ final class DependencyContainer: ObservableObject {
     private(set) var menuBarStatus: MenuBarStatusController!
     private var cancellables = Set<AnyCancellable>()
 
+    /// The unit tests run inside BOO.app: they must never open, or start anything on, the user's own data.
+    static let isTesting = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+
     private init() {
-        persistence = PersistenceController()
-        keychain = KeychainStore()
+        persistence = PersistenceController(inMemory: Self.isTesting)
+        keychain = KeychainStore(service: Self.isTesting ? "app.boo.companion.tests" : "app.boo.companion")
         preferences = AppPreferences()
         screenGeometry = ScreenGeometryProvider()
         loginItemManager = LoginItemManager()
@@ -73,6 +77,8 @@ final class DependencyContainer: ObservableObject {
         keepAwakeManager = KeepAwakeManager(preferences: preferences)
         focusSystemSync = FocusSystemSync(preferences: preferences)
         nowPlaying = NowPlayingService(preferences: preferences)
+        syncService = SyncService(context: persistence.mainContext, tasks: taskService, notepad: notepadService, calendar: calendarSyncService,
+                                  usage: usageAggregator, preferences: preferences, keychain: keychain)
 
         notchWindowController = NotchWindowController(
             screenGeometry: screenGeometry,
@@ -133,6 +139,7 @@ final class DependencyContainer: ObservableObject {
         }
         meetingBlob = MeetingBlobController(meeting: meetingStateCoordinator, companionStore: companionStore, preferences: preferences, screenGeometry: screenGeometry, notchWindow: notchWindowController)
         meetingStateCoordinator.start()
+        syncService.start()
     }
 
     private func syncMenuBarIcon() {
@@ -186,6 +193,7 @@ final class DependencyContainer: ObservableObject {
                 .environmentObject(keepAwakeManager)
                 .environmentObject(loginItemManager)
                 .environmentObject(updateService)
+                .environmentObject(syncService)
                 .environmentObject(analytics)
                 .modelContainer(persistence.container)
         )

@@ -11,6 +11,9 @@ final class TaskService: ObservableObject {
     @Published private var lingering: Set<UUID> = []
     var showCompleted: Bool { UserDefaults.standard.object(forKey: "boo.showCompletedTasks") as? Bool ?? true }
 
+    /// Tells sync which tasks are gone, so a paired PC deletes them too instead of bringing them back.
+    var onDelete: ([UUID]) -> Void = { _ in }
+
     init(modelContext: ModelContext) {
         self.modelContext = modelContext
         refresh()
@@ -81,6 +84,7 @@ final class TaskService: ObservableObject {
     }
 
     func delete(_ task: TaskItem) {
+        onDelete([task.id])
         modelContext.delete(task)
         save()
         refresh()
@@ -90,8 +94,7 @@ final class TaskService: ObservableObject {
         for t in tasks where t.isActiveFocus {
             t.isActiveFocus = false
         }
-        task.isActiveFocus = true
-        task.updatedAt = Date()
+        task.isActiveFocus = true // not an edit: `updatedAt` decides whose text wins in a sync
         save()
         refresh()
     }
@@ -107,8 +110,9 @@ final class TaskService: ObservableObject {
     func reorder(from source: IndexSet, to destination: Int, visible: [TaskItem]) {
         var items = visible
         items.move(fromOffsets: source, toOffset: destination)
-        for (idx, item) in items.enumerated() {
+        for (idx, item) in items.enumerated() where item.sortOrder != idx {
             item.sortOrder = idx
+            item.updatedAt = Date()
         }
         save()
         refresh()
@@ -117,7 +121,6 @@ final class TaskService: ObservableObject {
     func addFocusSeconds(_ seconds: Int, to taskID: UUID) {
         guard let task = tasks.first(where: { $0.id == taskID }) else { return }
         task.totalFocusSeconds += max(0, seconds)
-        task.updatedAt = Date()
         save()
         refresh()
     }
@@ -154,7 +157,9 @@ final class TaskService: ObservableObject {
     }
 
     func clearCompleted() {
-        tasks.filter(\.isCompleted).forEach(modelContext.delete)
+        let done = tasks.filter(\.isCompleted)
+        onDelete(done.map(\.id))
+        done.forEach(modelContext.delete)
         save()
         refresh()
     }
