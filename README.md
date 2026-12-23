@@ -4,7 +4,7 @@
 
 Boo Notch puts a small pixel companion in your Mac's notch, or in a pill at the top of your Windows screen. From there you can run a focus timer, keep a task list and daily notepad, see your next meeting and join it in one click, and check your AI usage limits for Claude, Codex and Cursor.
 
-[![Watch the Boo Notch demo video](boo_notch_fk/public/images/hero-poster.jpg)](https://boonotch.thatshipyard.com/videos/hero.mp4)
+[![Watch the Boo Notch demo video](boo_notch_fk/public/images/hero-poster.jpg)](https://youtu.be/rmOhtfRQj2Q)
 
 Boo Notch is open source.
 
