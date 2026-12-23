@@ -4,6 +4,18 @@ export type Release = { version: string; date: string; summary: string; changes:
 // Newest first. Add a release here and the changelog page, and nothing else, picks it up.
 export const RELEASES: Release[] = [
   {
+    version: "1.0.4",
+    date: "December 2026",
+    summary: "Your Mac and your PC, in sync. Pair them once with a code and Boo keeps both the same over your own Wi-Fi.",
+    changes: [
+      ["New", "Sync between Boo on your Mac and Boo on your PC. Open Settings → Sync with PC on the Mac, type the code into Settings → Sync with Mac on the PC, and you are done."],
+      ["New", "Tasks, notes, finished focus sessions, calendar links and your Claude, Codex and Cursor sign-ins stay the same on both. Your companion, notch settings and shortcut stay separate."],
+      ["New", "Apple Reminders from your Mac show on your PC. Tick one or add one there and it is saved in Apple Reminders."],
+      ["New", "It is direct and encrypted: no account, no server. Apart, each computer keeps working, and they catch up when they are back on the same network."],
+      ["Fixed", "On a Mac, the notepad starts a new page each day even when Boo is never restarted."],
+    ],
+  },
+  {
     version: "1.0.3.1 for Windows",
     date: "December 2026",
     summary: "A Windows update: Boo steps aside for full-screen apps, stays above everything else, and tells you when a new version is out.",

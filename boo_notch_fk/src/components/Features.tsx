@@ -73,6 +73,27 @@ function FocusSync() {
   );
 }
 
+const PAIRED = ["Write the launch post", "Pay rent", "Notes for today"];
+
+function MacAndPC() {
+  return (
+    <div className="flex h-full min-h-56 flex-col justify-center gap-4 rounded-2xl bg-[#120F17] p-7 text-[14px] text-[#F5F2EE]">
+      <div className="flex items-center justify-between font-mono text-[12px] text-[#9E99A8]"><span>YOUR WI-FI</span><span>sample data</span></div>
+      <div className="relative flex items-stretch gap-3">
+        {["Mac", "PC"].map((name) => (
+          <div key={name} className="flex-1 rounded-xl bg-white/[0.06] p-4">
+            <b className="font-mono text-[12px] font-medium text-[#8CD1B3]">{name}</b>
+            <ul className="mt-3 space-y-2">
+              {PAIRED.map((t) => <li key={t} className="flex items-center gap-2"><span className="size-3 shrink-0 rounded-full border-2 border-[#8CD1B3]" aria-hidden /><span>{t}</span></li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="relative mx-3 h-px bg-white/15" aria-hidden><span className="boo-dnd-dot absolute -top-1 size-2 rounded-full bg-[#8CD1B3]" /></div>
+    </div>
+  );
+}
+
 export function Features() {
   return (
     <section id="features" className="mx-auto max-w-6xl px-5 py-24">
@@ -95,6 +116,13 @@ export function Features() {
           <div className="md:w-1/2"><Meters /></div>
         </article>
       </div>
+      <article className="mt-5 flex flex-col rounded-3xl bg-surface p-3 md:flex-row">
+        <div className="px-4 pb-4 pt-6 md:w-1/2 md:p-8">
+          <Heading line1="Mac and PC." line2="In sync over your Wi-Fi." className="text-2xl md:text-3xl" />
+          <p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted">Pair them once with a code. Tasks, notes, focus history, calendar links and AI sign-ins stay the same on both, and your Mac&apos;s Apple Reminders show up on your PC. It is direct and encrypted, with no account and no server in between.</p>
+        </div>
+        <div className="md:w-1/2"><MacAndPC /></div>
+      </article>
       <article className="mt-5 flex flex-col rounded-3xl bg-surface p-3 md:flex-row-reverse">
         <div className="px-4 pb-4 pt-6 md:w-1/2 md:p-8">
           <Heading line1="Mac and iPhone." line2="In sync through iCloud." className="text-2xl md:text-3xl" />
