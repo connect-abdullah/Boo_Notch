@@ -19,6 +19,11 @@ struct ReminderRow: Identifiable, Equatable {
     }
 }
 
+extension AppPreferences {
+    /// What the Reminders card lists, here and on a paired PC.
+    func listed(_ rows: [ReminderRow]) -> [ReminderRow] { remindersTodayOnly ? rows.filter(\.isDueTodayOrOverdue) : rows }
+}
+
 @MainActor
 final class RemindersProvider: ObservableObject {
     /// Replaced with a fresh store once access is granted: a store created before the grant can keep

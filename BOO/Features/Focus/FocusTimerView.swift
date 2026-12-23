@@ -121,8 +121,7 @@ struct RemindersCardView: View {
     /// Just-checked reminders stay visible (struck through) for 3s before they leave the list.
     @State private var lingering: Set<String> = []
     private var shown: [ReminderRow] {
-        let rows = preferences.remindersTodayOnly ? reminders.items.filter(\.isDueTodayOrOverdue) : reminders.items
-        return rows.filter { !$0.isCompleted || lingering.contains($0.id) }
+        preferences.listed(reminders.items).filter { !$0.isCompleted || lingering.contains($0.id) }
     }
 
     var body: some View {

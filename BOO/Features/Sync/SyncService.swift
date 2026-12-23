@@ -102,7 +102,10 @@ final class SyncService: ObservableObject {
             tasks.$tasks.map { _ in () }.eraseToAnyPublisher(),
             notepad.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
             calendar.$feedSlots.map { _ in () }.eraseToAnyPublisher(),
-            calendar.reminders.$items.map { _ in () }.eraseToAnyPublisher())
+            calendar.reminders.$items.map { _ in () }.eraseToAnyPublisher(),
+            // Which reminders the card lists also depends on this setting and on the day.
+            preferences.$remindersTodayOnly.map { _ in () }.eraseToAnyPublisher(),
+            NotificationCenter.default.publisher(for: .NSCalendarDayChanged).map { _ in () }.eraseToAnyPublisher())
             .throttle(for: .seconds(1), scheduler: DispatchQueue.main, latest: true)
             .sink { [weak self] in MainActor.assumeIsolated { self?.announce() } }
             .store(in: &cancellables)
@@ -211,7 +214,7 @@ final class SyncService: ObservableObject {
             sessions: Lossy(sessions.filter { $0.status == .completed || $0.status == .interrupted }.map(WireSession.init)),
             feeds: Dictionary(uniqueKeysWithValues: ICSSlot.allCases.map { ($0.rawValue, feed($0)) }),
             signIns: signIns,
-            reminders: preferences.isOn(.reminders) && reminders.status == "connected" ? reminders.items.map {
+            reminders: preferences.isOn(.reminders) && reminders.status == "connected" ? preferences.listed(reminders.items).map {
                 WireReminder(id: $0.id, title: $0.title, isCompleted: $0.isCompleted, dueAt: $0.due?.epochMs, hasTime: $0.hasTime)
             } : nil)
     }

@@ -111,6 +111,18 @@ final class SyncTests: XCTestCase {
         XCTAssertEqual(try r.context.fetch(FetchDescriptor<FocusSessionRecord>()).count, 1)
     }
 
+    /// The PC lists the reminders the Mac's own card does.
+    func testRemindersTodayOnly() {
+        func row(_ id: String, _ days: Double?) -> ReminderRow { ReminderRow(id: id, listID: "l", title: id, isCompleted: false, created: Date(), due: days.map { Date().addingTimeInterval($0 * 86_400) }) }
+        let rows = [row("overdue", -3), row("today", 0), row("next week", 7), row("undated", nil)]
+        let p = AppPreferences(), was = p.remindersTodayOnly
+        defer { p.remindersTodayOnly = was }
+        p.remindersTodayOnly = true
+        XCTAssertEqual(p.listed(rows).map(\.id), ["overdue", "today"])
+        p.remindersTodayOnly = false
+        XCTAssertEqual(p.listed(rows).count, 4)
+    }
+
     func testOneBadRecordDoesNotStopTheRest() throws {
         let json = #"{"tasks":[{"id":1},{"id":"a","title":"ok","createdAt":1,"updatedAt":1.5,"isCompleted":false,"sortOrder":0,"totalFocusSeconds":0}],"deleted":{},"notes":[],"sessions":[],"feeds":{},"signIns":{}}"#
         XCTAssertEqual(try JSONDecoder().decode(WireState.self, from: Data(json.utf8)).tasks.items.map(\.title), ["ok"])
