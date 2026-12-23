@@ -38,7 +38,7 @@ export default function Home() {
         </div>
         <p className="mt-5 text-[13px] text-muted">Free and open source · macOS 14 or later on Apple silicon · Windows 10 or 11</p>
         <div className="mx-auto mt-14 max-w-5xl rounded-[28px] border border-black/10 bg-surface p-2 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.35)] md:p-3">
-          <Demo src="/videos/hero.mp4" poster="/images/hero-poster.jpg" alt="Boo Notch demo: checking off a task, starting a focus timer, joining a meeting and keeping the Mac awake" priority className="aspect-video rounded-[20px]" />
+          <Demo src="/videos/hero.mp4" poster="/images/hero-poster.jpg" alt="Boo Notch demo: tasks, a focus timer, joining a meeting, answering Claude Code, usage limits, music, files, choosing features and a companion, and syncing a Mac with a PC and an iPhone" priority className="aspect-video rounded-[20px]" />
         </div>
       </section>
 

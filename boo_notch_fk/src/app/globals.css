@@ -21,19 +21,3 @@ body { background: #fff; color: var(--color-ink); font-family: var(--font-sans),
 @keyframes boo-blink { 0%, 4.2%, 100% { transform: scaleY(1); } 2.1% { transform: scaleY(0.1); } }
 .boo-eye { transform-box: fill-box; transform-origin: center; animation: boo-blink 3.8s infinite; }
 @media (prefers-reduced-motion: reduce) { .boo-eye { animation: none; } }
-
-/* Do Not Disturb demo: one 8s loop. Toggle on, a dot travels Mac → iPhone, a notification is held back. */
-@keyframes boo-dnd-knob { 0%, 10% { transform: translateX(0); } 16%, 78% { transform: translateX(20px); } 84%, 100% { transform: translateX(0); } }
-@keyframes boo-dnd-track { 0%, 10% { background-color: rgba(255,255,255,0.14); } 16%, 78% { background-color: #5b4b99; } 84%, 100% { background-color: rgba(255,255,255,0.14); } }
-@keyframes boo-dnd-dot { 0%, 22% { left: 0%; opacity: 0; } 26% { opacity: 1; } 50% { left: 100%; opacity: 1; } 54%, 100% { left: 100%; opacity: 0; } }
-@keyframes boo-dnd-toast { 0%, 20% { opacity: 1; transform: translateY(0); } 26%, 80% { opacity: 0; transform: translateY(-6px); } 90%, 100% { opacity: 1; transform: translateY(0); } }
-.boo-dnd-knob { animation: boo-dnd-knob 8s infinite; }
-.boo-dnd-track { animation: boo-dnd-track 8s infinite; }
-.boo-dnd-dot { animation: boo-dnd-dot 8s infinite; }
-.boo-dnd-toast { animation: boo-dnd-toast 8s infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .boo-dnd-knob, .boo-dnd-track, .boo-dnd-dot, .boo-dnd-toast { animation: none; }
-  .boo-dnd-knob { transform: translateX(20px); }
-  .boo-dnd-track { background-color: #5b4b99; }
-  .boo-dnd-toast { opacity: 0; }
-}
