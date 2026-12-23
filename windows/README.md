@@ -18,7 +18,7 @@ The videos were recorded with version 1.0.1. One clip per feature is in [`demo/c
 | Feature | Windows build |
 |---|---|
 | Do Not Disturb | Turns on Windows Focus during focus sessions, never turning off one you started. Windows gates this API (a Limited Access Feature), so it works only in builds that carry Microsoft's unlock token (`BOO_FOCUS_LAF_TOKEN`, `BOO_FOCUS_LAF_ATTESTATION`); otherwise the option says so. |
-| Collapsed pill / expanded panel | Top-centre pill on the main display, or on the display you are using. Right-click it (or use the tray) to **hide BOO**; the tray or the shortcut brings it back, and BOO never lets both the pill and the tray icon be off. Opens on hover, click, the tray icon, or Ctrl + Alt + B (set your own keys in Settings → General; it says so if another app already uses them). Closes when the pointer leaves, on Esc, or on a click elsewhere. Seven pill colors, and a width for the pill with and without music. |
+| Collapsed pill / expanded panel | Top-centre pill on the main display, or on the display you are using. Right-click it (or use the tray) to **hide BOO**; the tray or the shortcut brings it back, and BOO never lets both the pill and the tray icon be off. Opens on hover, click, the tray icon, or Ctrl + Alt + B (set your own keys in Settings → General; it says so if another app already uses them). Closes when the pointer leaves, on Esc, or on a click elsewhere. Hides while another app is full screen and stays above every other window. Seven pill colors, and a width for the pill with and without music. |
 | Files | Drop files on the shelf to keep them at hand, drag them back out, or send them with **Windows Share** (Nearby Sharing and your apps), the Windows counterpart of AirDrop. Dragging a file onto the pill opens the tab. Files stay where they are; the shelf empties when BOO quits. |
 | Features page | Switch any part of BOO on or off, or start from Minimal, Balanced or Everything. Switching a part off also stops its background work. |
 | Updates | Settings → Support / About looks for a newer Windows installer among this repository's GitHub releases. One click downloads it, checks its SHA-256, installs it and reopens BOO. The portable build links to the release page instead. |
@@ -93,7 +93,9 @@ The main process owns all state and sends one snapshot to both windows whenever 
 
 ## Releasing an update
 
-BOO finds an update only when a published (not draft or pre-release) release of `connect-abdullah/Boo_Notch` has an asset named `BOO-Setup-<version>.exe` with a higher version than the installed one. It can sit in the same release as `BOO.dmg`. GitHub computes the checksum by itself.
+BOO finds an update only when a published (not draft or pre-release) release of `connect-abdullah/Boo_Notch` has an asset named `BOO-Setup-<version>.exe` with a higher version than the installed one. It can sit in the same release as `BOO.dmg`. The version is `build.buildVersion` in `package.json`; a Windows-only release adds a fourth number (1.0.3.1) and leaves `version` alone, because npm accepts only three.
+
+Publish a Windows-only release with `gh release create --latest=false`. The Mac app and the website read GitHub's "latest" release and expect `BOO.dmg` in it. GitHub computes the checksum by itself.
 
 ## Package
 

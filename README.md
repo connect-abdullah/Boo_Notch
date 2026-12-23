@@ -83,13 +83,13 @@ Boo Notch never invents a percentage. If a provider does not report a value, the
 
 ## Download
 
-Get either version from the [latest release](https://github.com/connect-abdullah/Boo_Notch/releases/latest).
+Get the Mac app from the [latest release](https://github.com/connect-abdullah/Boo_Notch/releases/latest) and the Windows app from [1.0.3.1](https://github.com/connect-abdullah/Boo_Notch/releases/tag/v1.0.3.1).
 
 | File | What it is | Requirements | Download |
 |---|---|---|---|
 | **BOO.dmg** | Mac app. Open it and drag **BOO** into **Applications**. | Apple Silicon Mac, macOS 14 or later | [Download BOO.dmg](https://github.com/connect-abdullah/Boo_Notch/releases/latest/download/BOO.dmg) |
-| **BOO-Setup-1.0.3.exe** | Windows installer. No admin rights needed. BOO updates itself. | Windows 10 (version 2004 or later) or Windows 11, 64-bit | [Download for Windows](https://github.com/connect-abdullah/Boo_Notch/releases/download/v1.0.3/BOO-Setup-1.0.3.exe) |
-| **BOO-Portable-1.0.3.exe** | Windows, runs without installing | Same as above | [Download portable](https://github.com/connect-abdullah/Boo_Notch/releases/download/v1.0.3/BOO-Portable-1.0.3.exe) |
+| **BOO-Setup-1.0.3.1.exe** | Windows installer. No admin rights needed. BOO updates itself. | Windows 10 (version 2004 or later) or Windows 11, 64-bit | [Download for Windows](https://github.com/connect-abdullah/Boo_Notch/releases/download/v1.0.3.1/BOO-Setup-1.0.3.1.exe) |
+| **BOO-Portable-1.0.3.1.exe** | Windows, runs without installing | Same as above | [Download portable](https://github.com/connect-abdullah/Boo_Notch/releases/download/v1.0.3.1/BOO-Portable-1.0.3.1.exe) |
 | Source code | Build it yourself, see [Set up locally](#set-up-locally) | Xcode on an Apple Silicon Mac, or Node.js 20+ on Windows | [View on GitHub](https://github.com/connect-abdullah/Boo_Notch) |
 
 **First launch on Windows:** the installer is not code-signed yet, so SmartScreen may show "Windows protected your PC". Click **More info**, then **Run anyway**.
@@ -224,7 +224,7 @@ npm test          # unit tests
 npm run package   # writes BOO-Setup-<version>.exe and BOO-Portable-<version>.exe to windows/release
 ```
 
-Apple Reminders and Apple Calendar have no Windows API. On Windows, reminders are BOO's own list and calendars come from iCal links (Google, Outlook, iCloud). Signing in to Microsoft To Do and Outlook needs a Microsoft app ID, which the 1.0.3 download does not include yet. Details are in [windows/README.md](windows/README.md).
+Apple Reminders and Apple Calendar have no Windows API. On Windows, reminders are BOO's own list and calendars come from iCal links (Google, Outlook, iCloud). Signing in to Microsoft To Do and Outlook needs a Microsoft app ID, which the 1.0.3.1 download does not include yet. Details are in [windows/README.md](windows/README.md).
 
 ---
 
