@@ -47,6 +47,14 @@ This list describes the Mac app. The Windows app has nearly all of it; [windows/
 - Calendar events are **read-only**. Boo Notch does not create or edit them.
 - **Sync with iPhone and Apple Watch:** Boo Notch has no iPhone or Watch app. Your calendars and Reminders stay in sync with those devices through iCloud, and Boo Notch shows what is in them on your Mac.
 
+### Sync between your Mac and your PC
+- Pair the two once with a code: **Settings → Sync with PC** on the Mac, **Settings → Sync with Mac** in Windows.
+- Kept the same on both: tasks, notes, finished focus sessions, calendar links, and the Claude, Codex and Cursor sign-ins the usage meters read with.
+- Apple Reminders from the Mac show on the PC. Tick one or add one there and it is saved in Apple Reminders.
+- Not synced: your companion, the look of the notch or pill, and your shortcut.
+- Direct and encrypted, over your own network: no account, no server. Both computers need to be awake, on the same Wi-Fi, with Boo open. Apart, each keeps working and they catch up when they meet. Office, university and guest Wi-Fi often block it.
+- Edited the same note on both while apart? Both texts are kept. For a task, the later change wins.
+
 ### AI usage meters
 Meters are off by default. Turn on the providers you use under **Settings → Provider Accounts**. Only enabled meters appear in the notch.
 
@@ -75,7 +83,7 @@ Boo Notch never invents a percentage. If a provider does not report a value, the
 ### Privacy
 - Tasks, notes, focus history, Buddy Pass data and cached calendar details are stored on your Mac.
 - Calendar links, OAuth tokens and API keys are stored in the macOS Keychain.
-- Boo Notch does not send task titles, notes, URLs, meeting details or credentials anywhere.
+- Boo Notch does not send task titles, notes, URLs, meeting details or credentials anywhere, except straight to your own PC if you pair one. It shares the short-lived access tokens the usage meters read with, never a password or a refresh token.
 - Opening **Settings → Support / About** asks GitHub for the latest release, to tell you if an update is available. Nothing about you or your data is sent.
 - You can export your local data as JSON, or delete it.
 
@@ -83,13 +91,13 @@ Boo Notch never invents a percentage. If a provider does not report a value, the
 
 ## Download
 
-Get the Mac app from the [latest release](https://github.com/connect-abdullah/Boo_Notch/releases/latest) and the Windows app from [1.0.3.1](https://github.com/connect-abdullah/Boo_Notch/releases/tag/v1.0.3.1).
+Get the Mac app from the [latest release](https://github.com/connect-abdullah/Boo_Notch/releases/latest) and the Windows app from the same page.
 
 | File | What it is | Requirements | Download |
 |---|---|---|---|
 | **BOO.dmg** | Mac app. Open it and drag **BOO** into **Applications**. | Apple Silicon Mac, macOS 14 or later | [Download BOO.dmg](https://github.com/connect-abdullah/Boo_Notch/releases/latest/download/BOO.dmg) |
-| **BOO-Setup-1.0.3.1.exe** | Windows installer. No admin rights needed. BOO updates itself. | Windows 10 (version 2004 or later) or Windows 11, 64-bit | [Download for Windows](https://github.com/connect-abdullah/Boo_Notch/releases/download/v1.0.3.1/BOO-Setup-1.0.3.1.exe) |
-| **BOO-Portable-1.0.3.1.exe** | Windows, runs without installing | Same as above | [Download portable](https://github.com/connect-abdullah/Boo_Notch/releases/download/v1.0.3.1/BOO-Portable-1.0.3.1.exe) |
+| **BOO-Setup-1.0.4.exe** | Windows installer. No admin rights needed. BOO updates itself. | Windows 10 (version 2004 or later) or Windows 11, 64-bit | [Download for Windows](https://github.com/connect-abdullah/Boo_Notch/releases/download/v1.0.4/BOO-Setup-1.0.4.exe) |
+| **BOO-Portable-1.0.4.exe** | Windows, runs without installing | Same as above | [Download portable](https://github.com/connect-abdullah/Boo_Notch/releases/download/v1.0.4/BOO-Portable-1.0.4.exe) |
 | Source code | Build it yourself, see [Set up locally](#set-up-locally) | Xcode on an Apple Silicon Mac, or Node.js 20+ on Windows | [View on GitHub](https://github.com/connect-abdullah/Boo_Notch) |
 
 **First launch on Windows:** the installer is not code-signed yet, so SmartScreen may show "Windows protected your PC". Click **More info**, then **Run anyway**.
@@ -224,7 +232,7 @@ npm test          # unit tests
 npm run package   # writes BOO-Setup-<version>.exe and BOO-Portable-<version>.exe to windows/release
 ```
 
-Apple Reminders and Apple Calendar have no Windows API. On Windows, reminders are BOO's own list and calendars come from iCal links (Google, Outlook, iCloud). Signing in to Microsoft To Do and Outlook needs a Microsoft app ID, which the 1.0.3.1 download does not include yet. Details are in [windows/README.md](windows/README.md).
+Apple Reminders and Apple Calendar have no Windows API. On Windows, reminders are BOO's own list (or your Mac's, when the two are paired) and calendars come from iCal links (Google, Outlook, iCloud). Signing in to Microsoft To Do and Outlook needs a Microsoft app ID, which the 1.0.4 download does not include yet. Details are in [windows/README.md](windows/README.md).
 
 ---
 

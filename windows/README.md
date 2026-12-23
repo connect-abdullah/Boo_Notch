@@ -33,11 +33,12 @@ The videos were recorded with version 1.0.1. One clip per feature is in [`demo/c
 | Music | What **Spotify** or **Apple Music** is playing, through Windows' own media controls (Media Player too; browsers and other players with a toggle). Waves in the pill, with play/pause right there; a Music tab with artwork, a progress bar you can drag, previous/next, and lyrics from LRCLIB that light up as they are sung (LRCLIB only receives the song, artist, album and length). Off in Settings → General. |
 | AI usage meters | One **Connect** press per provider: BOO finds the sign-in, or installs and signs in with the provider's own tools in a visible PowerShell window, then picks it up by itself. **Claude Code**: its sign-in in `%USERPROFILE%\.claude\.credentials.json`, renewed through Claude Code itself when it has expired; if it isn't installed, Anthropic's official `install.ps1`. **Codex**: live account usage, with the session logs as the fallback; installs with npm. **Cursor**: plan usage from the signed-in Cursor app. Meters are off until connected. |
 | Keep Awake | Prevents sleep for a set time, with the screen on or off. Point at the mug to fill it and click to choose how long. On a laptop, **Stay awake with the lid closed** sets "When I close the lid" to "Do nothing" while it runs and puts your setting back afterwards (also after a crash), the Windows version of the Mac's `pmset disablesleep`. |
+| Sync with Mac | Pair with BOO on a Mac on the same network (Settings → Sync with Mac): tasks, notes, focus history, calendar links, provider sign-ins and Apple Reminders. The PC connects to the Mac on TCP port 47816, so Windows Firewall has nothing to allow. The protocol is described in `src/core/sync.ts`. |
 | Privacy | Local JSON in `%APPDATA%\BOO`. Calendar links encrypted with Windows DPAPI. Hidden from screen capture and sharing by default. Export or delete everything from Settings. |
 
 ### Differences from the Mac app
 
-- **Reminders and Calendar** come from your Microsoft account (Microsoft To Do and Outlook) instead of Apple's EventKit, which has no Windows version. iCal links still work for any calendar.
+- **Reminders and Calendar** come from your Microsoft account (Microsoft To Do and Outlook) instead of Apple's EventKit, which has no Windows version. iCal links still work for any calendar. Paired with a Mac, BOO shows its Apple Reminders.
 - **Windows Share** replaces AirDrop in the Files tab.
 - **No timer capsule beside a notch.** That Mac 1.0.1 feature is for MacBook hardware notches; the Windows pill already holds the timer.
 - **Sounds.** Windows has no "Pop" or "Glass" system sounds, so BOO synthesises similar ones.

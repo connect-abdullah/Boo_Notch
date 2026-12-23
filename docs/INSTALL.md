@@ -4,7 +4,7 @@ Boo Notch is a free, open-source app. This page explains how to install it, and 
 
 ## Windows
 
-1. Download **BOO-Setup-1.0.3.1.exe** from the [1.0.3.1 release](https://github.com/connect-abdullah/Boo_Notch/releases/tag/v1.0.3.1). You need Windows 10 (version 2004 or later) or Windows 11, 64-bit. **BOO-Portable-1.0.3.1.exe** runs without installing.
+1. Download **BOO-Setup-1.0.4.exe** from the [latest release](https://github.com/connect-abdullah/Boo_Notch/releases/latest). You need Windows 10 (version 2004 or later) or Windows 11, 64-bit. **BOO-Portable-1.0.4.exe** runs without installing.
 2. Open it. The installer is not code-signed yet, so SmartScreen may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 3. Follow the installer. BOO appears in a pill at the top of your screen.
 
