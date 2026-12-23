@@ -681,7 +681,7 @@ class BooApp {
     p[key] = value;
     // BOO must stay reachable: the pill and the tray icon are never both off.
     if (key === 'showPill' && !value && !p.showTrayIcon) { p.showTrayIcon = true; this.setupTray(); }
-    if (key === 'showTrayIcon' && !value && !p.showPill) { p.showPill = true; this.notch.setShown(true); }
+    if (key === 'showTrayIcon' && !value && !p.showPill) { p.showPill = true; this.notch.refreshShown(); }
     this.store.save();
     switch (key) {
       case 'hotkey': this.registerHotkey(); break;
@@ -690,7 +690,7 @@ class BooApp {
       case 'launchAtLogin': this.applyLoginItem(); break;
       case 'hideFromScreenCapture': this.notch.applyContentProtection(); break;
       case 'showTrayIcon': this.setupTray(); break;
-      case 'showPill': this.notch.setShown(!!value); this.rebuildTrayMenu(); break;
+      case 'showPill': this.notch.refreshShown(); this.rebuildTrayMenu(); break;
       case 'keepScreenOn': this.keepAwake.refresh(); break;
       case 'holidayOutfits': this.applyHolidayOutfit(); break;
       case 'meetingLeadMinutes': this.tickMeeting(); break;

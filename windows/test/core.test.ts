@@ -510,7 +510,7 @@ describe('Mac 1.0.2 and 1.0.3', () => {
 
 // The helpers run in Windows PowerShell, so only Windows can check them (CI does).
 describe.runIf(process.platform === 'win32')('PowerShell helpers', () => {
-  it.each(['winrt.ps1', 'share.ps1'])('%s parses', async (file) => {
+  it.each(['winrt.ps1', 'share.ps1', 'screen.ps1'])('%s parses', async (file) => {
     const { execFileSync } = await import('node:child_process');
     const script = `$e = $null; [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'src/main/helpers/${file}'), [ref]$null, [ref]$e); if ($e) { $e | Out-String; exit 1 }`;
     execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script]);
@@ -522,6 +522,12 @@ describe.runIf(process.platform === 'win32')('PowerShell helpers', () => {
     expect(out.trim()).toBe('ok');
   }, 60_000);
 });
+
+  it('screen.ps1 reports full screen and keeps the pill on top', async () => {
+    const { execFileSync } = await import('node:child_process');
+    const out = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', 'test/screen.ps1'], { encoding: 'utf8', timeout: 50_000 });
+    expect(JSON.parse(out.trim().split('\n').pop()!)).toEqual({ normal: false, topAfterTopmost: true, maximized: false, fullScreen: true, minimized: false, helperEnded: true });
+  }, 60_000);
 
 describe('Cursor app token on Windows', () => {
   it('decrypts Chromium v10 safe storage', async () => {

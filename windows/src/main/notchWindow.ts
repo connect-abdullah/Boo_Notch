@@ -1,7 +1,9 @@
 import { BrowserWindow, screen, type Rectangle } from 'electron';
+import { spawn } from 'node:child_process';
 import path from 'node:path';
 import type { Preferences } from '../shared/types';
 import { PILL_WIDTH } from '../core/pill';
+import { helperPath } from './music';
 
 const EXPANDED_W = 968; // 960 panel + 4px shadow margin each side, like the Mac panel's padding
 const EXPANDED_H = 348;
@@ -29,6 +31,8 @@ export class NotchWindow {
   private enteredSinceExpand = false;
   private expandedAt = 0;
   private poll: NodeJS.Timeout;
+  /** Another app fills this display (a film, a game, F11): BOO steps aside until it is gone, like the Mac's. */
+  private covered = false;
 
   constructor(private prefs: () => Preferences, private onExpandedChange: (expanded: boolean) => void, devTools: boolean) {
     this.win = new BrowserWindow({
@@ -60,7 +64,7 @@ export class NotchWindow {
     this.win.setVisibleOnAllWorkspaces(true);
     this.applyContentProtection();
     this.win.loadFile(path.join(__dirname, 'renderer', 'notch.html'));
-    this.win.once('ready-to-show', () => { this.layout(); if (this.prefs().showPill) this.win.showInactive(); });
+    this.win.once('ready-to-show', () => { this.refreshShown(); this.watchScreen(); });
     this.win.on('blur', () => {
       // Clicking anywhere else closes the panel, unless a dialog or text field is holding it open.
       // Focus can bounce right after a hotkey or tray open (the launching app regains it): ignore that.
@@ -73,6 +77,23 @@ export class NotchWindow {
     screen.on('display-added', () => this.layout());
     screen.on('display-removed', () => this.layout());
     this.poll = setInterval(() => this.trackPointer(), 80);
+  }
+
+  /** Full screen and staying on top are read by helpers/screen.ps1. Without PowerShell the pill simply stays visible. */
+  private watchScreen(failures = 0) {
+    if (process.platform !== 'win32' || this.win.isDestroyed()) return;
+    const pill = this.win.getNativeWindowHandle().readBigInt64LE().toString();
+    const child = spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', helperPath('screen.ps1'), '-Pill', pill],
+      { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+    child.stdout.setEncoding('utf8');
+    child.stdout.on('data', (d: string) => { this.covered = d.trim().endsWith('true'); this.refreshShown(); });
+    child.on('error', () => { /* 'close' follows */ });
+    child.on('close', () => {
+      if (this.win.isDestroyed()) return;
+      if (this.covered) { this.covered = false; this.refreshShown(); }
+      // Restart with a growing pause, so a broken PowerShell never spins.
+      setTimeout(() => this.watchScreen(failures + 1), Math.min(60_000, 2000 * 2 ** failures));
+    });
   }
 
   applyContentProtection() {
@@ -156,6 +177,7 @@ export class NotchWindow {
     if (this.expanded || !this.closing || this.win.isDestroyed()) return;
     this.stopClosing();
     this.layout();
+    if (this.covered) this.win.hide(); // opened by the shortcut over a full-screen app
   }
 
   toggle() {
@@ -163,10 +185,10 @@ export class NotchWindow {
     else this.expand(true);
   }
 
-  /** Hides or shows the whole pill (Hide BOO). A hidden BOO opens again from the tray or the hotkey. */
-  setShown(shown: boolean) {
+  /** Shows the pill, or hides it whole: Hide BOO, or a full-screen app. The tray and the hotkey still open it. */
+  refreshShown() {
     if (this.win.isDestroyed()) return;
-    if (shown) { this.layout(); this.win.showInactive(); }
+    if (this.prefs().showPill && !this.covered) { this.layout(); this.win.showInactive(); }
     else { this.collapse(); this.finishCollapse(); this.win.hide(); }
   }
 
@@ -179,12 +201,12 @@ export class NotchWindow {
 
   /** Hover-to-open and leave-to-close, polled because a transparent topmost window gets no reliable mouseleave. */
   private trackPointer() {
-    if (this.win.isDestroyed() || !this.win.isVisible()) return;
+    if (this.win.isDestroyed() || this.closing) return;
+    // The pill moves to whichever display the pointer goes to, but never while it is open. Hidden by a full-screen app, it still follows.
+    if (!this.expanded && this.prefs().followActiveDisplay && this.display().id !== this.displayID) this.layout();
+    if (!this.win.isVisible()) return;
     const now = Date.now();
-    if (this.closing) return;
     if (!this.expanded) {
-      // The pill moves to whichever display the pointer goes to, but never while it is open.
-      if (this.prefs().followActiveDisplay && this.display().id !== this.displayID) this.layout();
       if (!this.prefs().openOnHover) { this.hoverSince = null; return; }
       const inside = this.cursorInside(0);
       if (!inside) this.hoverArmed = true;
