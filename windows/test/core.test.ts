@@ -47,8 +47,8 @@ describe('tasks (port of TaskServiceTests)', () => {
   it('allows only one active focus task', () => {
     let tasks = T.addTask(T.addTask([], 'A', 1), 'B', 2);
     const [b, a] = T.listedTasks(tasks, true);
-    tasks = T.setActiveFocus(tasks, a.id, 3);
-    tasks = T.setActiveFocus(tasks, b.id, 4);
+    tasks = T.setActiveFocus(tasks, a.id);
+    tasks = T.setActiveFocus(tasks, b.id);
     expect(tasks.find((t) => t.id === a.id)!.isActiveFocus).toBe(false);
     expect(tasks.find((t) => t.id === b.id)!.isActiveFocus).toBe(true);
   });
@@ -57,7 +57,7 @@ describe('tasks (port of TaskServiceTests)', () => {
     let tasks: TaskItem[] = [];
     for (const t of ['A', 'B', 'C']) tasks = T.addTask(tasks, t, 0);
     const c = T.listedTasks(tasks, true)[0];
-    tasks = T.move(tasks, c.id, 2, true);
+    tasks = T.move(tasks, c.id, 2, true, 9);
     expect(T.listedTasks(tasks, true).map((t) => t.title)).toEqual(['B', 'A', 'C']);
   });
 

@@ -84,9 +84,10 @@ export function remove(tasks: TaskItem[], id: string) {
   return tasks.filter((t) => t.id !== id);
 }
 
-export function setActiveFocus(tasks: TaskItem[], id: string, now: number) {
+/** Not an edit: `updatedAt` decides which computer's text wins in a sync, and this belongs to one computer. */
+export function setActiveFocus(tasks: TaskItem[], id: string) {
   return tasks.map((t) =>
-    t.id === id ? { ...t, isActiveFocus: true, updatedAt: now } : t.isActiveFocus ? { ...t, isActiveFocus: false } : t,
+    t.id === id ? { ...t, isActiveFocus: true } : t.isActiveFocus ? { ...t, isActiveFocus: false } : t,
   );
 }
 
@@ -94,12 +95,12 @@ export function clearActiveFocus(tasks: TaskItem[]) {
   return tasks.map((t) => (t.isActiveFocus ? { ...t, isActiveFocus: false } : t));
 }
 
-export function addFocusSeconds(tasks: TaskItem[], id: string, seconds: number, now: number) {
-  return patch(tasks, id, now, (t) => ({ totalFocusSeconds: t.totalFocusSeconds + Math.max(0, seconds) }));
+export function addFocusSeconds(tasks: TaskItem[], id: string, seconds: number) {
+  return tasks.map((t) => (t.id === id ? { ...t, totalFocusSeconds: t.totalFocusSeconds + Math.max(0, seconds) } : t));
 }
 
 /** Moves a task to `toIndex` within the listed order and renumbers everyone. */
-export function move(tasks: TaskItem[], id: string, toIndex: number, showCompleted: boolean): TaskItem[] {
+export function move(tasks: TaskItem[], id: string, toIndex: number, showCompleted: boolean, now: number): TaskItem[] {
   const visible = listedTasks(tasks, showCompleted);
   const from = visible.findIndex((t) => t.id === id);
   if (from < 0) return tasks;
@@ -107,7 +108,7 @@ export function move(tasks: TaskItem[], id: string, toIndex: number, showComplet
   const [moved] = items.splice(from, 1);
   items.splice(Math.max(0, Math.min(items.length, toIndex)), 0, moved);
   const order = new Map(items.map((t, i) => [t.id, i]));
-  return tasks.map((t) => (order.has(t.id) ? { ...t, sortOrder: order.get(t.id)! } : t));
+  return tasks.map((t) => (order.has(t.id) && order.get(t.id) !== t.sortOrder ? { ...t, sortOrder: order.get(t.id)!, updatedAt: now } : t));
 }
 
 export function clearCompleted(tasks: TaskItem[]) {
