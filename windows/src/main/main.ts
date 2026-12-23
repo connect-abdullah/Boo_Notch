@@ -231,7 +231,7 @@ class BooApp {
   private snapshot(): AppState {
     const companion = { ...this.data.companion!, mood: this.mood() };
     return {
-      version: app.getVersion(),
+      version: process.env.BOO_VERSION!,
       platform: process.platform,
       tasks: this.data.tasks,
       sessions: this.data.sessions,

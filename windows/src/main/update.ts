@@ -41,7 +41,7 @@ export class UpdateService {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       this.release = newestWindowsRelease(await r.json());
       if (!this.release) this.set({ kind: 'noRelease' });
-      else if (!isNewer(this.release.version, app.getVersion())) this.set({ kind: 'upToDate' });
+      else if (!isNewer(this.release.version, process.env.BOO_VERSION!)) this.set({ kind: 'upToDate' });
       else this.set({ kind: 'available', version: this.release.version, notesURL: this.release.notesURL, canInstall: this.canInstall });
     } catch {
       this.set({ kind: 'failed', message: 'Couldn’t check for updates.' });

@@ -299,6 +299,9 @@ function useLinger(): [ReadonlySet<string>, (id: string) => void] {
   }];
 }
 
+/** Task fields grow with long text, but a task is still one line: pasted line breaks become spaces. */
+const oneLine = (s: string) => s.replace(/\s*\n\s*/g, ' ');
+
 function TasksCard({ state }: { state: AppState }) {
   const [lingering, linger] = useLinger();
   const tasks = listedTasks(state.tasks, state.preferences.showCompletedTasks, lingering);
@@ -307,9 +310,6 @@ function TasksCard({ state }: { state: AppState }) {
   const [link, setLink] = useState('');
   const [showLink, setShowLink] = useState(false);
   const [dragID, setDragID] = useState<string | null>(null);
-/** Task fields grow with long text, but a task is still one line: pasted line breaks become spaces. */
-const oneLine = (s: string) => s.replace(/\s*\n\s*/g, ' ');
-
   const linkOK = !link.trim() || isValidHTTPURL(link.trim());
 
   function add() {
@@ -388,7 +388,7 @@ function TaskRow({ task, active, dragging, onComplete, onDragStart, onDragEnd, o
           onKeyDown={(e) => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') { setText(task.title); setEditing(false); } }} />
       ) : (
         <span className="task-title" onDoubleClick={() => !task.isCompleted && setEditing(true)} title="Double-click to edit">
-          {task.title}
+          <span>{task.title}</span>
           {domain && <button className="task-link" title={task.urlString ?? ''} onClick={() => void act.openTaskLink(task.id)}>{domain}</button>}
         </span>
       )}

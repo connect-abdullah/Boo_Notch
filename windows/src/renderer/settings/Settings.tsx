@@ -576,10 +576,11 @@ function Privacy({ s }: { s: AppState }) {
 
 /** The current version only, like the Mac's WhatsNewView; older ones are in the changelog on the website. */
 const WHATS_NEW = [
-  '442 animated pixel companions, with search and categories.',
-  'Pixel-art outfits that fit each pixel companion.',
-  'Update BOO from Settings → Support / About.',
-  'Your preview, name and outfits stay in view while you browse companions.',
+  'BOO hides while another app is full screen, and comes back after.',
+  'The pill stays above every other window.',
+  'An Update button appears in the panel when a new version is out.',
+  'Pick the pill’s color from swatches in Settings → General.',
+  'Task cards grow to fit their text.',
 ];
 
 function WhatsNew({ s }: { s: AppState }) {

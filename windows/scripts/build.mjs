@@ -5,6 +5,8 @@ import path from 'node:path';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const out = path.join(root, 'dist');
+// The version BOO shows and compares: npm allows only three numbers in "version", a Windows-only release adds a fourth.
+const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).build.buildVersion;
 const prod = process.env.NODE_ENV === 'production' || process.argv.includes('--prod');
 fs.rmSync(out, { recursive: true, force: true });
 
@@ -19,7 +21,7 @@ await build({
   format: 'cjs',
   external: ['electron'],
   // The Microsoft app registration's client ID is baked in at build time (see README, "Microsoft account").
-  define: { 'process.env.BOO_MS_CLIENT_ID': JSON.stringify(process.env.BOO_MS_CLIENT_ID ?? '') },
+  define: { 'process.env.BOO_MS_CLIENT_ID': JSON.stringify(process.env.BOO_MS_CLIENT_ID ?? ''), 'process.env.BOO_VERSION': JSON.stringify(version) },
 });
 
 await build({

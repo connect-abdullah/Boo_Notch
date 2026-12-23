@@ -505,6 +505,7 @@ describe('Mac 1.0.2 and 1.0.3', () => {
     expect(newestWindowsRelease([list[0]])).toBeNull();
     expect(newestWindowsRelease({ message: 'rate limited' })).toBeNull();
     expect([isNewer('1.0.3', '1.0.3'), isNewer('1.1', '1.0.9'), isNewer('1.0.3', '1.0.10')]).toEqual([false, true, false]);
+    expect([isNewer('1.0.3.1', '1.0.3'), isNewer('1.0.3', '1.0.3.1'), isNewer('1.0.4', '1.0.3.1')]).toEqual([true, false, true]);
   });
 });
 
@@ -521,13 +522,13 @@ describe.runIf(process.platform === 'win32')('PowerShell helpers', () => {
     const out = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', 'src/main/helpers/share.ps1', '-Check'], { encoding: 'utf8' });
     expect(out.trim()).toBe('ok');
   }, 60_000);
-});
 
   it('screen.ps1 reports full screen and keeps the pill on top', async () => {
     const { execFileSync } = await import('node:child_process');
     const out = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', 'test/screen.ps1'], { encoding: 'utf8', timeout: 50_000 });
     expect(JSON.parse(out.trim().split('\n').pop()!)).toEqual({ normal: false, topAfterTopmost: true, maximized: false, fullScreen: true, minimized: false, helperEnded: true });
   }, 60_000);
+});
 
 describe('Cursor app token on Windows', () => {
   it('decrypts Chromium v10 safe storage', async () => {

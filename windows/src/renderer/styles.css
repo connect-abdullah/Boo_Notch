@@ -160,9 +160,9 @@ input, textarea { font: inherit; color: inherit; }
 .task-edit { flex: 1; min-width: 0; margin: -2px -4px; border: 0; background: rgba(255, 255, 255, 0.6); border-radius: 4px; padding: 2px 4px; color: var(--ink); user-select: text; }
 .task-add { display: flex; align-items: center; gap: 4px; flex: none; }
 .task-input { flex: 1; min-width: 0; height: 32px; border: 0; border-radius: 8px; padding: 0 8px; background: rgba(255, 255, 255, 0.45); color: var(--ink); user-select: text; }
+textarea.task-input { height: auto; max-height: 80px; padding: 8px; }
 .task-input::placeholder { color: var(--ink3); }
 .task-input.small { flex: none; height: 28px; font-size: var(--t-small); }
-textarea.task-input { height: auto; max-height: 80px; padding: 8px; }
 .task-input.invalid { box-shadow: inset 0 0 0 1.5px var(--danger); }
 .round-add { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--tasks); display: grid; place-items: center; flex: none; }
 
