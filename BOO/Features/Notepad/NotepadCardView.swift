@@ -4,6 +4,7 @@ struct NotepadCardView: View {
     @EnvironmentObject var notepad: NotepadService
     @State private var localText: String = ""
     @State private var didLoad = false
+    @State private var revision = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -17,7 +18,7 @@ struct NotepadCardView: View {
             .foregroundStyle(BOOTheme.ink)
 
             ZStack(alignment: .topLeading) {
-                FocusableTextEditor(text: $localText)
+                FocusableTextEditor(text: $localText, revision: revision)
                     .frame(minHeight: 120)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Color.white.opacity(0.45))
@@ -47,7 +48,11 @@ struct NotepadCardView: View {
             }
         }
         .onChange(of: localText) { _, newValue in
-            notepad.save(newValue)
+            if newValue != notepad.todayContent { notepad.save(newValue) }
+        }
+        .onChange(of: notepad.revision) { _, new in
+            localText = notepad.todayContent
+            revision = new // in the same update as the text, see FocusableTextEditor
         }
         .booDisableWritingTools()
     }

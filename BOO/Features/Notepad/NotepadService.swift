@@ -9,9 +9,26 @@ final class NotepadService: ObservableObject {
     private(set) var todayContent: String = ""
     @Published private(set) var dayKey: String = ""
     @Published private(set) var wordCount: Int = 0
+    /// Goes up when the text was replaced from outside the editor (a new day, or a paired PC), so the editor reloads it.
+    @Published private(set) var revision = 0
+    private var dayObserver: Any?
 
     init(modelContext: ModelContext) {
         self.modelContext = modelContext
+        // Without this a BOO that is never restarted keeps writing into the day it was opened.
+        dayObserver = NotificationCenter.default.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in
+                self?.ensureToday()
+                self?.revision += 1
+            }
+        }
+    }
+
+    /// Today's note changed on a paired PC; it is already saved.
+    func adopt(_ content: String) {
+        todayContent = content
+        wordCount = Self.countWords(content)
+        revision += 1
     }
 
     func ensureToday() {

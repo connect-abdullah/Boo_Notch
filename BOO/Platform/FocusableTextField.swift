@@ -97,6 +97,8 @@ final class FirstMouseTextField: NSTextField {
 
 struct FocusableTextEditor: NSViewRepresentable {
     @Binding var text: String
+    /// Change it together with `text` to replace what is in the editor even while it has the cursor.
+    var revision = 0
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -151,7 +153,10 @@ struct FocusableTextEditor: NSViewRepresentable {
         let width = max(nsView.bounds.width, 50)
         tv.minSize = NSSize(width: width, height: 0)
         tv.textContainer?.containerSize = NSSize(width: width, height: CGFloat.greatestFiniteMagnitude)
-        if tv.string != text, tv.window?.firstResponder !== tv {
+        // While typing, SwiftUI can hand back an older text; only a new revision replaces it under the cursor.
+        let replaced = context.coordinator.revision != revision
+        context.coordinator.revision = revision
+        if tv.string != text, replaced || tv.window?.firstResponder !== tv {
             tv.string = text
             tv.textColor = BOOTheme.nsInk
         }
@@ -161,8 +166,9 @@ struct FocusableTextEditor: NSViewRepresentable {
 
     final class Coordinator: NSObject, NSTextViewDelegate {
         var parent: FocusableTextEditor
+        var revision: Int
         weak var textView: NSTextView?
-        init(_ parent: FocusableTextEditor) { self.parent = parent }
+        init(_ parent: FocusableTextEditor) { self.parent = parent; revision = parent.revision }
 
         func textDidBeginEditing(_ notification: Notification) {
             if let tv = notification.object as? NSTextView {
