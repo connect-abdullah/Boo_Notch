@@ -9,15 +9,13 @@ npm run lint && npm run build
 
 ## Videos and screenshots
 
-`video/` is a Remotion project cloned from the app's promo, with feature clips and stills added.
-It renders into `public/videos` and `public/images`.
+`video/` is a Remotion project: the promo, plus a clip and a still for each feature card. One script renders all of them
+into `public/videos` and `public/images` (it needs `ffmpeg`):
 
 ```bash
 cd video
-npx remotion studio
-npx remotion render BooPromo ../public/videos/hero.mp4 --crf=22
-npx remotion render Clip-focus ../public/videos/focus.mp4 --crf=24   # also Clip-meeting, Clip-insights, Clip-awake
-npx remotion still Frame-open ../public/images/open.png               # also Frame-insights, Frame-awake, Frame-meet
+npx remotion studio   # preview
+./render.sh           # the promo lands in out/boo-promo.mp4, the same video without sound in public/videos/hero.mp4
 ```
 
 ## Before deploying
