@@ -4,15 +4,12 @@ struct WhatsNewView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("What's New").font(.largeTitle.bold())
-            Text("BOO 1.0.3").font(.title2.bold())
+            Text("BOO 1.0.4").font(.title2.bold())
             Text("December 2026").foregroundStyle(.secondary)
 
-            change("new", "442 animated pixel companions, from Pixel It Up by Wajahat Karim")
-            change("new", "Search and browse companions by category")
-            change("new", "Pixel-art outfits that fit each companion")
-            change("new", "Update BOO from Settings → Support / About")
-            change("better", "The Companion page keeps your preview, name and outfits in view while you browse")
-            change("fixed", "Clicking near the notch no longer opens the Files tab; drag a file toward it to open")
+            change("new", "Sync with BOO on Windows over your own Wi-Fi, in Settings → Sync with PC")
+            change("new", "Tasks, notes, focus history, calendar links, provider sign-ins and Apple Reminders stay the same on both")
+            change("fixed", "The notepad starts a new page each day, even when BOO is never restarted")
         }
     }
 
