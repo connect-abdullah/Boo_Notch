@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
@@ -20,7 +20,7 @@ import {
   Bell, CalendarDays, ChartColumn, Coffee, Hand, IdCard, Info, ListChecks, Play, RotateCcw, Settings, Smile, Sparkles, Timer, ToggleRight,
 } from 'lucide-react';
 import { themes, defaultThemeSlug } from '../../astryx-themes';
-import type { AppState, FeatureID, FeaturePreset, ICSSlot, PillThemeID, Preferences, UsageProviderID } from '../../shared/types';
+import type { AppState, FeatureID, FeaturePreset, ICSSlot, Preferences, UsageProviderID } from '../../shared/types';
 import { SOUND_NAMES } from '../../shared/types';
 import { act, useAppState } from '../api';
 import { playSound } from '../sound';
@@ -55,9 +55,10 @@ const SECTIONS: { id: Section; title: string; icon: typeof Settings }[] = [
 ];
 
 // Every section shares one frame, one row height and two control widths, so nothing moves when you switch section.
-const fillViewport: CSSProperties = { height: '100dvh' };
+// Fixed to the window: only the pane on the right scrolls, never the page with the sidebar in it.
+const fillViewport: CSSProperties = { position: 'fixed', inset: 0, height: '100%' };
 const pageScroll: CSSProperties = { scrollbarGutter: 'stable', scrollbarWidth: 'thin' };
-const pageWidth: CSSProperties = { maxWidth: 720 };
+const pageWidth: CSSProperties = { width: '100%', maxWidth: 720 };
 const rowStyle: CSSProperties = { minHeight: 52, paddingBlock: 'var(--spacing-2)' };
 const cardInset: CSSProperties = { paddingInline: 'var(--spacing-4)' };
 const FIELD_W = 140;
@@ -107,7 +108,7 @@ function App() {
             {section === 'reminders' && <Reminders s={state} />}
             {section === 'calendar' && <Calendar s={state} />}
             {section === 'companion' && <CompanionPage s={state} />}
-            {section === 'buddyPass' && <BuddyPass state={state} width={460} />}
+            {section === 'buddyPass' && <BuddyPassPage s={state} />}
             {section === 'providers' && <Providers s={state} />}
             {section === 'keepAwake' && <KeepAwake s={state} />}
             {section === 'privacy' && <Privacy s={state} />}
@@ -186,11 +187,12 @@ function General({ s }: { s: AppState }) {
         </Row>
         <Toggle s={s} k="followActiveDisplay" label="Follow the display I’m using" description="Off keeps the pill on the main display." />
         <Toggle s={s} k="showCompanionCollapsed" label="Show the companion in the pill" />
-        <Row label="Pill color">
-          <HStack gap={2} vAlign="center">
-            <span className="swatch" style={{ background: PILL_THEMES.find((t) => t.id === s.preferences.pillTheme)?.color }} />
-            <Selector size="sm" label="Pill color" isLabelHidden width={FIELD_W} options={PILL_THEMES.map((t) => ({ label: t.title, value: t.id }))} value={s.preferences.pillTheme}
-              onChange={(v: string | null) => { if (v) void act.setPreference('pillTheme', v as PillThemeID); }} />
+        <Row label="Pill color" description={PILL_THEMES.find((t) => t.id === s.preferences.pillTheme)?.title}>
+          <HStack gap={2} vAlign="center" role="group" aria-label="Pill color">
+            {PILL_THEMES.map((t) => (
+              <button key={t.id} className="swatch" style={{ background: t.color }} title={t.title} aria-label={t.title} aria-pressed={t.id === s.preferences.pillTheme}
+                onClick={() => void act.setPreference('pillTheme', t.id)} />
+            ))}
           </HStack>
         </Row>
         <WidthRow s={s} k="pillWidth" label="Pill width" />
@@ -517,6 +519,21 @@ function Providers({ s }: { s: AppState }) {
       <HStack><Button label="Refresh now" variant="secondary" size="sm" onClick={() => void act.refreshUsage()} /></HStack>
     </>
   );
+}
+
+/** The card fills the page like every other section's cards. */
+function BuddyPassPage({ s }: { s: AppState }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(460);
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    const fit = () => setWidth(el.clientWidth);
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return <VStack ref={ref}><BuddyPass state={s} width={width} /></VStack>;
 }
 
 function KeepAwake({ s }: { s: AppState }) {
