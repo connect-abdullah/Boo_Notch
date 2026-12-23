@@ -1,0 +1,66 @@
+{
+  "pcPrivate": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=",
+  "macPrivate": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI=",
+  "shared": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM=",
+  "pcHello": "{\"v\":1,\"id\":\"pc\",\"pk\":\"pOCSkrZRwni5dyxWn1+puxPZBrRqtoyd+dwrRAn4ogk=\"}",
+  "macHello": "{\"v\":1,\"pk\":\"zo060cy2M+x7cMF4FKXHbs0CloUFDTRHRboFhw5YfVk=\"}",
+  "pcToMac": [
+    "i5oTPqB9BnMnu6QLI96PkYpfvWjlu8BQoA==",
+    "0gbYaeSqXogrQ2VtYTNPOut2Vwrj"
+  ],
+  "macToPC": [
+    "rvutisV3mjRHbEnubUcbvng6fFbdevY1"
+  ],
+  "code": {
+    "address": [
+      192,
+      168,
+      1,
+      23
+    ],
+    "secret": "3q2+7wB/",
+    "text": "R2M0-25YY-NPZE-Y03Z"
+  },
+  "text": [
+    {
+      "mac": "a",
+      "pc": "a",
+      "out": "a"
+    },
+    {
+      "mac": "new",
+      "pc": "old",
+      "base": "old",
+      "out": "new"
+    },
+    {
+      "mac": "old",
+      "pc": "new",
+      "base": "old",
+      "out": "new"
+    },
+    {
+      "mac": "",
+      "pc": "kept",
+      "out": "kept"
+    },
+    {
+      "mac": "",
+      "pc": "old",
+      "base": "old",
+      "out": ""
+    },
+    {
+      "mac": "from mac",
+      "pc": "from pc",
+      "base": "x",
+      "out": "from mac\n\nfrom pc"
+    },
+    {
+      "mac": "one two",
+      "pc": "one",
+      "base": "x",
+      "out": "one two"
+    }
+  ]
+}
