@@ -94,6 +94,28 @@ function MacAndPC() {
   );
 }
 
+function ClaudeCode() {
+  return (
+    <div className="flex h-full min-h-56 flex-col justify-center gap-3 rounded-2xl bg-[#120F17] p-7 text-[14px] text-[#F5F2EE]">
+      <div className="flex items-center justify-between font-mono text-[12px] text-[#9E99A8]"><span>CLAUDE CODE</span><span>sample data</span></div>
+      <div className="rounded-xl bg-white/[0.06] p-4">
+        <div className="flex items-center gap-3"><span className="size-2 shrink-0 rounded-full bg-[#EBB86B]" aria-hidden /><span className="flex-1">Fix the cart total</span><span className="text-[#EBB86B]">Needs you</span></div>
+        <div className="mt-3 rounded-lg bg-white/[0.06] px-3 py-2 font-mono text-[12px]"><span className="text-[#9E99A8]">Run</span> npm test</div>
+        <div className="mt-3 flex flex-wrap gap-2 text-[12px] font-medium">
+          <span className="rounded-full bg-[#B8AEEB] px-3 py-1.5 text-[#171A1C]">Allow</span>
+          <span className="rounded-full bg-white/[0.12] px-3 py-1.5">Always allow</span>
+          <span className="rounded-full bg-white/[0.12] px-3 py-1.5">Deny</span>
+        </div>
+      </div>
+      {[["#B8AEEB", "Write the release notes", "Working"], ["#8CD1B3", "Speed up the build", "Done"]].map(([color, title, state]) => (
+        <div key={title} className="flex items-center gap-3 rounded-xl bg-white/[0.06] px-4 py-3">
+          <span className="size-2 shrink-0 rounded-full" style={{ background: color }} aria-hidden /><span className="flex-1">{title}</span><span className="text-[#9E99A8]">{state}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function Features() {
   return (
     <section id="features" className="mx-auto max-w-6xl px-5 py-24">
@@ -116,6 +138,13 @@ export function Features() {
           <div className="md:w-1/2"><Meters /></div>
         </article>
       </div>
+      <article className="mt-5 flex flex-col rounded-3xl bg-surface p-3 md:flex-row-reverse">
+        <div className="px-4 pb-4 pt-6 md:w-1/2 md:p-8">
+          <Heading line1="Claude Code." line2="Answered from the notch." className="text-2xl md:text-3xl" />
+          <p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted">Boo tells you when Claude is done with a task, or needs you. See what it wants to run or change, then allow or deny it from the notch. A tab lists every running task. You connect it with one click, and it stays on your computer. Works on Mac and Windows.</p>
+        </div>
+        <div className="md:w-1/2"><ClaudeCode /></div>
+      </article>
       <article className="mt-5 flex flex-col rounded-3xl bg-surface p-3 md:flex-row">
         <div className="px-4 pb-4 pt-6 md:w-1/2 md:p-8">
           <Heading line1="Mac and PC." line2="In sync over your Wi-Fi." className="text-2xl md:text-3xl" />
