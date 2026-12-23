@@ -141,6 +141,7 @@ class BooApp {
     if (!app.isPackaged && process.env.BOO_DEV_ICS && !this.calendar.feedURL('other')) void this.calendar.setFeed('other', process.env.BOO_DEV_ICS);
     else if (this.on('calendar')) void this.calendar.refresh();
     this.usage.start();
+    this.updates.watch();
     this.music.sync();
     this.refreshMicrosoft();
     this.tickMeeting();
@@ -573,7 +574,10 @@ class BooApp {
         void shareFiles(helperPath('share.ps1'), list).then((ok) => { if (!ok) this.notify('Couldn’t open Windows Share', 'Drag the files out of BOO instead.'); });
       },
       checkForUpdates: () => void this.updates.check(),
-      installUpdate: () => void this.updates.install(),
+      installUpdate: async () => {
+        await this.updates.install();
+        if (this.updates.state.kind === 'failed') this.notify('BOO couldn’t update', this.updates.state.message, () => this.openSettings('about'));
+      },
       applyPreset: (preset) => {
         for (const [k, v] of Object.entries(presetPreferences(preset))) this.setPref(k as keyof Preferences, v as never);
       },

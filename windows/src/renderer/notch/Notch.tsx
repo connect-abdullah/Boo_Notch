@@ -208,6 +208,7 @@ function Expanded({ state, view, setView, art, closing }: { state: AppState; vie
           <span className="spacer" />
           {isOn(p, 'insights') && <HeaderButton title="Insights" active={view === 'insights'} onClick={() => toggle('insights')}><ChartColumn /></HeaderButton>}
           {isOn(p, 'files') && <HeaderButton title="Files" active={view === 'files'} onClick={() => toggle('files')}><Inbox /></HeaderButton>}
+          <UpdateButton u={state.update} />
           {state.preferences.musicEnabled && (
             <HeaderButton title="Music" active={view === 'music' || (state.music.active && state.music.playing)} onClick={() => toggle('music')}><Music /></HeaderButton>
           )}
@@ -253,6 +254,13 @@ function HeaderButton({ title, active, accent, onClick, children }: { title: str
       {children}
     </button>
   );
+}
+
+/** Shown only while a new version is waiting. A copy that can't replace itself opens the download page instead. */
+function UpdateButton({ u }: { u: AppState['update'] }) {
+  if (u.kind === 'installing') return <button className="update-btn" disabled title={u.step}>Updating…</button>;
+  if (u.kind !== 'available') return null;
+  return <button className="update-btn" title={`BOO ${u.version} is available`} onClick={() => void (u.canInstall ? act.installUpdate() : act.openURL(u.notesURL))}>Update</button>;
 }
 
 /** Where the companion looks: toward the pointer, from the header's top-left corner, each axis in −1…1. */

@@ -7,7 +7,7 @@ import type { UpdateState } from '../shared/types';
 import { isNewer, newestWindowsRelease, RELEASES_REPO, type WindowsRelease } from '../core/update';
 
 /**
- * Updates from GitHub releases (port of UpdateService.swift). Settings → Support / About checks when it opens; one click
+ * Updates from GitHub releases (port of UpdateService.swift). BOO checks in the background and when Settings → Support / About opens; one click
  * downloads the installer, checks it against the SHA-256 GitHub publishes, runs it silently and lets it reopen BOO.
  * Any failure leaves the installed app as it was.
  */
@@ -23,6 +23,13 @@ export class UpdateService {
 
   /** The portable exe unpacks itself to a temporary folder, so there is no installation to replace. */
   private get canInstall() { return app.isPackaged && process.platform === 'win32' && !process.env.PORTABLE_EXECUTABLE_FILE; }
+
+  /** At launch and every few hours, for the panel's Update button. An update already found stays on offer. */
+  watch() {
+    const look = () => { if (this.state.kind !== 'available') void this.check(); };
+    setTimeout(look, 10_000);
+    setInterval(look, 6 * 3600_000);
+  }
 
   async check() {
     if (this.state.kind === 'checking' || this.state.kind === 'installing') return;
