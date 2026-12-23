@@ -9,6 +9,9 @@ struct WhatsNewView: View {
 
             change("new", "Sync with BOO on Windows over your own Wi-Fi, in Settings → Sync with PC")
             change("new", "Tasks, notes, focus history, calendar links, provider sign-ins and Apple Reminders stay the same on both")
+            change("new", "Claude Code in the notch: know when a task is done, and allow or deny what it asks for. Open the Claude Code tab and press Connect")
+            change("better", "Calendar: short meeting cards. Click one for its full title and time")
+            change("fixed", "Your PC shows the same reminders as this Mac's card, not all of them")
             change("fixed", "The notepad starts a new page each day, even when BOO is never restarted")
         }
     }

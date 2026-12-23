@@ -633,6 +633,8 @@ const WHATS_NEW = [
   'Sync with BOO on your Mac over your own Wi-Fi, in Settings → Sync with Mac.',
   'Tasks, notes, focus history, calendar links and provider sign-ins stay the same on both.',
   'Apple Reminders from your Mac show here. Tick one, or add one, and it’s saved on the Mac too.',
+  'Claude Code in the pill: know when a task is done, and allow or deny what it asks for. Open the Claude Code tab and press Connect.',
+  'Calendar: short meeting cards. Click one for its full title and time.',
 ];
 
 function WhatsNew({ s }: { s: AppState }) {
