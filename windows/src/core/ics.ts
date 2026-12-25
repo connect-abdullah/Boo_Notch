@@ -178,6 +178,9 @@ export function unescapeText(s: string): string {
   return s.replace(/\\([nN,;\\])/g, (_, c: string) => (c === 'n' || c === 'N' ? '\n' : c));
 }
 
+/** Where feeds keep the call link when the event's text doesn't have it. */
+const CALL_FIELDS = ['X-GOOGLE-CONFERENCE', 'X-MICROSOFT-SKYPETEAMSMEETINGURL', 'X-MICROSOFT-ONLINEMEETINGEXTERNALLINK', 'CONFERENCE'];
+
 const DAY_CODES: Record<string, number> = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
 
 function expand(rule: string, first: Parsed, rangeEnd: number): number[] {
@@ -270,7 +273,7 @@ export function parseICS(text: string, rangeStart: number, rangeEnd: number, cal
     const title = unescapeText(e['SUMMARY']?.[0]?.value ?? 'Untitled');
     const location = e['LOCATION']?.[0] ? unescapeText(e['LOCATION'][0].value) : null;
     const desc = e['DESCRIPTION']?.[0] ? unescapeText(e['DESCRIPTION'][0].value) : '';
-    const meeting = bestMeetingURL([e['URL']?.[0]?.value ?? '', location ?? '', desc].join(' '));
+    const meeting = bestMeetingURL([...CALL_FIELDS.map((f) => e[f]?.[0]?.value ?? ''), e['URL']?.[0]?.value ?? '', location ?? '', desc].join(' '));
 
     let starts = [start.start];
     const rule = e['RRULE']?.[0]?.value;

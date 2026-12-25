@@ -23,21 +23,27 @@ export function joinLabel(url: string | null | undefined): string {
 export const shortTitle = (title: string) => title.replace(/^(.*\b(?:meeting|call|chat|session|interview|min|mins|minutes?))\s+between\s.+$/i, '$1');
 
 export function bestMeetingURL(text: string): string | null {
-  const urls = (text.match(/https?:\/\/[^\s<>"]+/g) ?? []).filter((u) => {
+  // Descriptions can be HTML, where & is written &amp;, and a sentence can end right after the link.
+  const plain = text.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+  const urls = (plain.match(/https?:\/\/[^\s<>"]+/g) ?? []).map((u) => u.replace(/[).,;\]]+$/, '')).filter((u) => {
     try { new URL(u); return true; } catch { return false; }
   });
   return urls.find((u) => meetingService(u) !== 'other') ?? urls[0] ?? null;
 }
 
-/** Same title, start and end across two sources is one meeting (port of CalendarSyncService.deduplicate). */
+/** Same title, start and end across two sources is one meeting (port of CalendarSyncService.deduplicate). The first copy stays, with the call link of whichever has one. */
 export function deduplicate(events: CalendarEvent[]): CalendarEvent[] {
-  const seen = new Set<string>();
+  const seen = new Map<string, number>();
   const result: CalendarEvent[] = [];
   for (const e of events) {
     const fuzzy = `${e.title.toLowerCase()}|${Math.floor(e.startAt / 1000)}|${Math.floor(e.endAt / 1000)}`;
-    if (seen.has(e.dedupeKey) || seen.has(fuzzy)) continue;
-    seen.add(e.dedupeKey);
-    seen.add(fuzzy);
+    const at = seen.get(e.dedupeKey) ?? seen.get(fuzzy);
+    if (at !== undefined) {
+      if (!result[at].meetingURL && e.meetingURL) result[at] = { ...result[at], meetingURL: e.meetingURL };
+      continue;
+    }
+    seen.set(e.dedupeKey, result.length);
+    seen.set(fuzzy, result.length);
     result.push(e);
   }
   return result.sort((a, b) => a.startAt - b.startAt);

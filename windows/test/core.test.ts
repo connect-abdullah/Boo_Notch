@@ -243,6 +243,22 @@ describe('calendar (port of UsageAndCalendarTests)', () => {
     expect(joinLabel('https://teams.microsoft.com/l/meetup-join/1')).toBe('Join Teams');
   });
 
+  it('finds the call link wherever a feed keeps it, and cleans it', () => {
+    const link = (line: string) => parseICS(`BEGIN:VEVENT\nUID:1\nDTSTART:20260720T140000Z\n${line}\nEND:VEVENT`, Date.UTC(2026, 6, 1), Date.UTC(2026, 7, 1))[0].meetingURL;
+    expect(link('X-GOOGLE-CONFERENCE:https://meet.google.com/abc-defg-hij')).toBe('https://meet.google.com/abc-defg-hij');
+    expect(link('X-MICROSOFT-SKYPETEAMSMEETINGURL:https://teams.microsoft.com/l/meetup-join/9')).toBe('https://teams.microsoft.com/l/meetup-join/9');
+    expect(link('CONFERENCE;VALUE=URI;FEATURE=VIDEO:https://call.example.com/7')).toBe('https://call.example.com/7');
+    expect(link('DESCRIPTION:<a href="https://zoom.us/j/1?a=b&amp;pwd=x">Join</a>')).toBe('https://zoom.us/j/1?a=b&pwd=x');
+    expect(link('DESCRIPTION:Call (https://zoom.us/j/55).')).toBe('https://zoom.us/j/55');
+  });
+
+  it('keeps the call link when the same meeting comes from two calendars', () => {
+    const e = { dedupeKey: 'a', title: 'Standup', startAt: 1000, endAt: 2000, meetingURL: null } as CalendarEvent;
+    const url = 'https://teams.microsoft.com/l/meetup-join/1';
+    expect(deduplicate([e, { ...e, dedupeKey: 'b', meetingURL: url }])).toEqual([{ ...e, meetingURL: url }]);
+    expect(e.meetingURL).toBeNull();
+  });
+
   it('normalises webcal links and rejects others', () => {
     expect(normalizeFeedURL('webcal://x.com/a.ics')).toBe('https://x.com/a.ics');
     expect(normalizeFeedURL('file:///etc/passwd')).toBeNull();

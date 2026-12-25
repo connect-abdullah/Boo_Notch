@@ -247,7 +247,7 @@ textarea.task-input { height: auto; max-height: 80px; padding: 8px; }
 .cal-dot { position: absolute; bottom: 2px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--ink); }
 .cal-day.is-today .cal-dot { background: var(--calendar); }
 .cal-divider { height: 1px; background: rgba(23, 26, 28, 0.16); flex: none; margin: 2px 0; }
-.agenda { display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow: hidden; }
+.agenda { display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow-y: auto; scrollbar-width: none; }
 .agenda-day { font-size: var(--t-small); font-weight: 500; }
 .agenda-row { display: flex; align-items: center; gap: 8px; flex: none; height: 26px; padding: 0 4px 0 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.28); }
 .agenda-row.live { background: rgba(255, 255, 255, 0.5); }
