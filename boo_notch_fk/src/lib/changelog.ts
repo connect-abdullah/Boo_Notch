@@ -17,6 +17,7 @@ export const RELEASES: Release[] = [
       ["Better", "Meeting cards in the calendar are short and easy to read. Click one for its full title and time."],
       ["Fixed", "Your PC shows the same reminders as the card on your Mac, not all of them."],
       ["Fixed", "On a Mac, the notepad starts a new page each day even when Boo is never restarted."],
+      ["Fixed", "On Windows (1.0.4.1), join a meeting straight from the pill or its notification, and Join in the calendar finds more Google Meet and Teams links."],
     ],
   },
   {
