@@ -82,6 +82,7 @@ input, textarea { font: inherit; color: inherit; }
 .pill-label.dim { color: var(--secondary); }
 .pill-timer { font: 500 var(--t-title) var(--mono); }
 .pill-meeting { font: 500 var(--t-small) var(--mono); color: var(--warning); }
+.pill .join { background: var(--accent); color: var(--ink); }
 .pill-dot { color: var(--secondary); }
 /* the signature line: progress along the pill's bottom edge while a timer runs */
 .pill-progress { position: absolute; left: 16px; right: 16px; bottom: 0; height: 2px; border-radius: 1px; background: var(--success); transform-origin: left; transition: transform 500ms linear; }

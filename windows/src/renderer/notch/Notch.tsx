@@ -167,6 +167,12 @@ function Collapsed({ state, art }: { state: AppState; art: string | null }) {
           <>
             <span className="pill-label">{p.showEventTitles ? m.title : 'Meeting'}</span>
             <span className="pill-meeting">{state.meeting.kind === 'onCall' ? 'On a call' : meetingCountdown(m, now)}</span>
+            {/* Hovering stays blocked after the click too: the panel must not open over the call. */}
+            {m.meetingURL && state.meeting.kind !== 'onCall' && (
+              <button className="join" aria-label={joinLabel(m.meetingURL)} title={joinLabel(m.meetingURL)}
+                onMouseEnter={() => window.boo.setHoverBlocked(true)} onMouseLeave={() => window.boo.setHoverBlocked(false)}
+                onClick={(e) => { e.stopPropagation(); void act.joinMeeting(m.dedupeKey); }}>Join</button>
+            )}
           </>
         ) : showsTimer ? (
           <>

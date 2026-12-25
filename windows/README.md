@@ -27,7 +27,7 @@ The videos were recorded with version 1.0.1. One clip per feature is in [`demo/c
 | Tasks | Add, edit (double-click), complete, delete, drag to reorder, optional link. |
 | Reminders | **Microsoft To Do**, the reminders app built into Windows (the same lists as To Do, Outlook and Teams): show the lists you pick, complete and add. Without an account, BOO keeps its own reminders and pops a Windows notification when one is due. Times are read from what you type: "stretch in 20m", "call mom at 5pm", "pay rent tomorrow". |
 | Notepad | One note per day, word count. |
-| Calendar and meetings | Your **Outlook / Microsoft 365 calendar** through the same Microsoft sign-in, plus iCal links for Google, iCloud or any other feed. Join button for Zoom, Meet, Teams and Webex. Windows notification before a meeting. Outlook's Windows time-zone names are understood. |
+| Calendar and meetings | Your **Outlook / Microsoft 365 calendar** through the same Microsoft sign-in, plus iCal links for Google, iCloud or any other feed. Join button for Zoom, Meet, Teams and Webex, in the panel and on the pill as a meeting nears. Windows notification before a meeting; click it to join. Outlook's Windows time-zone names are understood. |
 | Insights | Last 7 days, streak, best hours. |
 | Buddy Pass | Same card. Save as PNG or copy to the clipboard. |
 | Music | What **Spotify** or **Apple Music** is playing, through Windows' own media controls (Media Player too; browsers and other players with a toggle). Waves in the pill, with play/pause right there; a Music tab with artwork, a progress bar you can drag, previous/next, and lyrics from LRCLIB that light up as they are sung (LRCLIB only receives the song, artist, album and length). Off in Settings → General. |

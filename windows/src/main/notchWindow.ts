@@ -216,7 +216,8 @@ export class NotchWindow {
     if (!this.expanded) {
       if (!this.prefs().openOnHover) { this.hoverSince = null; return; }
       const inside = this.cursorInside(0);
-      if (!inside) this.hoverArmed = true;
+      // A pill button that vanished under the pointer never reports it left, so leaving the pill lifts its block too.
+      if (!inside) { this.hoverArmed = true; this.hoverBlocked = false; }
       if (inside && this.hoverArmed && !this.hoverBlocked && this.collapsedHeight === COLLAPSED_H) {
         this.hoverSince ??= now;
         if (now - this.hoverSince >= this.prefs().hoverDelayMs) this.expand(false);

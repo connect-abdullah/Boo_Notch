@@ -327,7 +327,7 @@ class BooApp {
       if (this.prefs().meetingNotifications && !this.notifiedMeetings.has(e.dedupeKey)) {
         this.notifiedMeetings.add(e.dedupeKey);
         const title = this.prefs().showEventTitles ? e.title : 'Meeting';
-        this.notify(`${title} in ${state.minutes} min`, e.meetingURL ? `${joinLabel(e.meetingURL)} from BOO` : 'Open BOO for details', () => this.notch.expand(true));
+        this.notify(`${title} in ${state.minutes} min`, e.meetingURL ? `${joinLabel(e.meetingURL)} from BOO` : 'Open BOO for details', () => (e.meetingURL ? this.joinMeeting(e.dedupeKey) : this.notch.expand(true)));
       }
     }
     if (before !== JSON.stringify(this.meeting)) this.broadcast();
@@ -336,7 +336,9 @@ class BooApp {
   private joinMeeting(key: string) {
     const e = this.events().find((x) => x.dedupeKey === key);
     if (!e) return;
-    if (e.meetingURL && isValidHTTPURL(e.meetingURL)) void shell.openExternal(e.meetingURL);
+    if (e.meetingURL && isValidHTTPURL(e.meetingURL)) {
+      shell.openExternal(e.meetingURL).catch(() => this.notify('Couldn’t open the meeting', 'Windows didn’t open the link. Check your default browser in Windows Settings.'));
+    }
     this.markInMeeting(key);
   }
 
