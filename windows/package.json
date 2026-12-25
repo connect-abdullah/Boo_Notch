@@ -36,7 +36,7 @@
   },
   "build": {
     "appId": "app.boo.companion",
-    "buildVersion": "1.0.4",
+    "buildVersion": "1.0.4.1",
     "productName": "BOO",
     "directories": {
       "output": "release",

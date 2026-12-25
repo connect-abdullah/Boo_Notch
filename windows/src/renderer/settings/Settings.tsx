@@ -635,6 +635,7 @@ const WHATS_NEW = [
   'Apple Reminders from your Mac show here. Tick one, or add one, and it’s saved on the Mac too.',
   'Claude Code in the pill: know when a task is done, and allow or deny what it asks for. Open the Claude Code tab and press Connect.',
   'Calendar: short meeting cards. Click one for its full title and time.',
+  'Join a meeting straight from the pill or its notification. Join in the calendar now finds more Google Meet and Teams links.',
 ];
 
 function WhatsNew({ s }: { s: AppState }) {
