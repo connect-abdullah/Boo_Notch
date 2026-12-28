@@ -11,12 +11,24 @@ export function ButtonLink({ variant = "primary", className = "", ...props }: Co
   return <Link className={`${base} ${tone[variant]} ${className}`} {...props} />;
 }
 
-export function Heading({ line1, line2, as: As = "h2", className = "" }: { line1: string; line2?: string; as?: "h1" | "h2"; className?: string }) {
+export function Heading({ line1, line2, as: As = "h2", className = "" }: { line1: string; line2?: string; as?: "h1" | "h2" | "h3"; className?: string }) {
   return (
     <As className={`text-balance font-semibold tracking-tight text-ink ${className}`}>
-      {line1}
+      {line1}{" "}
       {line2 && <span className="block text-muted">{line2}</span>}
     </As>
+  );
+}
+
+export function Breadcrumb({ page }: { page: { path: string; name: string } }) {
+  return (
+    <nav aria-label="Breadcrumb">
+      <ol className="flex justify-center gap-2 text-[13px] text-muted">
+        <li><Link href="/" className="underline-offset-4 hover:underline">Home</Link></li>
+        <li aria-hidden>/</li>
+        <li><Link href={page.path} aria-current="page">{page.name}</Link></li>
+      </ol>
+    </nav>
   );
 }
 
