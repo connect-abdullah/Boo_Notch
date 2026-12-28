@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { SITE } from "@/lib/site";
+import { sitemapEntries } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ["", SITE.compare, SITE.changelog].map((p) => ({ url: `${SITE.url}${p}` }));
+  return sitemapEntries();
 }

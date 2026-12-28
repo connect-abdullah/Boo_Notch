@@ -1,16 +1,12 @@
 import { ArrowUpRight } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Faq, type FaqItem } from "@/components/Faq";
-import { ButtonLink, Heading } from "@/components/ui";
+import { Breadcrumb, ButtonLink, Heading } from "@/components/ui";
 import { APPS, PICKS } from "@/lib/apps";
+import { JsonLd, PAGES, articleLd, breadcrumbLd, pageMetadata, siteLd, webPageLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Best Mac notch apps (2026), compared",
-  description: "Boo Notch, NotchOwl, NotchNook, Boring Notch, Alcove and MediaMate side by side: price, what each shows in the notch, and who each is for.",
-  alternates: { canonical: SITE.compare },
-};
+export const metadata = pageMetadata(PAGES.compare);
 
 const slug = (n: string) => n.toLowerCase().replace(/\s+/g, "-");
 
@@ -24,7 +20,8 @@ const FAQS: FaqItem[] = [
 export default function Compare() {
   return (
     <div className="mx-auto max-w-6xl px-5 py-16 md:py-24">
-      <p className="text-center text-[13px] text-muted">Notch apps, compared</p>
+      <JsonLd graph={[...siteLd, webPageLd(PAGES.compare), breadcrumbLd(PAGES.compare), articleLd(PAGES.compare)]} />
+      <Breadcrumb page={PAGES.compare} />
       <Heading as="h1" line1="What should live" line2="in your notch?" className="mt-3 text-center text-5xl leading-[1.05] md:text-7xl" />
       <p className="mx-auto mt-6 max-w-xl text-center text-lg text-muted">Six Mac notch apps, side by side. We make Boo Notch, so weigh our pick with that in mind.</p>
 

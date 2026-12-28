@@ -1,14 +1,14 @@
 import { Download } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Demo } from "@/components/Demo";
 import { Faq, type FaqItem } from "@/components/Faq";
 import { Features } from "@/components/Features";
 import { Pricing } from "@/components/Pricing";
 import { ButtonLink, Heading } from "@/components/ui";
+import { JsonLd, PAGES, appLd, pageMetadata, siteLd, webPageLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata = pageMetadata(PAGES.home);
 
 const FAQS: FaqItem[] = [
   { q: "What is Boo Notch?", a: "A small pixel companion that lives in your Mac's notch, or in a pill at the top of your Windows screen. Click it, hover it or press the shortcut (⌃⌥B on Mac, Ctrl + Alt + B on Windows) and a panel opens with a focus timer, tasks, a daily notepad, your next meeting and your AI usage limits." },
@@ -28,6 +28,7 @@ const FAQS: FaqItem[] = [
 export default function Home() {
   return (
     <>
+      <JsonLd graph={[...siteLd, webPageLd(PAGES.home), appLd]} />
       <section className="mx-auto max-w-6xl px-5 pb-20 pt-16 text-center md:pt-24">
         <Heading as="h1" line1="Your day," line2="in the notch." className="text-5xl leading-[1.05] md:text-7xl" />
         <p className="mx-auto mt-6 max-w-xl text-balance text-lg text-muted">Focus, tasks, meetings and Claude Code, one glance away. For Mac and Windows.</p>

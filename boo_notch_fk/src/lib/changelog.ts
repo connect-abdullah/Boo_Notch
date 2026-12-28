@@ -1,7 +1,7 @@
 export type Kind = "New" | "Better" | "Fixed";
 export type Release = { version: string; date: string; summary: string; changes: [Kind, string][] };
 
-// Newest first. Add a release here and the changelog page, and nothing else, picks it up.
+// Newest first. The changelog page and the app's structured data read this. Also move `updated` for the changelog in seo.tsx.
 export const RELEASES: Release[] = [
   {
     version: "1.0.4",

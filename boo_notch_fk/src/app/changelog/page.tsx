@@ -1,20 +1,16 @@
-import type { Metadata } from "next";
-import { Heading } from "@/components/ui";
+import { Breadcrumb, Heading } from "@/components/ui";
 import { RELEASES, type Kind } from "@/lib/changelog";
-import { SITE } from "@/lib/site";
+import { JsonLd, PAGES, breadcrumbLd, pageMetadata, siteLd, webPageLd } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Changelog: what's new in Boo Notch",
-  description: "Every Boo Notch release and what changed in it, newest first.",
-  alternates: { canonical: SITE.changelog },
-};
+export const metadata = pageMetadata(PAGES.changelog);
 
-const TONE: Record<Kind, string> = { New: "bg-accent/15 text-accent", Better: "bg-black/[0.06] text-ink", Fixed: "bg-black/[0.06] text-muted" };
+const TONE: Record<Kind, string> = { New: "bg-accent/15 text-accent", Better: "bg-black/[0.06] text-ink", Fixed: "bg-black/[0.06] text-ink/75" };
 
 export default function Changelog() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-16 md:py-24">
-      <p className="text-center text-[13px] text-muted">Changelog</p>
+      <JsonLd graph={[...siteLd, webPageLd(PAGES.changelog), breadcrumbLd(PAGES.changelog)]} />
+      <Breadcrumb page={PAGES.changelog} />
       <Heading as="h1" line1="What's new" line2="in Boo Notch." className="mt-3 text-center text-5xl leading-[1.05] md:text-7xl" />
       <div className="mt-16 space-y-6">
         {RELEASES.map((r) => (
