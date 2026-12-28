@@ -32,7 +32,7 @@ export function Pricing() {
           </div>
           <p className="mt-5 text-center text-[13px] text-muted">macOS 14 or later on Apple silicon · Windows 10 or 11</p>
         </div>
-        <p className="mt-8 text-center text-[14px] text-muted">Paid alternatives start around $12. <Link href={SITE.compare} className="text-ink underline underline-offset-4">See how they compare</Link></p>
+        <p className="mt-8 text-center text-[14px] text-muted">Paid alternatives start around €7. <Link href={SITE.compare} className="text-ink underline underline-offset-4">See how they compare</Link></p>
       </div>
     </section>
   );
