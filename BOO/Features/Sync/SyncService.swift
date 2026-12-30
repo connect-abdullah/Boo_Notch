@@ -103,9 +103,9 @@ final class SyncService: ObservableObject {
             notepad.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
             calendar.$feedSlots.map { _ in () }.eraseToAnyPublisher(),
             calendar.reminders.$items.map { _ in () }.eraseToAnyPublisher(),
-            // Which reminders the card lists also depends on this setting and on the day.
+            // Which reminders the card lists also depends on this setting and on the day, which macOS announces on a background thread.
             preferences.$remindersTodayOnly.map { _ in () }.eraseToAnyPublisher(),
-            NotificationCenter.default.publisher(for: .NSCalendarDayChanged).map { _ in () }.eraseToAnyPublisher())
+            NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main).map { _ in () }.eraseToAnyPublisher())
             .throttle(for: .seconds(1), scheduler: DispatchQueue.main, latest: true)
             .sink { [weak self] in MainActor.assumeIsolated { self?.announce() } }
             .store(in: &cancellables)

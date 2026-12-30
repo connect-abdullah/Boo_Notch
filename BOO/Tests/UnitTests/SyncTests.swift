@@ -70,6 +70,13 @@ final class SyncTests: XCTestCase {
         self.persistence.append(persistence)
         return Rig(context: persistence.mainContext, tasks: tasks, notepad: notepad, sync: sync, keychain: keychain)
     }
+
+    /// macOS announces midnight on a background thread, where main-actor code stops the app.
+    func testMidnightOnAnotherThreadDoesNotCrash() async throws {
+        let r = try rig()
+        await Task.detached { NotificationCenter.default.post(name: .NSCalendarDayChanged, object: nil) }.value
+        withExtendedLifetime(r.sync) {}
+    }
     private var persistence: [PersistenceController] = []
 
     private func state(tasks: [WireTask] = [], deleted: [String: Double] = [:], notes: [WireNote] = [], sessions: [WireSession] = []) -> WireState {
