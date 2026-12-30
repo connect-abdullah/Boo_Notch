@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import type { Preferences, ProviderConnectState, ProviderView, UsageProviderID, UsageSnapshot } from '../shared/types';
 import {
-  claudeSnapshot, claudeTokenFromCredentials, codexAuthFromFile, codexSnapshotFromAPI, codexSnapshotFromTail, cursorCookie,
+  claudeHoldsLogin, claudeSnapshot, claudeTokenFromCredentials, codexAuthFromFile, codexSnapshotFromAPI, codexSnapshotFromTail, cursorCookie,
   cursorSnapshotFromAPI, emptySnapshot,
 } from '../core/usage';
 import { hasCursorSession, readCursorAccessToken } from './cursorToken';
@@ -124,7 +124,7 @@ export class UsageService {
       if (!this.isEnabled(id)) continue;
       if (id === 'claude') {
         const json = readFile(claudeCredentialsPath());
-        if (json && /"accessToken"/.test(json)) out.claude = { token: claudeTokenFromCredentials(json, now), exp: claudeExpiry(json) };
+        if (json && claudeHoldsLogin(json)) out.claude = { token: claudeTokenFromCredentials(json, now), exp: claudeExpiry(json) };
       } else if (id === 'codex') {
         const auth = codexAuthFromFile(readFile(path.join(codexHome(), 'auth.json')) ?? '');
         if (auth) out.codex = { token: auth.access, account: auth.account };
@@ -181,7 +181,7 @@ export class UsageService {
 
 /** This PC's own sign-in, from its files alone (no CLI is started to find out). */
 function hasOwn(id: UsageProviderID): boolean {
-  if (id === 'claude') return /"claudeAiOauth"/.test(readFile(claudeCredentialsPath()) ?? '');
+  if (id === 'claude') return claudeHoldsLogin(readFile(claudeCredentialsPath()));
   if (id === 'codex') return !!codexAuthFromFile(readFile(path.join(codexHome(), 'auth.json')) ?? '');
   return hasCursorSession();
 }
@@ -242,8 +242,7 @@ function readFile(p: string): string | null {
 /** The provider's own credentials are on disk (checked first, no CLI needed), or its CLI confirms the login. */
 async function authorized(id: UsageProviderID): Promise<boolean> {
   if (id === 'claude') {
-    const json = readFile(claudeCredentialsPath());
-    if (json && /"claudeAiOauth"\s*:\s*\{[^}]*"accessToken"/.test(json)) return true;
+    if (claudeHoldsLogin(readFile(claudeCredentialsPath()))) return true;
     const cli = await findCLI('claude');
     if (!cli) return false;
     const r = await run(cli, ['auth', 'status']);

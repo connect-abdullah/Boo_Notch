@@ -64,6 +64,11 @@ export function claudeSnapshot(obj: unknown, capturedAt: number, now: number): U
   };
 }
 
+/** An expired login counts (Claude Code renews it). Signing out can leave the entry in place with an empty token. */
+export function claudeHoldsLogin(json: string | null): boolean {
+  try { return !!JSON.parse(json ?? '').claudeAiOauth?.accessToken; } catch { return false; }
+}
+
 /** Reads the Claude Code OAuth token from `~/.claude/.credentials.json` contents. Null if missing or expired. */
 export function claudeTokenFromCredentials(json: string, now: number): string | null {
   try {

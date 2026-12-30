@@ -238,6 +238,14 @@ final class UsageAndCalendarTests: XCTestCase {
         XCTAssertEqual(CursorUsageProvider.storedValue(in: db), "tok")
     }
 
+    func testClaudeSignedOutLeftoverIsNotALogin() {
+        func login(_ s: String) -> Bool { ClaudeUsageProvider.holdsLogin(Data(s.utf8)) }
+        XCTAssertTrue(login(#"{"claudeAiOauth":{"accessToken":"t","expiresAt":1}}"#), "an expired login is renewed, not signed out")
+        XCTAssertFalse(login(#"{"mcpOAuth":{},"claudeAiOauth":{"accessToken":"","refreshToken":"","expiresAt":0}}"#))
+        XCTAssertFalse(login(#"{"mcpOAuth":{"x":{"accessToken":"t"}}}"#))
+        XCTAssertFalse(login("nope"))
+    }
+
     func testLyricsParsing() {
         let lrc = "[ar:Someone]\n[00:12.50]First line\n[00:20.00][01:05.25]Chorus\n[01:30.00]"
         let lines = NowPlayingService.parseLRC(lrc)

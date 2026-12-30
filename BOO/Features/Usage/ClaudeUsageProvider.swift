@@ -33,15 +33,14 @@ final class ClaudeUsageProvider: UsageProvider {
     }
 
     /// `claude auth status` is Claude Code's own answer. Only a claude.ai subscription login counts, because API-key
-    /// accounts have no subscription limits. Older CLIs without the command fall back to the keychain item existing.
+    /// accounts have no subscription limits. Older CLIs without the command fall back to the stored login.
     nonisolated static func isSignedIn(_ cli: String) -> Bool {
         if let r = CLITools.run(cli, ["auth", "status"]),
            let obj = (try? JSONSerialization.jsonObject(with: r.out)) as? [String: Any],
            let loggedIn = obj["loggedIn"] as? Bool {
             return loggedIn && (obj["authMethod"] as? String ?? "claude.ai") == "claude.ai"
         }
-        // No -w: this checks that the item exists without reading the secret.
-        return CLITools.run("/usr/bin/security", ["find-generic-password", "-s", "Claude Code-credentials"])?.status == 0
+        return hasCredentials()
     }
 
     /// Claude Code's credentials file (`$CLAUDE_CONFIG_DIR` or `~/.claude`), then its login-keychain item.
@@ -54,11 +53,16 @@ final class ClaudeUsageProvider: UsageProvider {
         ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["claudeAiOauth"] as? [String: Any]
     }
 
-    /// Signed in without asking anyone: the file holds a subscription login, or the keychain item exists (no -w, so no prompt).
-    nonisolated static func hasCredentials() -> Bool {
-        if let d = try? Data(contentsOf: credentialsFile), oauth(from: d)?["accessToken"] is String { return true }
-        return CLITools.run("/usr/bin/security", ["find-generic-password", "-s", "Claude Code-credentials"])?.status == 0
+    /// Signing out leaves the entry in place with an empty token.
+    nonisolated static func holdsLogin(_ credentials: Data) -> Bool { (oauth(from: credentials)?["accessToken"] as? String)?.isEmpty == false }
+
+    private nonisolated static func storedCredentials() -> Data? {
+        if let d = try? Data(contentsOf: credentialsFile), oauth(from: d) != nil { return d }
+        guard let r = CLITools.run("/usr/bin/security", ["find-generic-password", "-s", "Claude Code-credentials", "-w"]), r.status == 0 else { return nil }
+        return r.out
     }
+
+    nonisolated static func hasCredentials() -> Bool { storedCredentials().map(holdsLogin) ?? false }
 
     /// What a paired PC may use, or nil when Claude Code isn't signed in on this Mac.
     nonisolated static func ownSignIn() -> WireSignIn? {
@@ -69,12 +73,7 @@ final class ClaudeUsageProvider: UsageProvider {
 
     private nonisolated static func keychainToken() -> String? {
         ClaudeCredentialReader.shared.accessToken {
-            var payload = try? Data(contentsOf: credentialsFile)
-            if payload.flatMap({ oauth(from: $0) }) == nil {
-                guard let r = CLITools.run("/usr/bin/security", ["find-generic-password", "-s", "Claude Code-credentials", "-w"]), r.status == 0 else { return nil }
-                payload = r.out
-            }
-            guard let payload, let oauth = oauth(from: payload), let token = oauth["accessToken"] as? String else { return nil }
+            guard let payload = storedCredentials(), holdsLogin(payload), let oauth = oauth(from: payload), let token = oauth["accessToken"] as? String else { return nil }
             let exp = (oauth["expiresAt"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue / 1000) }
             if let exp, exp <= Date() { return nil }
             return (token, exp)

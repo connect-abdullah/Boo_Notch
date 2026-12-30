@@ -4,7 +4,7 @@ import { FocusEngine, type FocusHost, formatClock } from '../src/core/focus';
 import { DEFAULT_PREFERENCES, newCompanion, normalizeData } from '../src/core/store';
 import { normalizeFeedURL, parseICS, resolveZone } from '../src/core/ics';
 import { bestMeetingURL, collapsedPriorityMeeting, computeMeetingState, deduplicate, joinLabel, shortTitle } from '../src/core/meeting';
-import { claudeSnapshot, claudeTokenFromCredentials, codexAuthFromFile, codexSnapshotFromAPI, codexSnapshotFromTail, cursorCookie, cursorSnapshot, cursorSnapshotFromAPI, resetLabel } from '../src/core/usage';
+import { claudeHoldsLogin, claudeSnapshot, claudeTokenFromCredentials, codexAuthFromFile, codexSnapshotFromAPI, codexSnapshotFromTail, cursorCookie, cursorSnapshot, cursorSnapshotFromAPI, resetLabel } from '../src/core/usage';
 import { baseTitle, currentLine, parseLRC, parseLyrics, timedMatch } from '../src/core/lyrics';
 import { achievement, buddySnapshot, deriveMood, GALLERY, holidayOutfit, look, recordMeetingSurvived, searchCompanions } from '../src/core/companion';
 import { FEATURES, isOn, presetPreferences, shownTab } from '../src/core/features';
@@ -302,6 +302,8 @@ describe('usage meters', () => {
     expect(claudeTokenFromCredentials(json, 1000)).toBe('tok');
     expect(claudeTokenFromCredentials(json, 3000)).toBeNull();
     expect(claudeTokenFromCredentials('nope', 0)).toBeNull();
+    expect(claudeHoldsLogin(json)).toBe(true); // expired or not
+    expect(['{"claudeAiOauth":{"accessToken":"","expiresAt":0}}', '{"mcpOAuth":{"x":{"accessToken":"t"}}}', 'nope', null].some(claudeHoldsLogin)).toBe(false);
   });
 
   it('parses Codex weekly-only and expired windows', () => {
