@@ -4,10 +4,11 @@ struct WhatsNewView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("What's New").font(.largeTitle.bold())
-            Text("BOO 1.0.5").font(.title2.bold())
+            Text("BOO 1.0.6").font(.title2.bold())
             Text("December 2026").foregroundStyle(.secondary)
 
-            change("fixed", "Completed tasks still count as fed in your Buddy Pass and Insights after you delete them, on this Mac or on your PC")
+            change("fixed", "Cursor usage connects through the Cursor app's own sign-in, even while Cursor is closed")
+            change("fixed", "Claude Code: Connect opens the sign-in when you are signed out, instead of doing nothing")
         }
     }
 

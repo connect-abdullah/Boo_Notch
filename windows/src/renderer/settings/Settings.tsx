@@ -630,7 +630,7 @@ function Privacy({ s }: { s: AppState }) {
 
 /** The current version only, like the Mac's WhatsNewView; older ones are in the changelog on the website. */
 const WHATS_NEW = [
-  'Completed tasks still count as fed in your Buddy Pass and Insights after you delete them, on this PC or on your Mac.',
+  'Claude Code: Connect opens the sign-in when you are signed out, instead of showing Connected with no usage.',
 ];
 
 function WhatsNew({ s }: { s: AppState }) {
