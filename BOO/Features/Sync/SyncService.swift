@@ -210,6 +210,7 @@ final class SyncService: ObservableObject {
         return WireState(
             tasks: Lossy(all.map(WireTask.init)),
             deleted: saved.deleted,
+            fed: Dictionary(((try? context.fetch(FetchDescriptor<FedTask>())) ?? []).map { ($0.id.uuidString.lowercased(), $0.completedAt.epochMs) }, uniquingKeysWith: max),
             notes: Lossy(notes.map { WireNote(dayKey: $0.dayKey, content: $0.content, updatedAt: $0.updatedAt.epochMs, base: nil) }),
             sessions: Lossy(sessions.filter { $0.status == .completed || $0.status == .interrupted }.map(WireSession.init)),
             feeds: Dictionary(uniqueKeysWithValues: ICSSlot.allCases.map { ($0.rawValue, feed($0)) }),
@@ -259,7 +260,17 @@ final class SyncService: ObservableObject {
                 changed = true
             }
         }
-        for t in mine.values where saved.deleted[t.id.uuidString.lowercased()] ?? 0 >= t.updatedAt.epochMs { context.delete(t); changed = true }
+        for t in mine.values where saved.deleted[t.id.uuidString.lowercased()] ?? 0 >= t.updatedAt.epochMs {
+            FedTask.keep(t, in: context)
+            context.delete(t)
+            changed = true
+        }
+        let fed = Dictionary(((try? context.fetch(FetchDescriptor<FedTask>())) ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        for (key, at) in s.fed ?? [:] {
+            guard let id = UUID(uuidString: key), at > fed[id]?.completedAt.epochMs ?? -.infinity else { continue }
+            if let f = fed[id] { f.completedAt = Date(epochMs: at) } else { context.insert(FedTask(id: id, completedAt: Date(epochMs: at))) }
+            changed = true
+        }
 
         let notes = Dictionary(((try? context.fetch(FetchDescriptor<DailyNote>())) ?? []).map { ($0.dayKey, $0) }, uniquingKeysWith: { a, _ in a })
         for w in s.notes.items {

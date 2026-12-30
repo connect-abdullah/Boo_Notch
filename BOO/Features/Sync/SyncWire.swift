@@ -120,6 +120,8 @@ struct WireState: Codable, Sendable {
     var tasks: Lossy<WireTask>
     /// Deleted task id → when.
     var deleted: [String: Double]
+    /// Deleted tasks that were completed: id → when. Missing from versions before 1.0.5.
+    var fed: [String: Double]?
     var notes: Lossy<WireNote>
     var sessions: Lossy<WireSession>
     var feeds: [String: WireFeed]

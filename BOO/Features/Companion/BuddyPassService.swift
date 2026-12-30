@@ -31,6 +31,7 @@ final class BuddyPassService: ObservableObject {
     func snapshot() -> Snapshot {
         let tasks = (try? modelContext.fetch(FetchDescriptor<TaskItem>())) ?? []
         let completed = tasks.filter(\.isCompleted)
+        let deleted = FedTask.notIn(tasks, (try? modelContext.fetch(FetchDescriptor<FedTask>())) ?? [])
         let sessions = (try? modelContext.fetch(FetchDescriptor<FocusSessionRecord>())) ?? []
         let focused = sessions
             .filter { $0.sessionType == .focus && ($0.status == .completed || $0.status == .interrupted || $0.status == .paused || $0.status == .running) }
@@ -56,7 +57,7 @@ final class BuddyPassService: ObservableObject {
         case .hungry: status = "HUNGRY"
         case .fed: status = "FED"
         default:
-            status = todayCompleted.isEmpty ? "HUNGRY" : "FED"
+            status = todayCompleted.isEmpty && !deleted.contains { cal.isDateInToday($0.completedAt) } ? "HUNGRY" : "FED"
         }
 
         return Snapshot(
@@ -65,7 +66,7 @@ final class BuddyPassService: ObservableObject {
             status: status,
             adopted: companionStore.profile?.adoptedAt ?? Date(),
             daysTogether: companionStore.daysTogether,
-            tasksFed: completed.count,
+            tasksFed: completed.count + deleted.count,
             focusedSeconds: focused,
             firstMealTitle: todayCompleted.first?.title,
             snackTitle: completed.sorted { ($0.completedAt ?? .distantPast) > ($1.completedAt ?? .distantPast) }.first?.title,

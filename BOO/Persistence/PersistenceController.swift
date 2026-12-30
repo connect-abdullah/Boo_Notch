@@ -9,6 +9,7 @@ final class PersistenceController {
     init(inMemory: Bool = false) {
         let schema = Schema([
             TaskItem.self,
+            FedTask.self,
             FocusSessionRecord.self,
             CompanionProfile.self,
             DailyNote.self,

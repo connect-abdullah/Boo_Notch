@@ -27,6 +27,6 @@ struct TasksSettingsView: View {
         }
         .confirmationDialog("Delete every completed task?", isPresented: $confirmClear) {
             Button("Delete completed", role: .destructive) { taskService.clearCompleted() }
-        } message: { Text("This can’t be undone.") }
+        } message: { Text("They still count as fed in your Buddy Pass and Insights. This can’t be undone.") }
     }
 }

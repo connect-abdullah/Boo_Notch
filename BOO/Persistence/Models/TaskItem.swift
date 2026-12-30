@@ -83,3 +83,27 @@ final class TaskItem {
         self.isActiveFocus = false
     }
 }
+
+/// A completed task that was deleted. It still counts as fed, so its id and time stay; its text doesn't.
+@Model
+final class FedTask {
+    @Attribute(.unique) var id: UUID
+    var completedAt: Date
+
+    init(id: UUID, completedAt: Date) {
+        self.id = id
+        self.completedAt = completedAt
+    }
+
+    /// Call before deleting a task.
+    static func keep(_ task: TaskItem, in context: ModelContext) {
+        guard task.isCompleted else { return }
+        context.insert(FedTask(id: task.id, completedAt: task.completedAt ?? task.updatedAt))
+    }
+
+    /// Leaves out a task that came back in a sync (edited on one computer after it was deleted on the other).
+    static func notIn(_ tasks: [TaskItem], _ fed: [FedTask]) -> [FedTask] {
+        let listed = Set(tasks.map(\.id))
+        return fed.filter { !listed.contains($0.id) }
+    }
+}

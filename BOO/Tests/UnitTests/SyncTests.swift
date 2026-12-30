@@ -98,6 +98,26 @@ final class SyncTests: XCTestCase {
         XCTAssertEqual(r.tasks.tasks.map(\.title), ["From PC"], "a deleted task stays deleted")
     }
 
+    func testDeletedTasksStayFed() throws {
+        let r = try rig()
+        let fed = { try r.context.fetch(FetchDescriptor<FedTask>()).map { $0.completedAt.epochMs }.sorted() }
+        r.tasks.addTask(title: "Done")
+        let done = try XCTUnwrap(r.tasks.tasks.first), key = done.id.uuidString.lowercased()
+        r.tasks.complete(done)
+        let at = try XCTUnwrap(done.completedAt).epochMs
+        // Deleted on a PC before 1.0.5, which doesn't say that it was completed.
+        r.sync.merge(state(deleted: [key: Date().addingTimeInterval(60).epochMs]))
+        XCTAssertTrue(r.tasks.tasks.isEmpty)
+        XCTAssertEqual(try fed().map { $0.rounded() }, [at])
+        // Completed and deleted on the PC before this Mac ever saw it; the same news twice counts once.
+        var s = state()
+        s.fed = [UUID().uuidString.lowercased(): 5000, key: at, "not an id": 1]
+        r.sync.merge(s)
+        r.sync.merge(s)
+        XCTAssertEqual(try fed(), [5000, at])
+        XCTAssertEqual(r.sync.localState().fed?.count, 2, "sent back to every PC")
+    }
+
     func testNotesAndSessionsMerge() throws {
         let r = try rig(), today = r.notepad.dayKey
         r.notepad.save("on the mac")
@@ -169,6 +189,7 @@ final class SyncTests: XCTestCase {
         XCTAssertEqual(r.sync.localState().feeds["other"]?.url, "https://127.0.0.1:1/pc.ics", "calendar links are taken over")
         r.tasks.addTask(title: "Later on the Mac", urlString: nil)
         try await eventually("the PC deletes its task") { !r.tasks.tasks.contains { $0.title == "From the PC" } }
+        XCTAssertEqual(r.sync.localState().fed.map { Array($0.values) }, [5000], "it still counts as fed here")
         XCTAssertEqual(r.tasks.tasks.count, 2)
         try await eventually("the PC unpairs") { r.sync.peers.isEmpty }
         XCTAssertEqual(r.tasks.tasks.count, 2, "unpairing keeps the data")

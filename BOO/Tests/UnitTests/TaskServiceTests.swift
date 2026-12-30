@@ -59,4 +59,21 @@ final class TaskServiceTests: XCTestCase {
         XCTAssertEqual(service.listedTasks.count, 0) // then gone, data kept
         XCTAssertEqual(service.tasks.count, 1)
     }
+
+    func testDeletedCompletedTasksStayFed() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let context = persistence.mainContext
+        let service = TaskService(modelContext: context)
+        let pass = BuddyPassService(modelContext: context, companionStore: CompanionStore(modelContext: context))
+        for t in ["A", "B", "C", "Open"] { service.addTask(title: t) }
+        for t in service.openTasks where t.title != "Open" { service.complete(t) }
+        XCTAssertEqual(pass.snapshot().tasksFed, 3)
+        service.delete(try XCTUnwrap(service.tasks.first { $0.title == "A" }))
+        XCTAssertEqual(pass.snapshot().tasksFed, 3, "the delete button on a completed task")
+        service.clearCompleted()
+        XCTAssertEqual(pass.snapshot().tasksFed, 3, "Delete all completed tasks")
+        service.delete(try XCTUnwrap(service.tasks.first))
+        XCTAssertEqual(pass.snapshot().tasksFed, 3, "a task that was never done was never fed")
+        XCTAssertTrue(service.tasks.isEmpty)
+    }
 }

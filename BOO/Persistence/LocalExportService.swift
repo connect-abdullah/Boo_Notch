@@ -37,6 +37,7 @@ final class LocalExportService {
 
     func deleteAllUserData() throws {
         try deleteAll(TaskItem.self)
+        try deleteAll(FedTask.self)
         try deleteAll(FocusSessionRecord.self)
         try deleteAll(DailyNote.self)
         try deleteAll(CachedCalendarEvent.self)

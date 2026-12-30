@@ -4,6 +4,7 @@ import SwiftData
 /// Insights screen for the expanded notch: last-7-days tasks and focus, streak and best hours.
 struct InsightsView: View {
     @Query private var tasks: [TaskItem]
+    @Query private var fed: [FedTask]
     @Query private var sessions: [FocusSessionRecord]
     @State private var mode: Mode = .tasks
 
@@ -15,12 +16,13 @@ struct InsightsView: View {
 
     private var focusSessions: [FocusSessionRecord] { sessions.filter { $0.sessionType == .focus && $0.actualFocusSeconds > 0 } }
 
-    private func completed(on d: Date) -> Int { tasks.filter { $0.completedAt.map { cal.isDate($0, inSameDayAs: d) } ?? false }.count }
+    private func deleted(on d: Date) -> Int { FedTask.notIn(tasks, fed).filter { cal.isDate($0.completedAt, inSameDayAs: d) }.count }
+    private func completed(on d: Date) -> Int { tasks.filter { $0.completedAt.map { cal.isDate($0, inSameDayAs: d) } ?? false }.count + deleted(on: d) }
     private func planned(on d: Date) -> Int {
         tasks.filter {
             cal.isDate($0.createdAt, inSameDayAs: d) || ($0.dueAt.map { cal.isDate($0, inSameDayAs: d) } ?? false)
                 || ($0.completedAt.map { cal.isDate($0, inSameDayAs: d) } ?? false)
-        }.count
+        }.count + deleted(on: d)
     }
     private func focusMinutes(on d: Date) -> Int { focusSessions.filter { cal.isDate($0.startedAt, inSameDayAs: d) }.reduce(0) { $0 + $1.actualFocusSeconds } / 60 }
     private func isActive(_ d: Date) -> Bool { completed(on: d) > 0 || focusMinutes(on: d) > 0 }

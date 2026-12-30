@@ -85,6 +85,7 @@ final class TaskService: ObservableObject {
 
     func delete(_ task: TaskItem) {
         onDelete([task.id])
+        FedTask.keep(task, in: modelContext)
         modelContext.delete(task)
         save()
         refresh()
@@ -159,7 +160,10 @@ final class TaskService: ObservableObject {
     func clearCompleted() {
         let done = tasks.filter(\.isCompleted)
         onDelete(done.map(\.id))
-        done.forEach(modelContext.delete)
+        for task in done {
+            FedTask.keep(task, in: modelContext)
+            modelContext.delete(task)
+        }
         save()
         refresh()
     }
