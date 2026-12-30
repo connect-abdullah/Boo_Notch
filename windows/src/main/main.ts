@@ -227,6 +227,14 @@ class BooApp {
     this.broadcast();
   }
 
+  /** `left` is what remains after a deletion. */
+  private deleteTasks(left: TaskItem[]) {
+    const gone = this.data.tasks.filter((t) => !left.includes(t));
+    this.sync.tasksDeleted(gone.map((t) => t.id));
+    this.data.fed = T.keepFed(this.data.fed, gone);
+    this.setTasks(left);
+  }
+
   private todayNote(): DailyNote {
     const key = dayKey(Date.now());
     return this.data.notes.find((n) => n.dayKey === key) ?? { dayKey: key, content: '', updatedAt: 0 };
@@ -235,7 +243,7 @@ class BooApp {
   private mood(): CompanionMood {
     const t = this.transientMood && this.transientMood.until > Date.now() ? this.transientMood.mood : null;
     const now = Date.now();
-    const fedToday = this.data.tasks.some((x) => x.completedAt != null && isSameDay(x.completedAt, now));
+    const fedToday = this.data.tasks.some((x) => x.completedAt != null && isSameDay(x.completedAt, now)) || T.fedTimes(this.data.tasks, this.data.fed).some((at) => isSameDay(at, now));
     return deriveMood(this.data.companion!, this.engine.state, this.meeting.kind === 'onCall' || this.meeting.kind === 'starting', now, t, fedToday);
   }
 
@@ -245,6 +253,7 @@ class BooApp {
       version: process.env.BOO_VERSION!,
       platform: process.platform,
       tasks: this.data.tasks,
+      fed: this.data.fed,
       sessions: this.data.sessions,
       companion,
       noteToday: this.todayNote(),
@@ -548,12 +557,9 @@ class BooApp {
         this.playSound(this.prefs().taskDoneSound);
       },
       reopenTask: (id) => this.setTasks(T.reopen(this.data.tasks, id, now())),
-      deleteTask: (id) => { this.sync.tasksDeleted([id]); this.setTasks(T.remove(this.data.tasks, id)); },
+      deleteTask: (id) => this.deleteTasks(T.remove(this.data.tasks, id)),
       moveTask: (id, to) => this.setTasks(T.move(this.data.tasks, id, to, this.prefs().showCompletedTasks, now())),
-      clearCompletedTasks: () => {
-        this.sync.tasksDeleted(this.data.tasks.filter((t) => t.isCompleted).map((t) => t.id));
-        this.setTasks(T.clearCompleted(this.data.tasks));
-      },
+      clearCompletedTasks: () => this.deleteTasks(T.clearCompleted(this.data.tasks)),
       openTaskLink: (id) => {
         const t = this.data.tasks.find((x) => x.id === id);
         if (t?.urlString && isValidHTTPURL(t.urlString)) void shell.openExternal(t.urlString);

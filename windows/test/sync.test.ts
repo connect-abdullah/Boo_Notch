@@ -186,6 +186,17 @@ describe('sync with a Mac', () => {
     await vi.waitFor(() => expect(r.mac.rounds.length).toBeGreaterThan(n), 3000);
   });
 
+  it('keeps counting completed tasks that the Mac deleted, also a Mac before 1.0.5', async () => {
+    const r = await rig(() => ({ tasks: [], deleted: { a: 50 }, fed: { b: 7, bad: 'x' } as never }));
+    r.store.data.tasks = [{ ...addTask([], 'Done here', 1)[0], id: 'a', isCompleted: true, completedAt: 5 }];
+    r.store.data.fed = { c: 9 };
+    await r.sync.pair(codeFor('127.0.0.1', secret));
+    await vi.waitFor(() => expect(r.sync.view.state).toBe('connected'));
+    expect(r.mac.rounds[0].fed).toEqual({ c: 9 });
+    expect(r.store.data.tasks).toEqual([]);
+    expect(r.store.data.fed).toEqual({ a: 5, b: 7, c: 9 });
+  });
+
   it('settles: nothing is sent while nothing changes', async () => {
     const r = await rig(() => ({}));
     await r.sync.pair(codeFor('127.0.0.1', secret));

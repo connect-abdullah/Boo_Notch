@@ -921,7 +921,7 @@ function ClaudeTab({ state }: { state: AppState }) {
 
 function Insights({ state }: { state: AppState }) {
   const [mode, setMode] = useState<'tasks' | 'focus'>('tasks');
-  const i = computeInsights(state.tasks, state.sessions, Date.now());
+  const i = computeInsights(state.tasks, state.sessions, Date.now(), state.fed);
   const values = mode === 'tasks' ? i.completed : i.focusMinutes;
   const planned = mode === 'tasks' ? i.planned.map((p, k) => Math.max(p, i.completed[k])) : i.focusMinutes;
   const top = Math.max(1, ...planned);

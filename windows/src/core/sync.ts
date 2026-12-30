@@ -110,6 +110,8 @@ export interface WireState {
   tasks: WireTask[];
   /** Deleted task id → when. */
   deleted: Record<string, number>;
+  /** Deleted tasks that were completed: id → when. Missing from versions before 1.0.5. */
+  fed?: Record<string, number>;
   notes: WireNote[];
   sessions: WireSession[];
   feeds: Partial<Record<ICSSlot, WireFeed>>;
@@ -196,6 +198,7 @@ export function readState(raw: unknown): WireState {
   return {
     tasks: fill(list<WireTask>(raw.tasks, (t) => str(t.id) && str(t.title) && num(t.createdAt) && num(t.updatedAt) && num(t.sortOrder) && num(t.totalFocusSeconds) && typeof t.isCompleted === 'boolean'), { notes: null, urlString: null, completedAt: null, dueAt: null }),
     deleted: map(raw.deleted, num),
+    fed: map(raw.fed, num),
     notes: list(raw.notes, (n) => str(n.dayKey) && str(n.content) && num(n.updatedAt)),
     sessions: fill(list<WireSession>(raw.sessions, (s) => str(s.id) && num(s.startedAt) && num(s.plannedDurationSeconds) && num(s.actualFocusSeconds) && str(s.status) && str(s.sessionType)), { taskID: null, endedAt: null }),
     feeds: Object.fromEntries(Object.entries(map<WireFeed>(raw.feeds, (f) => isObject(f) && num(f.at) && (f.url == null || str(f.url)))).map(([k, f]) => [k, { url: f.url ?? null, at: f.at }])),

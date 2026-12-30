@@ -3,6 +3,7 @@ import type {
 } from '../shared/types';
 import { PIXELS, PIXEL_PREFIX, pixelColor, pixelCompanion } from './pixel';
 import { isSameDay, startOfDay } from './store';
+import { fedTimes } from './tasks';
 
 export interface CompanionLook {
   id: CompanionLookID;
@@ -129,11 +130,12 @@ export interface BuddySnapshot {
 }
 
 export function buddySnapshot(
-  p: CompanionProfile, mood: CompanionMood, tasks: TaskItem[], sessions: FocusSessionRecord[], meetings: MeetingAttendanceRecord[], now: number,
+  p: CompanionProfile, mood: CompanionMood, tasks: TaskItem[], sessions: FocusSessionRecord[], meetings: MeetingAttendanceRecord[], now: number, fed: Record<string, number> = {},
 ): BuddySnapshot {
+  const deleted = fedTimes(tasks, fed);
   const completed = tasks.filter((t) => t.isCompleted);
   const focused = sessions.filter((s) => s.sessionType === 'focus').reduce((a, s) => a + s.actualFocusSeconds, 0);
-  const todayDone = completed.some((t) => t.completedAt && isSameDay(t.completedAt, now));
+  const todayDone = completed.some((t) => t.completedAt && isSameDay(t.completedAt, now)) || deleted.some((at) => isSameDay(at, now));
   const status =
     mood === 'focusing' ? 'FOCUSING'
       : mood === 'resting' || mood === 'timedBreak' ? 'RESTING'
@@ -146,7 +148,7 @@ export function buddySnapshot(
     name: p.name,
     status,
     daysTogether: daysTogether(p, now),
-    tasksFed: completed.length,
+    tasksFed: completed.length + deleted.length,
     focusedSeconds: focused,
     meetingsSurvived: meetings.filter((m) => m.countedTowardSurvived).length,
   };

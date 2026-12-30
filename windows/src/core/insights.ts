@@ -1,5 +1,6 @@
 import type { FocusSessionRecord, TaskItem } from '../shared/types';
 import { addDays, isSameDay, startOfDay } from './store';
+import { fedTimes } from './tasks';
 
 /** Port of InsightsView's calculations: last-7-days tasks and focus, streak and best hours. */
 export interface Insights {
@@ -17,13 +18,15 @@ export interface Insights {
   headline: string;
 }
 
-export function computeInsights(tasks: TaskItem[], sessions: FocusSessionRecord[], now: number): Insights {
+export function computeInsights(tasks: TaskItem[], sessions: FocusSessionRecord[], now: number, fed: Record<string, number> = {}): Insights {
+  const deleted = fedTimes(tasks, fed);
+  const deletedOn = (d: number) => deleted.filter((at) => isSameDay(at, d)).length;
   const today = startOfDay(now);
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
   const focus = sessions.filter((s) => s.sessionType === 'focus' && s.actualFocusSeconds > 0);
-  const completedOn = (d: number) => tasks.filter((t) => t.completedAt != null && isSameDay(t.completedAt, d)).length;
+  const completedOn = (d: number) => tasks.filter((t) => t.completedAt != null && isSameDay(t.completedAt, d)).length + deletedOn(d);
   const plannedOn = (d: number) =>
-    tasks.filter((t) => isSameDay(t.createdAt, d) || (t.dueAt != null && isSameDay(t.dueAt, d)) || (t.completedAt != null && isSameDay(t.completedAt, d))).length;
+    tasks.filter((t) => isSameDay(t.createdAt, d) || (t.dueAt != null && isSameDay(t.dueAt, d)) || (t.completedAt != null && isSameDay(t.completedAt, d))).length + deletedOn(d);
   const focusOn = (d: number) => Math.floor(focus.filter((s) => isSameDay(s.startedAt, d)).reduce((a, s) => a + s.actualFocusSeconds, 0) / 60);
   const active = (d: number) => completedOn(d) > 0 || focusOn(d) > 0;
 

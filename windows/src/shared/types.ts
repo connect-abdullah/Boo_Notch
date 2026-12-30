@@ -234,6 +234,8 @@ export interface SyncView {
 export interface PersistedData {
   schemaVersion: 1;
   tasks: TaskItem[];
+  /** Completed tasks that were deleted: id → when completed. They still count as fed; their text is gone. */
+  fed: Record<string, number>;
   sessions: FocusSessionRecord[];
   companion: CompanionProfile | null;
   notes: DailyNote[];
@@ -358,6 +360,7 @@ export interface AppState {
   version: string;
   platform: string;
   tasks: TaskItem[];
+  fed: Record<string, number>;
   sessions: FocusSessionRecord[];
   companion: CompanionProfile;
   noteToday: DailyNote;

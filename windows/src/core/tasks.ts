@@ -114,3 +114,14 @@ export function move(tasks: TaskItem[], id: string, toIndex: number, showComplet
 export function clearCompleted(tasks: TaskItem[]) {
   return tasks.filter((t) => !t.isCompleted);
 }
+
+/** Call with tasks about to be deleted: the completed ones still count as fed. */
+export function keepFed(fed: Record<string, number>, gone: TaskItem[]): Record<string, number> {
+  return { ...fed, ...Object.fromEntries(gone.filter((t) => t.isCompleted).map((t) => [t.id, t.completedAt ?? t.updatedAt])) };
+}
+
+/** When each deleted task was completed, without any that came back in a sync (edited on one computer after it was deleted on the other). */
+export function fedTimes(tasks: TaskItem[], fed: Record<string, number>): number[] {
+  const listed = new Set(tasks.map((t) => t.id));
+  return Object.entries(fed).filter(([id]) => !listed.has(id)).map(([, at]) => at);
+}

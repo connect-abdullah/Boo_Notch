@@ -79,6 +79,7 @@ export function emptyData(): PersistedData {
   return {
     schemaVersion: 1,
     tasks: [],
+    fed: {},
     sessions: [],
     companion: null,
     notes: [],
@@ -100,6 +101,7 @@ export function normalizeData(raw: unknown): PersistedData {
   return {
     schemaVersion: 1,
     tasks: arr(r.tasks),
+    fed: r.fed && typeof r.fed === 'object' ? r.fed : {},
     sessions: arr(r.sessions),
     companion: r.companion && typeof r.companion === 'object' ? (r.companion as CompanionProfile) : null,
     notes: arr(r.notes),

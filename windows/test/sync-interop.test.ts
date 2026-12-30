@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { dayKey, emptyData } from '../src/core/store';
-import { addTask } from '../src/core/tasks';
+import { addTask, keepFed } from '../src/core/tasks';
 
 vi.mock('electron', () => ({ app: { getPath: () => '' }, safeStorage: {}, shell: {} }));
 const { SyncService } = await import('../src/main/sync');
@@ -33,6 +33,7 @@ it.skipIf(!process.env.BOO_INTEROP)('syncs with BOO on the Mac', async () => {
   await vi.waitFor(() => expect(sync.view.state).toBe('connected'), 10_000);
   const mine = store.data.tasks.find((t) => t.title === 'From the PC')!;
   store.data.tasks = store.data.tasks.filter((t) => t !== mine);
+  store.data.fed = keepFed({}, [{ ...mine, isCompleted: true, completedAt: 5000 }]); // done and deleted before the Mac heard of either
   sync.tasksDeleted([mine.id]);
   store.save();
   await new Promise((r) => setTimeout(r, 3000));

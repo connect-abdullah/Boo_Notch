@@ -8,7 +8,7 @@ import './buddy.css';
 /** Fixed 640×400 composition, used for both the on-screen card and the exported PNG (port of AchievementCardView). */
 export function AchievementCard({ state, animated }: { state: AppState; animated: boolean }) {
   const c = state.companion;
-  const snap = buddySnapshot(c, c.mood, state.tasks, state.sessions, [], Date.now());
+  const snap = buddySnapshot(c, c.mood, state.tasks, state.sessions, [], Date.now(), state.fed);
   snap.meetingsSurvived = state.meetingsSurvived;
   const a = achievement(snap);
   const accent = look(c.appearanceID).color;

@@ -3,6 +3,7 @@ import os from 'node:os';
 import type { ICSSlot, ReminderItem, SyncData, SyncView } from '../shared/types';
 import { emptySync } from '../core/store';
 import { normalizeFeedURL } from '../core/ics';
+import { keepFed } from '../core/tasks';
 import {
   frame, FrameReader, isFinished, mergeDeleted, mergeNotes, mergeSessions, mergeTasks, newKeyPair, parseCode, pickFeed, rawPublic, readState, Sealer,
   sessionKeys, SYNC_PORT, SYNC_VERSION, toWireSession, toWireTask, type WireFeed, type WireReminder, type WireState,
@@ -210,6 +211,7 @@ export class SyncService {
     return {
       tasks: d.tasks.map(toWireTask),
       deleted: this.data.deleted,
+      fed: d.fed,
       notes: d.notes,
       sessions: d.sessions.filter(isFinished).map(toWireSession),
       feeds: Object.fromEntries(SLOTS.map((s) => [s, this.feed(s)])),
@@ -222,7 +224,9 @@ export class SyncService {
   private async apply(s: WireState, sent: WireState) {
     const d = this.store.data, sync = this.data;
     sync.deleted = mergeDeleted(sync.deleted, s.deleted);
-    d.tasks = mergeTasks(d.tasks, s.tasks, sync.deleted);
+    const tasks = mergeTasks(d.tasks, s.tasks, sync.deleted), left = new Set(tasks.map((t) => t.id));
+    d.fed = mergeDeleted(keepFed(d.fed, d.tasks.filter((t) => !left.has(t.id))), s.fed ?? {});
+    d.tasks = tasks;
     d.notes = mergeNotes(d.notes, s.notes, Object.fromEntries(sent.notes.map((n) => [n.dayKey, n.content])));
     sync.noteBase = Object.fromEntries(s.notes.map((n) => [n.dayKey, n.content]));
     d.sessions = mergeSessions(d.sessions, s.sessions);

@@ -368,6 +368,24 @@ describe('insights and store', () => {
     expect(i.headline).toBe('Momentum is building');
   });
 
+  it('still counts completed tasks after they are deleted', () => {
+    const now = new Date(2026, 11, 17, 15).getTime(), p = newCompanion(now);
+    let tasks = ['A', 'B', 'Open'].reduce((all, t) => T.addTask(all, t, now), [] as TaskItem[]);
+    tasks = T.complete(T.complete(tasks, tasks[0].id, now), tasks[1].id, now - 86400_000);
+    const count = (left: TaskItem[], fed: Record<string, number>) => {
+      const i = computeInsights(left, [], now, fed), b = buddySnapshot(p, 'idle', left, [], [], now, fed);
+      return { fed: b.tasksFed, status: b.status, completed: i.completed, streak: i.streak };
+    };
+    const before = count(tasks, {});
+    expect(before).toEqual({ fed: 2, status: 'FED', completed: [0, 0, 0, 0, 0, 1, 1], streak: 2 });
+    const fed = T.keepFed({}, tasks); // the open one was never fed
+    expect(count([], fed)).toEqual(before);
+    expect(count(tasks, fed)).toEqual(before); // one that came back in a sync counts once
+    expect(JSON.stringify(fed)).not.toContain('"A"');
+    expect(normalizeData(JSON.parse(JSON.stringify({ fed }))).fed).toEqual(fed); // survives a restart
+    expect(normalizeData({ tasks: [] }).fed).toEqual({});
+  });
+
   it('fills missing fields from older data', () => {
     const d = normalizeData({ tasks: [{ id: '1' }], preferences: { focusMinutes: 50 } });
     expect(d.tasks).toHaveLength(1);
