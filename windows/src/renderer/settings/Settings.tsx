@@ -336,7 +336,7 @@ function Focus({ s }: { s: AppState }) {
 function Tasks({ s }: { s: AppState }) {
   const done = s.tasks.filter((t) => t.isCompleted).length;
   return (
-    <Group footer="Double-click a task to rename it, or drag to reorder.">
+    <Group footer="Double-click a task to rename it, or drag to reorder. Completed tasks you delete still count as fed in your Buddy Pass and Insights.">
       <Toggle s={s} k="showCompletedTasks" label="Keep completed tasks in the list" description="Struck through, in their place." />
       <Row label={`${done} completed task${done === 1 ? '' : 's'}`} last>
         <Button label="Clear completed" variant="secondary" size="sm" isDisabled={!done} onClick={() => void act.clearCompletedTasks()} />
@@ -630,12 +630,7 @@ function Privacy({ s }: { s: AppState }) {
 
 /** The current version only, like the Mac's WhatsNewView; older ones are in the changelog on the website. */
 const WHATS_NEW = [
-  'Sync with BOO on your Mac over your own Wi-Fi, in Settings → Sync with Mac.',
-  'Tasks, notes, focus history, calendar links and provider sign-ins stay the same on both.',
-  'Apple Reminders from your Mac show here. Tick one, or add one, and it’s saved on the Mac too.',
-  'Claude Code in the pill: know when a task is done, and allow or deny what it asks for. Open the Claude Code tab and press Connect.',
-  'Calendar: short meeting cards. Click one for its full title and time.',
-  'Join a meeting straight from the pill or its notification. Join in the calendar now finds more Google Meet and Teams links.',
+  'Completed tasks still count as fed in your Buddy Pass and Insights after you delete them, on this PC or on your Mac.',
 ];
 
 function WhatsNew({ s }: { s: AppState }) {

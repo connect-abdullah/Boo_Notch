@@ -4,15 +4,10 @@ struct WhatsNewView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("What's New").font(.largeTitle.bold())
-            Text("BOO 1.0.4").font(.title2.bold())
+            Text("BOO 1.0.5").font(.title2.bold())
             Text("December 2026").foregroundStyle(.secondary)
 
-            change("new", "Sync with BOO on Windows over your own Wi-Fi, in Settings → Sync with PC")
-            change("new", "Tasks, notes, focus history, calendar links, provider sign-ins and Apple Reminders stay the same on both")
-            change("new", "Claude Code in the notch: know when a task is done, and allow or deny what it asks for. Open the Claude Code tab and press Connect")
-            change("better", "Calendar: short meeting cards. Click one for its full title and time")
-            change("fixed", "Your PC shows the same reminders as this Mac's card, not all of them")
-            change("fixed", "The notepad starts a new page each day, even when BOO is never restarted")
+            change("fixed", "Completed tasks still count as fed in your Buddy Pass and Insights after you delete them, on this Mac or on your PC")
         }
     }
 
