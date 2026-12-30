@@ -562,7 +562,7 @@ describe.runIf(process.platform === 'win32')('PowerShell helpers', () => {
   it('screen.ps1 reports full screen and keeps the pill on top', async () => {
     const { execFileSync } = await import('node:child_process');
     const out = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', 'test/screen.ps1'], { encoding: 'utf8', timeout: 50_000 });
-    expect(JSON.parse(out.trim().split('\n').pop()!)).toEqual({ normal: false, topAfterTopmost: true, maximized: false, fullScreen: true, minimized: false, helperEnded: true });
+    expect(JSON.parse(out.trim().split('\n').pop()!)).toEqual({ topBefore: false, normal: false, topAfterTopmost: true, maximized: false, fullScreen: true, minimized: false, helperEnded: true });
   }, 60_000);
 });
 
