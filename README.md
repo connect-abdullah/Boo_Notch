@@ -173,6 +173,16 @@ xcodebuild -project BOO.xcodeproj -scheme BOO \
 ./scripts/package_dmg.sh   # writes dist/BOO.dmg
 ```
 
+### 6. Publish a release (maintainers)
+
+GitHub builds and publishes the Mac and Windows downloads. Set the new version in `project.yml`, `BOO.xcodeproj` and `windows/package.json`, write `docs/RELEASE_NOTES.md`, push to `main`, then push the tag:
+
+```bash
+git tag v1.2.3 && git push origin v1.2.3
+```
+
+The [Release workflow](.github/workflows/release.yml) stops before publishing if a version doesn't match the tag, or if a test or build fails.
+
 ---
 
 ## Permissions
@@ -220,7 +230,7 @@ BOO/
   Persistence/   SwiftData models and export
   Resources/     Info.plist, entitlements, assets
   Tests/         Unit and integration tests
-dist/            BOO.app and BOO.dmg
+dist/            Where package_dmg.sh writes BOO.dmg
 scripts/         Packaging and install scripts
 windows/         The Windows app (Electron + TypeScript), see windows/README.md
 ```

@@ -1,0 +1,73 @@
+name: Release
+
+# Pushing a tag such as v1.2.3 tests and builds both apps, then publishes them as one GitHub release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Check the version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every version matches the tag
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          fail() { echo "::error::$1"; exit 1; }
+          grep -qF "MARKETING_VERSION: \"$v\"" project.yml || fail "project.yml is not at $v"
+          [ "$(grep -o 'MARKETING_VERSION = [^;]*' BOO.xcodeproj/project.pbxproj | sort -u)" = "MARKETING_VERSION = $v" ] || fail "BOO.xcodeproj is not at $v"
+          [ "$(jq -r .build.buildVersion windows/package.json)" = "$v" ] || fail "windows/package.json is not at $v"
+          grep -qF "BOO-Setup-$v.exe" docs/RELEASE_NOTES.md || fail "docs/RELEASE_NOTES.md is not about $v"
+
+  test-mac:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  windows:
+    needs: version
+    uses: ./.github/workflows/windows.yml
+
+  mac:
+    name: Build BOO.dmg
+    needs: version
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use the newest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - run: ./scripts/package_dmg.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BOO-mac
+          if-no-files-found: error
+          path: |
+            dist/BOO.dmg
+            dist/BOO.dmg.sha256
+
+  publish:
+    name: Publish the release
+    needs: [test-mac, windows, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - name: Create the release with all four files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          (cd files && sha256sum -c BOO.dmg.sha256)
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Boo Notch $v" --notes-file docs/RELEASE_NOTES.md \
+            files/BOO.dmg files/BOO.dmg.sha256 "files/BOO-Setup-$v.exe" "files/BOO-Portable-$v.exe"
