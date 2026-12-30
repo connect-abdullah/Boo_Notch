@@ -4,9 +4,10 @@ struct WhatsNewView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("What's New").font(.largeTitle.bold())
-            Text("BOO 1.0.6").font(.title2.bold())
+            Text("BOO 1.0.7").font(.title2.bold())
             Text("December 2026").foregroundStyle(.secondary)
 
+            change("fixed", "BOO no longer closes by itself at midnight")
             change("fixed", "Cursor usage connects through the Cursor app's own sign-in, even while Cursor is closed")
             change("fixed", "Claude Code: Connect opens the sign-in when you are signed out, instead of doing nothing")
         }

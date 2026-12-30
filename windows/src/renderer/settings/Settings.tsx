@@ -630,6 +630,7 @@ function Privacy({ s }: { s: AppState }) {
 
 /** The current version only, like the Mac's WhatsNewView; older ones are in the changelog on the website. */
 const WHATS_NEW = [
+  'This version fixes BOO on the Mac closing at midnight. Nothing changes on your PC since 1.0.6.',
   'Claude Code: Connect opens the sign-in when you are signed out, instead of showing Connected with no usage.',
 ];
 
