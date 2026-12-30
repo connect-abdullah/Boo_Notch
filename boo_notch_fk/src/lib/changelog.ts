@@ -4,6 +4,14 @@ export type Release = { version: string; date: string; summary: string; changes:
 // Newest first. The changelog page and the app's structured data read this. Also move `updated` for the changelog in seo.tsx.
 export const RELEASES: Release[] = [
   {
+    version: "1.0.7",
+    date: "December 2026",
+    summary: "Boo stays open past midnight. On a Mac, versions 1.0.4 to 1.0.6 could close by themselves when the date changed.",
+    changes: [
+      ["Fixed", "On a Mac, Boo no longer closes by itself at midnight. Nothing changes on Windows."],
+    ],
+  },
+  {
     version: "1.0.6",
     date: "December 2026",
     summary: "Usage meters connect again. Boo uses the sign-in of the Cursor app you already have, and notices when Claude Code is signed out.",
