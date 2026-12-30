@@ -4,6 +4,15 @@ export type Release = { version: string; date: string; summary: string; changes:
 // Newest first. The changelog page and the app's structured data read this. Also move `updated` for the changelog in seo.tsx.
 export const RELEASES: Release[] = [
   {
+    version: "1.0.5",
+    date: "December 2026",
+    summary: "Every task you finish stays fed. Delete a completed task and your Buddy Pass and Insights still count it, on both your Mac and your PC.",
+    changes: [
+      ["Fixed", "Completed tasks still count in Tasks Fed, the weekly chart and your streak after you delete them. Only the time you finished is kept; the text is deleted."],
+      ["Fixed", "Deleting a completed task on your PC no longer lowers the count on your Mac, or the other way around. Update Boo on both."],
+    ],
+  },
+  {
     version: "1.0.4",
     date: "December 2026",
     summary: "Your Mac and your PC, in sync. Pair them once with a code and Boo keeps both the same over your own Wi-Fi. And Claude Code, in the notch.",

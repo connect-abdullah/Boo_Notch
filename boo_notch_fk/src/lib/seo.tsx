@@ -29,7 +29,7 @@ export const PAGES = {
     title: "Changelog: every release and what changed",
     description: "What's new in Boo Notch for Mac and Windows: every release, newest first, with the new features, improvements and fixes in each one.",
     published: "2026-12-17",
-    updated: "2026-12-28",
+    updated: "2026-12-30",
   },
 } satisfies Record<string, Page>;
 
