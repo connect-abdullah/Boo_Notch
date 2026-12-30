@@ -28,8 +28,8 @@ The third one is misleading. The app is not damaged. It is the quarantine flag t
 
 ## Before you start
 
-1. Download **BOO.dmg** from the [dist folder](../dist/BOO.dmg) or the GitHub release page.
-2. Optional, but recommended: check the download. Open Terminal and run the command below. The result must match the value in [BOO.dmg.sha256](../dist/BOO.dmg.sha256).
+1. Download **BOO.dmg** from the [latest release](https://github.com/connect-abdullah/Boo_Notch/releases/latest).
+2. Optional, but recommended: check the download. Open Terminal and run the command below. The result must match the value in [BOO.dmg.sha256](https://github.com/connect-abdullah/Boo_Notch/releases/latest/download/BOO.dmg.sha256).
 
    ```bash
    shasum -a 256 ~/Downloads/BOO.dmg

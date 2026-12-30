@@ -1,5 +1,7 @@
 dist/build/
 dist/dmg-root/
+dist/BOO.dmg
+dist/BOO.dmg.sha256
 *.xcuserstate
 xcuserdata/
 DerivedData/
