@@ -39,10 +39,14 @@ final class CursorUsageProvider: UsageProvider {
     private nonisolated static let db = NSHomeDirectory() + "/Library/Application Support/Cursor/User/globalStorage/state.vscdb"
     private nonisolated static let tokenKey = "cursorAuth/accessToken"
 
-    private nonisolated static func storedValue() -> String? {
-        guard FileManager.default.fileExists(atPath: db),
-              let r = CLITools.run("/usr/bin/sqlite3", ["-readonly", db, "select value from ItemTable where key='\(tokenKey)'"]), r.status == 0
-        else { return nil }
+    nonisolated static func storedValue(in db: String = db) -> String? {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: db) else { return nil }
+        func read(_ file: String) -> (status: Int32, out: Data)? { CLITools.run("/usr/bin/sqlite3", ["-readonly", file, "select value from ItemTable where key='\(tokenKey)'"]) }
+        var r = read(db)
+        // Cursor removes its write-ahead log when it quits, and SQLite can't open such a database read-only unless told that nobody is writing to it.
+        if r?.status != 0, !fm.fileExists(atPath: db + "-wal") { r = read(URL(fileURLWithPath: db).absoluteString + "?immutable=1") }
+        guard let r, r.status == 0 else { return nil }
         let v = String(decoding: r.out, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
         return v.isEmpty ? nil : v
     }
@@ -69,7 +73,7 @@ final class CursorUsageProvider: UsageProvider {
             guard let raw = Data(base64Encoded: String(token.dropFirst(prefix.count))) else { return nil }
             var plain: String?
             for account in ["Cursor Key", "Cursor"] {
-                guard let r = CLITools.run("/usr/bin/security", ["find-generic-password", "-s", "Cursor Safe Storage", "-a", account, "-w"]),
+                guard let r = CLITools.run("/usr/bin/security", ["find-generic-password", "-s", "Cursor Safe Storage", "-a", account, "-w"], timeout: 120), // macOS may ask for the login password first
                       r.status == 0 else { continue }
                 let pw = String(decoding: r.out, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
                 if let p = decrypt(raw, password: pw) { plain = p; break }

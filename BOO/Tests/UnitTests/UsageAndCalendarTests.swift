@@ -225,6 +225,19 @@ final class UsageAndCalendarTests: XCTestCase {
         XCTAssertNil(CursorUsageProvider.snapshot(from: [:], now: Date()))
     }
 
+    /// A quit Cursor leaves a database in write-ahead mode without its log, which plain read-only access can't open.
+    func testCursorSignInIsReadWhileCursorIsClosed() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("boo cursor #\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let db = dir.appendingPathComponent("state.vscdb").path
+        XCTAssertNil(CursorUsageProvider.storedValue(in: db))
+        let made = CLITools.run("/usr/bin/sqlite3", [db, "pragma journal_mode=wal; create table ItemTable(key text, value blob); insert into ItemTable values('cursorAuth/accessToken','tok'); pragma wal_checkpoint(truncate);"])
+        XCTAssertEqual(made?.status, 0)
+        for end in ["-wal", "-shm"] { try? FileManager.default.removeItem(atPath: db + end) }
+        XCTAssertEqual(CursorUsageProvider.storedValue(in: db), "tok")
+    }
+
     func testLyricsParsing() {
         let lrc = "[ar:Someone]\n[00:12.50]First line\n[00:20.00][01:05.25]Chorus\n[01:30.00]"
         let lines = NowPlayingService.parseLRC(lrc)
