@@ -4,6 +4,15 @@ export type Release = { version: string; date: string; summary: string; changes:
 // Newest first. The changelog page and the app's structured data read this. Also move `updated` for the changelog in seo.tsx.
 export const RELEASES: Release[] = [
   {
+    version: "1.0.6",
+    date: "December 2026",
+    summary: "Usage meters connect again. Boo uses the sign-in of the Cursor app you already have, and notices when Claude Code is signed out.",
+    changes: [
+      ["Fixed", "On a Mac, Cursor usage connects through the Cursor app's own sign-in even while Cursor is closed, instead of sending you to the Cursor website."],
+      ["Fixed", "When Claude Code is signed out, Connect opens its sign-in. Before, Boo could take a leftover empty login as signed in and show no usage."],
+    ],
+  },
+  {
     version: "1.0.5",
     date: "December 2026",
     summary: "Every task you finish stays fed. Delete a completed task and your Buddy Pass and Insights still count it, on both your Mac and your PC.",
